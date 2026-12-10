@@ -1,0 +1,3 @@
+pour creer la base prefect_db:
+    -docker exec -it aerosense_db psql -U $env:POSTGRES_USER -d $env:POSTGRES_DB
+    -dans le script :CREATE DATABASE prefect_db OWNER aerosense_user_super;

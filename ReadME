@@ -1,0 +1,3 @@
+POur lancer le projet on doit 
+ajouter le fichier .env,init-prefect-db.sql
+et ensuite lancer la commande docker-compose up -d mais assure toi d'avoir ouvert docker

@@ -1,0 +1,5 @@
+#on vas ignorer les fichiers de configuration de l'environnement virtuel
+venv/
+#ici on vas ignorer le .env
+.env
+init-prefect-db.sql
