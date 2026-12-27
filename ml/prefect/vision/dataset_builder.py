@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import tempfile
 from dataclasses import dataclass, field
@@ -404,6 +405,42 @@ def _copy_file_verified(source: Path, destination: Path, expected_sha256: str) -
             f"Empreinte SHA-256 différente après copie de {source.name} : "
             f"{actual} != {expected_sha256}."
         )
+
+
+def resolve_build_target(
+    *,
+    version: str | None = None,
+    output: str | Path | None = None,
+    processed_vision: str | Path | None = None,
+) -> Path:
+    """Résout la cible d'une nouvelle version sans jamais écraser l'existant.
+
+    ``output`` est prioritaire sur ``version`` ; sans l'un ni l'autre une
+    ``ValueError`` est levée. Les versions historiques ``v1`` et ``v2`` sont
+    refusées.
+    """
+    if output:
+        return Path(output).expanduser()
+    if not version:
+        raise ValueError(
+            "Préciser --version v3 (ou supérieur) ou --output <dossier>."
+        )
+    match = re.fullmatch(r"v(\d+)", str(version).strip())
+    if match is None:
+        raise ValueError(
+            f"Version invalide : {version!r} (format attendu : v3, v4, ...)."
+        )
+    number = int(match.group(1))
+    if number < 3:
+        raise ValueError(
+            f"La version v{number} est historique et immuable "
+            "(v1 et v2 ne doivent jamais être écrasées)."
+        )
+    if processed_vision is None:
+        raise ValueError("paths.processed_vision est obligatoire.")
+    return Path(processed_vision).expanduser() / (
+        f"aircraft_damage_detection_v{number}"
+    )
 
 
 def build_dataset(

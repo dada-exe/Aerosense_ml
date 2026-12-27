@@ -983,7 +983,9 @@ Copier le prompt suivant dans OpenCode depuis la racine du dépôt :
   Groupes physiques                    **À implémenter dans le pipeline**
   Split sans fuite physique            **Non garanti, problème prioritaire**
   Baseline YOLO11n                     Entraînée et évaluée, résultats faibles
-  Pipeline Prefect complet             À auditer / compléter
+  Pipeline Prefect vision              Flux préparation/audit implémenté
+                                       (Prefect ou local) ; entraînement et
+                                       évaluation restent à orchestrer
   Suivi MLflow complet                 À auditer / compléter
   Versioning DVC complet               À auditer / compléter
   Modèles temporels                    À développer / valider
@@ -1168,6 +1170,40 @@ surchargent ces valeurs.
   (entrées, SHA-256, stats et hashes par fichier). Aucune option d'écrasement
   n'existe. `v3` n'est pas créé tant que la revue humaine du manifeste n'est
   pas validée.
+
+### Orchestration du pipeline vision (`pipeline run`)
+
+Le flux Prefect `ml/prefect/flows/vision_preprocessing_flow.py` enchaîne les
+étapes dans l'ordre : `validate-annotations`, `detect-anomalies`,
+`build-grouping`, `build-split-manifest`, `check-split-manifest`,
+`audit-dataset`, `review-annotations`, puis `build-dataset` uniquement si une
+cible est explicitement demandée. Il s'arrête dès la première étape en
+échec.
+
+``` powershell
+python main.py pipeline run
+python main.py pipeline run --dry-run
+python main.py pipeline run --output data/processed/vision/ma_cible --dry-run
+python main.py pipeline run --version v3 --dry-run
+python main.py pipeline run --skip-build
+python main.py pipeline run --params mon_params.yaml
+```
+
+- Toutes les étapes lisent leurs paramètres dans `params.yaml` (ou le fichier
+  passé avec `--params`).
+- Sans `--version` / `--output` et sans `build_dataset.version` / `output`
+  dans `params.yaml`, l'étape `build-dataset` est ignorée (`[IGNORE]`) et
+  aucune nouvelle version n'est créée.
+- `--skip-build` force l'ignorance de la construction même si une cible est
+  configurée dans `params.yaml`.
+- `--dry-run` simule uniquement la matérialisation finale du dataset ; les
+  étapes d'analyse s'exécutent normalement.
+- Si Prefect est installé (`ml/Dockerfile`), le flux et ses étapes sont
+  décorés `@flow` / `@task` et exécutés/journalisés par Prefect. En l'absence
+  de Prefect, le même code s'exécute séquentiellement en mode local
+  (`Orchestrateur : local`), ce qui permet les tests sans serveur Prefect.
+- Un cible déjà existante n'est jamais écrasée : la construction échoue en
+  fin de pipeline sans modifier le dataset existant.
 
 ### Tables de métadonnées versionnées
 

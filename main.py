@@ -22,6 +22,8 @@ Exemples ::
     python main.py audit-dataset
     python main.py review-annotations
     python main.py build-dataset --version v3 --dry-run
+    python main.py pipeline run
+    python main.py pipeline run --version v3 --dry-run
     python main.py params show
     python main.py params check
     python main.py --params params.yaml build-split-manifest
@@ -42,7 +44,6 @@ import argparse
 import importlib
 import json
 import os
-import re
 import subprocess
 import sys
 import unittest
@@ -756,28 +757,13 @@ def _resolve_build_target(
     args: argparse.Namespace,
     params: PipelineParams,
 ) -> Path:
-    if getattr(args, "output", None):
-        return Path(args.output).expanduser()
-    version = getattr(args, "version", None)
-    if not version:
-        raise ValueError(
-            "Préciser --version v3 (ou supérieur) ou --output <dossier>."
-        )
-    match = re.fullmatch(r"v(\d+)", str(version).strip())
-    if match is None:
-        raise ValueError(
-            f"Version invalide : {version!r} (format attendu : v3, v4, ...)."
-        )
-    number = int(match.group(1))
-    if number < 3:
-        raise ValueError(
-            f"La version v{number} est historique et immuable "
-            "(v1 et v2 ne doivent jamais être écrasées)."
-        )
-    processed_vision = params.path("paths.processed_vision")
-    if processed_vision is None:
-        raise ValueError("paths.processed_vision est obligatoire.")
-    return processed_vision / f"aircraft_damage_detection_v{number}"
+    from ml.prefect.vision.dataset_builder import resolve_build_target
+
+    return resolve_build_target(
+        version=getattr(args, "version", None),
+        output=getattr(args, "output", None),
+        processed_vision=params.path("paths.processed_vision"),
+    )
 
 
 def cmd_build_dataset(args: argparse.Namespace) -> int:
@@ -820,6 +806,33 @@ def cmd_build_dataset(args: argparse.Namespace) -> int:
     if result.dry_run:
         return 0
     return 0 if result.target_created else 1
+
+
+def cmd_pipeline_run(args: argparse.Namespace) -> int:
+    from ml.prefect.flows.vision_preprocessing_flow import (
+        VisionPipelineError,
+        format_pipeline_report,
+        vision_preprocessing_flow,
+    )
+
+    params = _namespace_params(args)
+    try:
+        report = vision_preprocessing_flow(
+            params_path=str(params.source_path),
+            version=getattr(args, "version", None),
+            output=getattr(args, "output", None),
+            skip_build=bool(getattr(args, "skip_build", False)),
+            build_dry_run=bool(getattr(args, "dry_run", False)),
+        )
+        exit_code = 0
+    except VisionPipelineError as exc:
+        report = exc.report
+        exit_code = int(report.get("exit_code", 1)) or 1
+    except (ParamsError, OSError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_pipeline_report(report))
+    return exit_code
 
 
 def _add_dataset_argument(
@@ -1426,6 +1439,8 @@ def build_parser(
             "  python main.py tests list\n"
             "  python main.py tests run\n"
             "  python main.py tests run grouping split_builder\n"
+            "  python main.py pipeline run\n"
+            "  python main.py pipeline run --version v3 --dry-run\n"
             "  python main.py params show\n"
             "  python main.py params check\n"
             "  python main.py --params params.yaml build-split-manifest\n"
@@ -1520,6 +1535,53 @@ def build_parser(
         "-v", "--verbose", action="store_true", help="Sortie détaillée"
     )
     tests_run_all.set_defaults(handler=cmd_tests_run)
+
+    # --- pipeline vision orchestré (flux Prefect) ---------------------
+    pipeline_parser = subparsers.add_parser(
+        "pipeline",
+        help="Orchestrer le pipeline vision (flux Prefect ou mode local)",
+    )
+    pipeline_sub = pipeline_parser.add_subparsers(
+        dest="pipeline_command", required=True
+    )
+    pipeline_run = pipeline_sub.add_parser(
+        "run",
+        help=(
+            "Exécuter validation, anomalies, groupes, manifeste, audit et "
+            "revue ; construire le dataset uniquement si une cible est fournie"
+        ),
+    )
+    pipeline_target = pipeline_run.add_mutually_exclusive_group()
+    pipeline_target.add_argument(
+        "--version",
+        default=None,
+        help=(
+            "Version de dataset à matérialiser en fin de pipeline (ex. v3) ; "
+            "prioritaire sur build_dataset.version"
+        ),
+    )
+    pipeline_target.add_argument(
+        "--output",
+        default=None,
+        help=(
+            "Dossier cible explicite du dataset ; prioritaire sur "
+            "build_dataset.output"
+        ),
+    )
+    pipeline_run.add_argument(
+        "--skip-build",
+        action="store_true",
+        help="Ne jamais matérialiser de dataset, même si une cible est configurée",
+    )
+    pipeline_run.add_argument(
+        "--dry-run",
+        action="store_true",
+        help=(
+            "Simuler uniquement la matérialisation finale du dataset "
+            "(les autres étapes s'exécutent normalement)"
+        ),
+    )
+    pipeline_run.set_defaults(handler=cmd_pipeline_run)
 
     # --- paramètres ----------------------------------------------------
     params_parser = subparsers.add_parser(

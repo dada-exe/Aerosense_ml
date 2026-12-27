@@ -15,6 +15,7 @@ from ml.prefect.vision.dataset_builder import (
     DATA_YAML_FILENAME,
     PROVENANCE_FILENAME,
     build_dataset,
+    resolve_build_target,
     summarize_build,
 )
 from ml.prefect.vision.grouping import PHYSICAL_REQUIRED_COLUMNS, build_grouping
@@ -446,6 +447,45 @@ class DatasetBuilderTests(unittest.TestCase):
             result_ok = build_dataset(dataset, manifest, target_ok)
             self.assertTrue(result_ok.is_valid)
             self.assertEqual(result_ok.summary_path, summary.resolve())
+
+    def test_resolve_build_target_rejects_missing_or_historical_version(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            processed = tmp_path / "processed"
+            self.assertEqual(
+                resolve_build_target(
+                    version="v3", processed_vision=processed
+                ),
+                processed / "aircraft_damage_detection_v3",
+            )
+            self.assertEqual(
+                resolve_build_target(
+                    version="v12", processed_vision=processed
+                ),
+                processed / "aircraft_damage_detection_v12",
+            )
+            explicit = tmp_path / "custom_target"
+            self.assertEqual(
+                resolve_build_target(output=explicit),
+                explicit,
+            )
+            self.assertEqual(
+                resolve_build_target(
+                    version="v3",
+                    output=explicit,
+                    processed_vision=processed,
+                ),
+                explicit,
+            )
+            for version in ("v2", "v1", "3", "latest"):
+                with self.assertRaises(ValueError):
+                    resolve_build_target(
+                        version=version, processed_vision=processed
+                    )
+            with self.assertRaises(ValueError):
+                resolve_build_target()
+            with self.assertRaises(ValueError):
+                resolve_build_target(version="v3")
 
 
 if __name__ == "__main__":
