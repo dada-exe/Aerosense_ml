@@ -1,0 +1,51 @@
+# Paramètres par défaut des commandes du pipeline vision AeroSense ML.
+# Chargé par main.py ; les options de ligne de commande ont toujours priorité.
+# Les chemins relatifs sont résolus depuis le dossier de ce fichier.
+schema_version: 1
+
+paths:
+  dataset: data/processed/vision/aircraft_damage_detection_v2
+  processed_vision: data/processed/vision
+  manifest: data/metadata/vision/split_manifest.csv
+  summary: null  # null => <manifeste>_summary.json à côté du manifeste
+  physical_groups: data/metadata/vision/physical_groups.csv
+  grouping_decisions: data/metadata/vision/grouping_decisions.csv
+  annotation_corrections: data/metadata/vision/annotation_corrections.csv
+  near_duplicates: aerosence_workspace/aircraft_image_audit/perceptual_duplicates.csv
+  anomaly_csv: runs/vision/anomaly_audit/annotation_anomalies.csv
+  grouping_reports: runs/vision/grouping_audit
+  audit_reports: runs/vision/dataset_audit
+  review_reports: runs/vision/annotation_review
+
+grouping:
+  near_duplicate_max_distance: 2
+  use_filename_heuristic: true
+
+split:
+  ratios:
+    train: 0.70
+    valid: 0.15
+    test: 0.15
+  seed: 42
+  restarts: 8
+  max_iterations: 500
+
+anomaly_detector:
+  min_area_ratio: 0.001
+  min_side_px: 16.0
+  max_aspect_ratio: 8.0
+  overlap_threshold: 0.50
+  duplicate_threshold: 0.85
+
+audit:
+  target_ratios:
+    train: 0.70
+    valid: 0.15
+    test: 0.15
+
+review:
+  create_correction_log: true
+
+build_dataset:
+  version: null  # ex. v3 ; null exige --version ou --output (pas de v3 implicite)
+  output: null   # chemin explicite alternatif à --version

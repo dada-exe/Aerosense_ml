@@ -1,0 +1,412 @@
+"""Chargement et validation de ``params.yaml`` pour le lanceur ``main.py``.
+
+``params.yaml`` centralise les valeurs par défaut des commandes du pipeline
+vision. Ce module :
+
+- lit le fichier YAML ;
+- refuse les clés inconnues ou manquantes, les mauvais types et les valeurs
+  incohérentes (ratios, seuils, version historique ``v1``/``v2``, etc.) ;
+- résout les chemins relatifs depuis le dossier contenant ``params.yaml`` ;
+- fournit un accès typé et un rendu lisible pour ``main.py params show``.
+
+Les modules métier gardent leurs propres valeurs par défaut : ``params.yaml``
+ne fait que fournir les valeurs transmises par ``main.py``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Mapping
+
+import yaml
+
+SCHEMA_VERSION = 1
+SPLIT_NAMES = ("train", "valid", "test")
+
+TOP_LEVEL_KEYS = (
+    "schema_version",
+    "paths",
+    "grouping",
+    "split",
+    "anomaly_detector",
+    "audit",
+    "review",
+    "build_dataset",
+)
+
+PATH_KEYS = (
+    "dataset",
+    "processed_vision",
+    "manifest",
+    "summary",
+    "physical_groups",
+    "grouping_decisions",
+    "annotation_corrections",
+    "near_duplicates",
+    "anomaly_csv",
+    "grouping_reports",
+    "audit_reports",
+    "review_reports",
+)
+OPTIONAL_PATH_KEYS = {
+    "summary",
+    "physical_groups",
+    "grouping_decisions",
+    "near_duplicates",
+}
+
+GROUPING_KEYS = ("near_duplicate_max_distance", "use_filename_heuristic")
+SPLIT_KEYS = ("ratios", "seed", "restarts", "max_iterations")
+ANOMALY_KEYS = (
+    "min_area_ratio",
+    "min_side_px",
+    "max_aspect_ratio",
+    "overlap_threshold",
+    "duplicate_threshold",
+)
+AUDIT_KEYS = ("target_ratios",)
+REVIEW_KEYS = ("create_correction_log",)
+BUILD_KEYS = ("version", "output")
+
+VERSION_PATTERN = re.compile(r"^v(\d+)$")
+
+
+class ParamsError(ValueError):
+    """Erreur de lecture ou de validation de ``params.yaml``."""
+
+
+@dataclass(frozen=True)
+class PipelineParams:
+    source_path: Path
+    base_dir: Path
+    data: Mapping[str, Any]
+    sha256: str
+
+    def value(self, dotted_key: str) -> Any:
+        node: Any = self.data
+        for part in dotted_key.split("."):
+            if not isinstance(node, Mapping) or part not in node:
+                raise ParamsError(
+                    f"Clé de paramètre introuvable : {dotted_key!r}"
+                )
+            node = node[part]
+        return node
+
+    def path(self, dotted_key: str) -> Path | None:
+        raw = self.value(dotted_key)
+        if raw is None:
+            return None
+        text = str(raw).strip()
+        if not text or text.lower() in {"none", "null", "-"}:
+            return None
+        candidate = Path(text).expanduser()
+        if not candidate.is_absolute():
+            candidate = self.base_dir / candidate
+        return candidate.resolve()
+
+    def effective_data(self) -> dict[str, Any]:
+        """Copie du paramètre avec les chemins résolus en chaînes POSIX."""
+        data = _deep_copy(self.data)
+        for key in PATH_KEYS:
+            resolved = self.path(f"paths.{key}")
+            data["paths"][key] = resolved.as_posix() if resolved else None
+        output = self.path("build_dataset.output")
+        data["build_dataset"]["output"] = output.as_posix() if output else None
+        return data
+
+
+def _deep_copy(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {key: _deep_copy(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_deep_copy(item) for item in value]
+    return value
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_number(value: Any) -> bool:
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(float(value))
+    )
+
+
+def _check_mapping(
+    value: Any,
+    required_keys: tuple[str, ...],
+    where: str,
+    errors: list[str],
+) -> Mapping[str, Any] | None:
+    if not isinstance(value, Mapping):
+        errors.append(f"{where} doit être un objet YAML (mapping).")
+        return None
+    keys = set(value.keys())
+    expected = set(required_keys)
+    missing = sorted(expected - keys)
+    unknown = sorted(str(key) for key in keys - expected)
+    if missing:
+        errors.append(f"{where} : clé(s) manquante(s) : {', '.join(missing)}.")
+    if unknown:
+        errors.append(f"{where} : clé(s) inconnue(s) : {', '.join(unknown)}.")
+    return value
+
+
+def _check_ratio_map(
+    value: Any,
+    where: str,
+    errors: list[str],
+) -> None:
+    if not isinstance(value, Mapping):
+        errors.append(f"{where} doit être un objet YAML (mapping).")
+        return
+    keys = set(str(key) for key in value.keys())
+    expected = set(SPLIT_NAMES)
+    missing = sorted(expected - keys)
+    unknown = sorted(keys - expected)
+    if missing:
+        errors.append(f"{where} : split(s) manquant(s) : {', '.join(missing)}.")
+    if unknown:
+        errors.append(f"{where} : split(s) inconnu(s) : {', '.join(unknown)}.")
+    if missing or unknown:
+        return
+    total = 0.0
+    for name in SPLIT_NAMES:
+        raw = value.get(name)
+        if not _is_number(raw):
+            errors.append(f"{where}.{name} doit être un nombre.")
+            continue
+        number = float(raw)
+        if number <= 0:
+            errors.append(f"{where}.{name} doit être strictement positif.")
+        total += number
+    if all(_is_number(value.get(name)) for name in SPLIT_NAMES):
+        if abs(total - 1.0) > 1e-6:
+            errors.append(
+                f"{where} : la somme des ratios doit valoir 1.0 (obtenu : {total})."
+            )
+
+
+def _check_path_value(
+    value: Any,
+    where: str,
+    *,
+    optional: bool,
+    errors: list[str],
+) -> None:
+    if value is None:
+        if not optional:
+            errors.append(f"{where} est obligatoire.")
+        return
+    if not isinstance(value, str):
+        errors.append(f"{where} doit être un chemin texte ou null.")
+        return
+    text = value.strip()
+    if not text:
+        if not optional:
+            errors.append(f"{where} ne peut pas être vide.")
+        return
+    if text.lower() in {"none", "null", "-"} and not optional:
+        errors.append(f"{where} est obligatoire.")
+
+
+def validate_params(data: Any) -> list[str]:
+    """Retourne la liste des erreurs de schéma/valeurs (vide si valide)."""
+    errors: list[str] = []
+    if not isinstance(data, Mapping):
+        return ["Le fichier params.yaml doit contenir un objet YAML (mapping)."]
+
+    _check_mapping(data, TOP_LEVEL_KEYS, "params", errors)
+    if "schema_version" in data:
+        version = data.get("schema_version")
+        if not _is_int(version):
+            errors.append("schema_version doit être un entier.")
+        elif version != SCHEMA_VERSION:
+            errors.append(
+                f"schema_version non supportée : {version!r} "
+                f"(attendu : {SCHEMA_VERSION})."
+            )
+
+    paths = data.get("paths")
+    if paths is not None:
+        mapping = _check_mapping(paths, PATH_KEYS, "paths", errors)
+        if mapping is not None:
+            for key in PATH_KEYS:
+                if key in mapping:
+                    _check_path_value(
+                        mapping[key],
+                        f"paths.{key}",
+                        optional=key in OPTIONAL_PATH_KEYS,
+                        errors=errors,
+                    )
+
+    grouping = data.get("grouping")
+    if grouping is not None:
+        mapping = _check_mapping(grouping, GROUPING_KEYS, "grouping", errors)
+        if mapping is not None:
+            if "near_duplicate_max_distance" in mapping:
+                value = mapping["near_duplicate_max_distance"]
+                if not _is_int(value) or value < 0:
+                    errors.append(
+                        "grouping.near_duplicate_max_distance doit être un "
+                        "entier >= 0."
+                    )
+            if "use_filename_heuristic" in mapping:
+                if not isinstance(mapping["use_filename_heuristic"], bool):
+                    errors.append(
+                        "grouping.use_filename_heuristic doit être un booléen."
+                    )
+
+    split = data.get("split")
+    if split is not None:
+        mapping = _check_mapping(split, SPLIT_KEYS, "split", errors)
+        if mapping is not None:
+            if "ratios" in mapping:
+                _check_ratio_map(mapping["ratios"], "split.ratios", errors)
+            if "seed" in mapping and not _is_int(mapping["seed"]):
+                errors.append("split.seed doit être un entier.")
+            if "restarts" in mapping:
+                value = mapping["restarts"]
+                if not _is_int(value) or value < 1:
+                    errors.append("split.restarts doit être un entier >= 1.")
+            if "max_iterations" in mapping:
+                value = mapping["max_iterations"]
+                if not _is_int(value) or value < 0:
+                    errors.append("split.max_iterations doit être un entier >= 0.")
+
+    anomaly = data.get("anomaly_detector")
+    if anomaly is not None:
+        mapping = _check_mapping(
+            anomaly, ANOMALY_KEYS, "anomaly_detector", errors
+        )
+        if mapping is not None:
+            numeric: dict[str, float] = {}
+            for key in ("min_area_ratio", "min_side_px", "max_aspect_ratio",
+                        "overlap_threshold", "duplicate_threshold"):
+                if key in mapping:
+                    raw = mapping[key]
+                    if not _is_number(raw):
+                        errors.append(f"anomaly_detector.{key} doit être un nombre.")
+                    else:
+                        numeric[key] = float(raw)
+            if "min_area_ratio" in numeric:
+                value = numeric["min_area_ratio"]
+                if not (0 < value <= 1):
+                    errors.append(
+                        "anomaly_detector.min_area_ratio doit être dans ]0, 1]."
+                    )
+            if "min_side_px" in numeric and numeric["min_side_px"] <= 0:
+                errors.append("anomaly_detector.min_side_px doit être > 0.")
+            if "max_aspect_ratio" in numeric and numeric["max_aspect_ratio"] < 1:
+                errors.append("anomaly_detector.max_aspect_ratio doit être >= 1.")
+            for key in ("overlap_threshold", "duplicate_threshold"):
+                if key in numeric and not (0 < numeric[key] <= 1):
+                    errors.append(f"anomaly_detector.{key} doit être dans ]0, 1].")
+            if (
+                "overlap_threshold" in numeric
+                and "duplicate_threshold" in numeric
+                and numeric["duplicate_threshold"] < numeric["overlap_threshold"]
+            ):
+                errors.append(
+                    "anomaly_detector.duplicate_threshold doit être >= "
+                    "anomaly_detector.overlap_threshold."
+                )
+
+    audit = data.get("audit")
+    if audit is not None:
+        mapping = _check_mapping(audit, AUDIT_KEYS, "audit", errors)
+        if mapping is not None and "target_ratios" in mapping:
+            _check_ratio_map(
+                mapping["target_ratios"], "audit.target_ratios", errors
+            )
+
+    review = data.get("review")
+    if review is not None:
+        mapping = _check_mapping(review, REVIEW_KEYS, "review", errors)
+        if mapping is not None and "create_correction_log" in mapping:
+            if not isinstance(mapping["create_correction_log"], bool):
+                errors.append(
+                    "review.create_correction_log doit être un booléen."
+                )
+
+    build = data.get("build_dataset")
+    if build is not None:
+        mapping = _check_mapping(build, BUILD_KEYS, "build_dataset", errors)
+        if mapping is not None:
+            version = mapping.get("version")
+            output = mapping.get("output")
+            if version is not None:
+                if not isinstance(version, str) or not VERSION_PATTERN.match(
+                    version.strip()
+                ):
+                    errors.append(
+                        "build_dataset.version doit être null ou au format "
+                        "v3, v4, ..."
+                    )
+                else:
+                    number = int(VERSION_PATTERN.match(version.strip()).group(1))  # type: ignore[union-attr]
+                    if number < 3:
+                        errors.append(
+                            f"build_dataset.version : v{number} est historique "
+                            "et immuable (v1 et v2 sont refusées)."
+                        )
+            if output is not None:
+                if not isinstance(output, str) or not output.strip():
+                    errors.append(
+                        "build_dataset.output doit être null ou un chemin texte."
+                    )
+            if version is not None and output is not None:
+                errors.append(
+                    "build_dataset.version et build_dataset.output ne peuvent "
+                    "pas être définis tous les deux."
+                )
+    return errors
+
+
+def load_params(path: str | Path) -> PipelineParams:
+    """Charge et valide un fichier ``params.yaml``."""
+    source = Path(path).expanduser().resolve()
+    if not source.is_file():
+        raise FileNotFoundError(f"Fichier de paramètres introuvable : {source}")
+    raw_text = source.read_text(encoding="utf-8")
+    try:
+        data = yaml.safe_load(raw_text)
+    except yaml.YAMLError as exc:
+        raise ParamsError(f"YAML invalide dans {source} : {exc}") from exc
+    errors = validate_params(data)
+    if errors:
+        details = "\n".join(f"  - {error}" for error in errors)
+        raise ParamsError(
+            f"Paramètres invalides dans {source} :\n{details}"
+        )
+    return PipelineParams(
+        source_path=source,
+        base_dir=source.parent,
+        data=data,
+        sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+    )
+
+
+def format_params(params: PipelineParams) -> str:
+    """Rendu YAML lisible des paramètres effectifs résolus."""
+    return yaml.safe_dump(
+        params.effective_data(),
+        sort_keys=False,
+        allow_unicode=True,
+        default_flow_style=False,
+    ).rstrip()

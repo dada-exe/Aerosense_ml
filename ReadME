@@ -1,3 +1,1249 @@
-POur lancer le projet on doit 
-ajouter le fichier .env,init-prefect-db.sql
-et ensuite lancer la commande docker-compose up -d mais assure toi d'avoir ouvert docker
+# AeroSense_ML --- État du projet et feuille de route
+
+> **Document de reprise destiné à OpenCode**
+>
+> Ce README décrit l'état connu du projet au 27 décembre 2026, les
+> décisions déjà prises, les problèmes encore ouverts et les
+> fonctionnalités à mettre en place. Il distingue explicitement ce qui
+> existe, ce qui a été testé et ce qui reste à développer. Ne considère
+> jamais une fonctionnalité de la feuille de route comme déjà
+> implémentée.
+
+------------------------------------------------------------------------
+
+## 1. Vision du projet
+
+**AeroSense_ML** est un prototype académique de maintenance prédictive
+et d'aide à l'inspection aéronautique, fondé sur l'apprentissage profond
+et une approche hybride.
+
+L'objectif est de construire une plateforme capable de traiter plusieurs
+familles de données aéronautiques :
+
+-   **Vision** : détection de dommages visibles sur les structures
+    aéronautiques (fissures, bosses et autres défauts représentés dans
+    les annotations disponibles).
+-   **Données temporelles et capteurs** : analyse de signaux de
+    vibration et d'émission acoustique.
+-   **Fusion multimodale** : combinaison des résultats visuels et des
+    signaux capteurs lorsque les données et les métadonnées permettent
+    une association fiable.
+-   **API et interface** : exposition des fonctions d'analyse,
+    consultation des résultats, suivi des expériences et visualisation.
+
+Le projet doit rester un **prototype scientifique fonctionnel**,
+reproductible, documenté et démontrable. Il ne doit pas être présenté
+comme un système certifié ou apte à prendre seul des décisions de
+navigabilité.
+
+### Objectifs techniques
+
+1.  Construire des pipelines de données reproductibles.
+2.  Garantir la qualité structurelle et sémantique des annotations.
+3.  Éviter toute fuite de données entre entraînement, validation et
+    test.
+4.  Établir des baselines mesurables avant toute optimisation.
+5.  Comparer plusieurs approches de vision et de séries temporelles.
+6.  Mettre en place une fusion multimodale justifiée par les données.
+7.  Servir les modèles via une API Django.
+8.  Fournir une interface de démonstration.
+9.  Suivre les expériences, versions de données et modèles.
+10. Conteneuriser et documenter le déploiement.
+
+------------------------------------------------------------------------
+
+## 2. Architecture connue
+
+L'arborescence actuelle communiquée est organisée autour des éléments
+suivants :
+
+``` text
+AEROSENSE_ML/
+├── .dvc/
+├── .vscode/
+├── aerosence_workspace/
+│   └── scripts/                 # Scripts d'audit et d'analyse déjà utilisés
+├── backend/
+│   ├── manage.py
+│   ├── aerosense_api/
+│   ├── config/
+│   └── data/
+├── data/
+│   ├── raw/
+│   │   ├── sensors/
+│   │   │   ├── Acoustic emission dataset .../
+│   │   │   └── vibration_shm/SHM_XB2.mat
+│   │   └── vision/
+│   │       └── Aircraft Damage Detection.yolov8/
+            └── Datasets on CFRP specimens after .../           
+                
+│   └── processed/
+│       └── vision/
+│           └── aircraft_damage_detection_v2/
+│               ├── train/
+│               │   ├── images/
+│               │   └── labels/
+│               ├── valid/
+│               │   ├── images/
+│               │   └── labels/
+│               ├── test/
+│               │   ├── images/
+│               │   └── labels/
+│               └── data.yaml
+├── frontend/
+├── ml/
+│   ├── Dockerfile
+│   └── prefect/
+│       ├── flows/
+│       ├── fusion/
+│       ├── mlflow_utils/
+│       ├── temporal/
+│       └── vision/
+├── mlflow/
+├── monitoring/
+├── storage/
+├── docker-compose.yml
+├── init-prefect-db.sql
+├── data.dvc
+├── train_yolo.py
+├── audit_yolo.py
+├── inspect_yolo_formats.py
+└── validate_yolo_annotations.py
+```
+
+Cette arborescence est un état de référence communiqué, pas une garantie
+que chaque fichier est encore identique. **Commencer toute intervention
+par une inspection réelle du dépôt et de Git.**
+
+### Responsabilités à respecter
+
+  -----------------------------------------------------------------------
+  Zone                                Responsabilité
+  ----------------------------------- -----------------------------------
+  `backend/`                          API Django, authentification,
+                                      endpoints, services applicatifs et
+                                      prédiction
+
+  `ml/prefect/vision/`                Préparation, validation, analyse,
+                                      entraînement et inférence vision
+
+  `ml/prefect/temporal/`              Préparation et modélisation des
+                                      séries temporelles
+
+  `ml/prefect/fusion/`                Fusion multimodale
+
+  `ml/prefect/flows/`                 Orchestration Prefect des pipelines
+
+  `ml/prefect/mlflow_utils/`          Intégration et utilitaires MLflow
+
+  `frontend/`                         Interface utilisateur
+
+  `aerosence_workspace/scripts/`      Scripts d'audit, d'inspection et de
+                                      diagnostic déjà utilisés
+
+  `data/raw/`                         Données sources, conservées sans
+                                      modification
+
+  `data/processed/`                   Jeux de données préparés et
+                                      versionnés
+  -----------------------------------------------------------------------
+
+**Ne pas déplacer l'entraînement YOLO dans Django.** L'API doit appeler
+des services d'inférence séparés, pas contenir la logique
+d'entraînement.
+
+------------------------------------------------------------------------
+
+## 3. Environnement de développement connu
+
+Environnement utilisé lors des travaux précédents :
+
+-   Windows 11, PowerShell 7.
+-   Python 3.13.15.
+-   PyTorch `2.6.0+cu124`.
+-   CUDA disponible dans PyTorch : `True`.
+-   GPU : NVIDIA GeForce RTX 2070 with Max-Q Design, 8 Go de VRAM.
+-   Ultralytics `8.4.239`.
+-   NumPy `2.2.5`.
+-   SciPy `1.15.3`.
+-   Pillow `11.2.1`.
+-   OpenCV installé, avec SIFT fonctionnel.
+-   `scikit-image` et `imagehash` installés.
+-   Django pour le backend.
+-   Prefect, MLflow et DVC prévus dans l'architecture.
+
+### Contraintes matérielles
+
+La RTX 2070 Max-Q dispose de 8 Go de VRAM et son alimentation GPU a déjà
+été observée autour de 35 W. Les entraînements doivent donc être
+configurables et surveiller :
+
+-   la mémoire GPU ;
+-   la température ;
+-   la consommation ;
+-   la taille de batch ;
+-   la résolution ;
+-   le temps d'entraînement.
+
+Ne pas supposer que des modèles volumineux ou des batchs importants
+fonctionneront localement.
+
+### Précaution sur les dépendances
+
+L'environnement Python a déjà connu un problème avec `uv pip` lié à un
+ancien exécutable Python Chocolatey pointant vers un interpréteur absent
+(`C:\python313\python.exe`). Dans cet environnement, `python -m pip` a
+été utilisé avec succès.
+
+Avant de modifier les dépendances : 1. inspecter `pyproject.toml`,
+`requirements*.txt` et les fichiers de verrouillage réellement présents
+; 2. vérifier les versions installées ; 3. ne pas mettre à jour toute la
+stack sans justification ; 4. documenter les versions compatibles et
+tester les imports critiques.
+
+------------------------------------------------------------------------
+
+## 4. État du travail déjà réalisé
+
+### 4.1 Dataset de détection des dommages
+
+Source connue : dataset Roboflow **Aircraft Damage Detection**, licence
+déclarée **CC BY 4.0**. Vérifier et conserver les mentions de licence et
+d'attribution lors de toute redistribution.
+
+Classes retenues dans le dataset YOLO :
+
+-   classe `0` : `crack`
+-   classe `1` : `dent`
+
+Le README de la source pouvait mentionner d'autres termes comme
+*scratches*, mais aucune classe `scratch` distincte n'est présente dans
+le jeu de données actuellement utilisé. Ne pas inventer une troisième
+classe ni réinterpréter automatiquement les annotations.
+
+Dataset préparé :
+
+`data/processed/vision/aircraft_damage_detection_v2/`
+
+Configuration connue de `data.yaml` :
+
+``` yaml
+path: C:/Users/hp/Desktop/Aerosense_ML/data/processed/vision/aircraft_damage_detection_v2
+train: train/images
+val: valid/images
+test: test/images
+nc: 2
+names:
+  0: crack
+  1: dent
+```
+
+Statistiques du dataset v2 :
+
+  Split             Images       Crack        Dent   Annotations
+  ------------ ----------- ----------- ----------- -------------
+  Train              2 222       2 656       2 325         4 981
+  Validation           464         550         493         1 043
+  Test                 487         591         491         1 082
+  **Total**      **3 173**   **3 797**   **3 309**     **7 106**
+
+Treize fichiers d'annotations sont vides : - train : 4 ; - validation :
+7 ; - test : 2.
+
+Ils peuvent représenter des images sans dommage annoté. Ne pas les
+supprimer sans vérification visuelle et justification documentée.
+
+### 4.2 Séparation initiale par groupes
+
+Une première reconstruction v2 a été faite pour limiter les fuites : - 3
+173 images ; - 326 groupes heuristiques ; - 4 039 paires
+perceptuellement similaires prises en compte par le processus de
+préparation ; - optimisation de la répartition par groupes ; - aucun
+groupe traversant les splits selon les règles heuristiques employées.
+
+**Limite importante :** cette absence de fuite est uniquement démontrée
+par les critères automatiques utilisés (notamment les identifiants
+extraits des noms et la similarité perceptuelle). Elle ne prouve pas que
+deux images différentes représentant le même avion, la même pièce ou les
+mêmes dommages ne se trouvent pas dans des splits différents.
+
+C'est précisément le problème encore ouvert à la date de ce README.
+
+### 4.3 Validation structurelle des annotations
+
+Fichier créé :
+
+`ml/prefect/vision/annotation_validator.py`
+
+Composants connus : - `ValidationIssue` - `ValidationReport` -
+`AnnotationValidator` - `print_report`
+
+Contrôles implémentés : - cinq champs par ligne YOLO ; - identifiants de
+classes autorisés (`0` et `1`) ; - valeurs numériques finies ; -
+coordonnées normalisées dans `[0, 1]` ; - largeur et hauteur positives
+; - boîtes situées dans les limites de l'image ; - correspondance entre
+fichiers image et labels.
+
+Résultat du dernier test communiqué :
+
+  ------------------------------------------------------------------------------
+  Split              Images       Labels   Annotations Labels vides      Erreurs
+                                               valides              
+  ------------ ------------ ------------ ------------- ------------ ------------
+  Train               2 222        2 222         4 981            4            0
+
+  Validation            464          464         1 043            7            0
+
+  Test                  487          487         1 082            2            0
+  ------------------------------------------------------------------------------
+
+Total : 3 173 images et 7 106 annotations, sans erreur structurelle
+détectée.
+
+**Limite :** la validation structurelle ne détermine pas si une boîte
+entoure réellement une fissure, une bosse, une rayure ou un reflet. La
+qualité sémantique doit faire l'objet d'un audit distinct.
+
+### 4.4 Détection d'anomalies géométriques
+
+Fichier créé :
+
+`ml/prefect/vision/anomaly_detector.py`
+
+Composants connus : - `Annotation` - `Anomaly` -
+`AnnotationAnomalyDetector`
+
+Critères actuellement implémentés : - `very_small_area` : aire relative
+inférieure à `0.001` ; - `very_small_dimension` : plus petit côté
+inférieur à 16 pixels ; - `extreme_aspect_ratio` : rapport de côtés
+supérieur à 8 ; - `high_overlap` : IoU supérieur ou égal à 0.50 ; -
+`possible_duplicate` : même classe et IoU supérieur ou égal à 0.85.
+
+Dernière sortie communiquée : - 747 alertes ; - 321 alertes
+`very_small_dimension` ; - 225 alertes `very_small_area` ; - 173 alertes
+`extreme_aspect_ratio` ; - 26 alertes `high_overlap` ; - 2 alertes
+`possible_duplicate`.
+
+Le CSV est exporté ici :
+
+`runs/vision/anomaly_audit/annotation_anomalies.csv`
+
+L'analyse PowerShell a compté 719 alertes individuelles, 28 alertes de
+paires et 519 boîtes distinctes concernées.
+
+**Interprétation correcte :** une anomalie géométrique est un signal à
+examiner, pas une preuve d'annotation erronée. Les images de grêle
+peuvent légitimement contenir de nombreuses petites boîtes. Aucune
+suppression automatique d'annotation ne doit être déclenchée par ces
+seuils.
+
+### 4.5 Audit visuel déjà effectué
+
+Plusieurs images ont été examinées manuellement. Quelques conclusions :
+
+-   certaines images de grêle contiennent de nombreux dommages réels et
+    distincts ;
+-   certaines images ont des boîtes trop larges, superposées ou posées
+    sur des structures qui ne sont pas clairement des fissures ;
+-   certaines annotations peuvent entourer des rayures, reflets ou
+    traces ambiguës ;
+-   un cas d'overannotation possible a été examiné sur
+    `02-fiberglass-cracks` (21 boîtes), sans décision finale de
+    correction enregistrée.
+
+Ne pas transformer les propositions automatiques d'un modèle externe en
+vérité terrain. Les corrections doivent être validées par inspection et
+enregistrées dans un journal d'audit.
+
+### 4.6 Baseline YOLO11n
+
+Modèle : `yolo11n.pt`
+
+Configuration connue : - 100 epochs ; - `imgsz=640` ; - `batch=8` ; -
+`device=0` ; - `workers=0` ; - `patience=20` ; - `seed=42` ; -
+`deterministic=True` ; - `amp=True` ; - `cache=False` ; - projet
+`runs/vision` ; - exécution finale `yolo11n_baseline-2`.
+
+L'entraînement avait été interrompu vers l'epoch 67, puis repris depuis
+`last.pt` avec `resume=True`. Le fichier `results.csv` contient 100
+epochs.
+
+Répertoire des résultats :
+
+`runs/vision/yolo11n_baseline-2/`
+
+Poids : - `weights/best.pt` - `weights/last.pt`
+
+Résultats communiqués pour `best.pt` sur validation :
+
+  Métrique      Valeur
+  ----------- --------
+  Precision      0.403
+  Recall         0.270
+  mAP50          0.224
+  mAP50-95       0.108
+
+Par classe :
+
+  Classe     Precision   Recall    mAP50   mAP50-95
+  -------- ----------- -------- -------- ----------
+  Crack         0.3486   0.1836   0.1560     0.0903
+  Dent          0.4575   0.3570   0.2911     0.1255
+
+La baseline est faible, particulièrement pour la classe `crack`. Les
+causes ne sont pas encore établies. Les pistes à investiguer sont : -
+qualité et cohérence sémantique des annotations ; - diversité réelle des
+avions, pièces et dommages ; - fuite de données ou dépendance entre
+splits ; - déséquilibre et variabilité des données ; - difficulté
+visuelle des fissures ; - limites du modèle et de la configuration
+d'entraînement.
+
+Ne pas attribuer la faiblesse des métriques à une seule cause sans
+expérience contrôlée.
+
+------------------------------------------------------------------------
+
+## 5. Point exact où le travail s'est arrêté
+
+### Priorité immédiate : corriger le regroupement des données
+
+L'audit a révélé un cas important autour de trois images :
+
+``` text
+IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM.jpg   # validation
+IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq.jpg   # train
+IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f.jpg   # train
+```
+
+Constats communiqués :
+
+1.  Les trois fichiers ont des empreintes SHA256 différentes : ce ne
+    sont pas des duplications binaires exactes.
+2.  La comparaison pHash/SSIM n'a pas suffi à démontrer le lien entre
+    toutes les images.
+3.  La comparaison ORB entre les deux images train a trouvé 68
+    correspondances mutuelles, toutes retenues comme inliers RANSAC,
+    avec une erreur médiane de reprojection d'environ 0,67 pixel et une
+    surface transformée d'environ 0,971.
+4.  La comparaison SIFT entre les deux images train a trouvé 195
+    correspondances, 185 inliers (94,87 %), une erreur médiane d'environ
+    0,43 pixel et une surface transformée d'environ 0,972. Les 12 boîtes
+    de dommages se correspondent après transformation avec des IoU
+    supérieures ou égales à 0,50, généralement proches de 0,98 à 1,00.
+5.  Ces résultats constituent une preuve très forte que les deux images
+    train sont des variantes quasi identiques d'une même photographie.
+6.  La comparaison SIFT entre l'image validation `0bos` et l'image train
+    `kbe3` n'a fourni que 8 correspondances, dont 5 inliers.
+    L'homographie obtenue est instable et la surface transformée est de
+    1,608. Ce résultat numérique seul ne confirme pas une duplication.
+7.  La comparaison `0bos` ↔ `IN7` n'a pas obtenu assez de
+    correspondances pour calculer une homographie fiable.
+8.  Après inspection humaine des images, l'utilisateur a précisé que
+    `0bos` et `IN7` représentent **le même matériel et les mêmes
+    dommages physiques, mais photographiés sous des angles différents**.
+    Les détails physiques (bosses, fissures, rayures et positions des
+    dommages) correspondent.
+9.  L'utilisateur a aussi confirmé que les détails visibles entre les
+    images comparées sont ceux de la même photographie lorsque la
+    comparaison porte sur les variantes quasi identiques.
+
+### Conséquence méthodologique
+
+Il faut distinguer deux types de liens :
+
+-   **Lien photographique** : deux fichiers sont la même prise de vue,
+    avec recadrage, rotation, filtre ou autre transformation.
+-   **Lien physique / observation** : deux prises de vue différentes
+    montrent le même matériel et les mêmes dommages physiques.
+
+Le premier lien peut être détecté par pHash, SIFT, ORB et recalage
+d'images. Le second nécessite une information plus riche : identifiant
+d'avion/pièce, identifiant d'inspection ou de dommage, métadonnées
+fiables, ou validation humaine.
+
+**La règle cible est que toutes les images d'un même matériel et d'une
+même observation de dommages ne doivent pas être réparties entre train,
+validation et test.** Si le but scientifique est de mesurer la
+généralisation à des matériels jamais vus, il faudra aller plus loin et
+regrouper toutes les images d'un même matériel, même si les dommages
+diffèrent.
+
+### Code de préparation à examiner
+
+Le script de préparation des groupes déjà utilisé est :
+
+`aerosence_workspace/scripts/prepare_grouped_split.py`
+
+Le script d'optimisation déjà utilisé est :
+
+`aerosence_workspace/scripts/optimize_grouped_split.py`
+
+Le contenu exact actuel de ces fichiers n'est pas reproduit dans ce
+document. OpenCode doit les lire avant de proposer un patch.
+
+### Correction demandée
+
+Modifier le pipeline existant pour permettre une table de correspondance
+manuelle, versionnée et auditable, par exemple :
+
+``` text
+data/
+└── metadata/
+    └── vision/
+        ├── physical_groups.csv
+        ├── grouping_decisions.csv
+        └── split_manifest.csv
+```
+
+Les noms et emplacements définitifs doivent être adaptés à
+l'organisation réellement présente dans le dépôt.
+
+La table de groupes physiques pourrait contenir :
+
+``` csv
+image,physical_group_id,observation_id,relation,source,confidence,reviewed_by,notes
+IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,aircraft_001,damage_observation_001,same_damage_different_view,manual,high,human,Same material and same physical damages
+IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,aircraft_001,damage_observation_001,same_damage_different_view,manual,high,human,Same material and same physical damages
+IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,aircraft_001,damage_observation_001,near_duplicate,visual_registration,high,automated,Near-identical transformed view
+```
+
+Cet exemple est une proposition de structure et non un fichier déjà
+présent. Les identifiants sont provisoires : ne pas les interpréter
+comme des numéros d'avion réels.
+
+Le pipeline doit : - charger les décisions manuelles ; - vérifier que
+chaque image référencée existe et est unique ; - fusionner les groupes
+liés par une relation validée ; - combiner les groupes physiques avec
+les groupes de quasi-doublons automatiques ; - détecter les conflits de
+métadonnées ; - refuser un split si un groupe traverse plusieurs splits
+; - produire un manifeste complet image → groupe → split ; - enregistrer
+les paramètres, versions et statistiques ; - produire un rapport des
+groupes ambigus à faire examiner ; - ne jamais supprimer ou écraser les
+données sources ; - permettre une reconstruction déterministe à partir
+des mêmes entrées et paramètres.
+
+Ne pas créer de groupes physiques à partir d'une simple similarité
+visuelle faible. Une relation automatique doit être accompagnée d'un
+score, d'une méthode et d'un seuil documentés. Les cas incertains
+doivent être envoyés en revue humaine.
+
+### Décision à ne pas prendre prématurément
+
+Ne pas créer immédiatement `v3` avant : 1. l'inspection du code existant
+; 2. l'ajout du mécanisme de groupes physiques ; 3. la vérification de
+toutes les images concernées ; 4. la génération d'un rapport de fuite ;
+5. la validation de la nouvelle répartition ; 6. la comparaison des
+distributions de classes et de groupes.
+
+Conserver `v2` comme référence immuable. La prochaine version pourra
+être `v3` si la reconstruction est effectivement justifiée et validée.
+
+------------------------------------------------------------------------
+
+## 6. Feuille de route complète
+
+Les priorités sont indicatives. Chaque étape doit être validée avant de
+passer à la suivante.
+
+### Phase 0 --- Audit du dépôt et stabilisation
+
+-   [ ] Inspecter l'arborescence réelle et l'état Git (`git status`,
+    branches, derniers commits).
+-   [ ] Lire les README, fichiers de dépendances, configurations et
+    scripts existants.
+-   [ ] Identifier les fichiers réellement implémentés et ceux qui sont
+    vides ou incomplets.
+-   [ ] Vérifier les imports, chemins relatifs et points d'entrée.
+-   [ ] Identifier les tests existants et établir un état de référence.
+-   [ ] Ne pas écraser les modifications locales non commitées.
+-   [ ] Documenter les commandes de lancement et de test réellement
+    fonctionnelles.
+
+**Livrable :** rapport d'audit technique et plan de correction priorisé.
+
+### Phase 1 --- Qualité des données et séparation sans fuite
+
+-   [ ] Finaliser `annotation_validator.py` et ses tests unitaires.
+-   [ ] Finaliser `anomaly_detector.py` et ses tests.
+-   [ ] Séparer clairement anomalies géométriques et erreurs
+    sémantiques.
+-   [ ] Ajouter un journal de correction des annotations.
+-   [ ] Ajouter les groupes physiques et les identifiants d'observation.
+-   [ ] Intégrer les groupes de quasi-doublons photographiques.
+-   [ ] Ajouter une revue humaine des associations incertaines.
+-   [ ] Vérifier les fuites entre les splits au niveau photographie,
+    observation et matériel.
+-   [ ] Générer un manifeste reproductible des splits.
+-   [ ] Reconstruire `v3` uniquement après validation.
+-   [ ] Contrôler les distributions de classes, tailles de boîtes et
+    groupes par split.
+-   [ ] Geler les jeux train/validation/test avant les comparaisons de
+    modèles.
+
+**Critères d'acceptation :** - aucun groupe interdit ne traverse les
+splits ; - chaque image du manifeste est traçable ; - aucune donnée
+source n'est altérée ; - les décisions manuelles sont explicables et
+versionnées ; - la répartition est reproductible.
+
+### Phase 2 --- Baselines et expérimentation vision
+
+-   [ ] Reproduire la baseline YOLO11n sur le dataset validé.
+-   [ ] Conserver les métriques et paramètres de la baseline v2.
+-   [ ] Comparer YOLO11n, YOLO11s et d'autres variantes adaptées au
+    matériel.
+-   [ ] Tester des résolutions et batchs adaptés à 8 Go de VRAM.
+-   [ ] Étudier l'augmentation de données sans déformer la nature des
+    dommages.
+-   [ ] Mesurer les performances par classe et par taille de dommage.
+-   [ ] Analyser les faux positifs et faux négatifs.
+-   [ ] Examiner les courbes PR, F1, matrices de confusion et exemples
+    de prédictions.
+-   [ ] Évaluer le modèle final une seule fois sur le test gelé.
+-   [ ] Comparer précision, rappel, mAP50, mAP50-95, latence et taille
+    du modèle.
+
+**Livrable :** rapport comparatif reproductible, modèle sélectionné et
+limites connues.
+
+### Phase 3 --- Pipeline vision industrialisé
+
+-   [ ] Organiser le code en modules réutilisables sous
+    `ml/prefect/vision/`.
+-   [ ] Séparer préparation, validation, entraînement, évaluation et
+    inférence.
+-   [ ] Créer des flows Prefect pour les étapes réellement nécessaires.
+-   [ ] Paramétrer les chemins et hyperparamètres via configuration.
+-   [ ] Ajouter logs structurés et gestion des erreurs.
+-   [ ] Ajouter reprise d'entraînement lorsque techniquement prise en
+    charge.
+-   [ ] Versionner les données avec DVC.
+-   [ ] Suivre les expériences avec MLflow.
+-   [ ] Enregistrer les poids, métriques, paramètres, commits et
+    versions de données.
+-   [ ] Ajouter des tests automatisés pour les composants critiques.
+
+**Livrable :** pipeline vision reproductible et orchestré.
+
+### Phase 4 --- Analyse temporelle des capteurs
+
+Les données brutes connues comprennent notamment : - un jeu de données
+d'émission acoustique ; - `data/raw/sensors/vibration_shm/SHM_XB2.mat`.
+
+Avant de choisir un modèle, documenter pour chaque source : - provenance
+et licence ; - format et unités ; - fréquence d'échantillonnage ; -
+nombre de capteurs et leur position ; - durée et nombre
+d'enregistrements ; - conditions expérimentales ; - labels disponibles
+; - définition exacte de la cible ; - valeurs manquantes et qualité du
+signal.
+
+Développement prévu : - \[ \] explorer les fichiers et leurs métadonnées
+; - \[ \] construire un pipeline de chargement et de validation ; - \[
+\] filtrer et normaliser avec des paramètres appris uniquement sur train
+; - \[ \] segmenter les signaux en fenêtres ; - \[ \] créer une
+séparation par essai, structure ou matériel pour éviter les fuites ; -
+\[ \] établir une baseline simple ; - \[ \] tester CNN 1D, RNN/LSTM/GRU
+ou architectures adaptées ; - \[ \] étudier les représentations
+temps-fréquence si justifiées ; - \[ \] évaluer par matériel et
+condition ; - \[ \] suivre les expériences dans MLflow.
+
+**Livrable :** pipeline temporel et rapport d'évaluation.
+
+### Phase 5 --- Fusion multimodale
+
+-   [ ] Définir précisément la tâche commune de la fusion.
+-   [ ] Vérifier que les données visuelles et capteurs correspondent au
+    même matériel, essai ou période.
+-   [ ] Définir les clés d'association et les métadonnées nécessaires.
+-   [ ] Établir des baselines unimodales vision et capteurs.
+-   [ ] Tester une fusion tardive des scores comme première approche.
+-   [ ] Comparer avec une fusion de caractéristiques uniquement si les
+    données sont alignées et suffisantes.
+-   [ ] Gérer les modalités absentes ou invalides.
+-   [ ] Évaluer l'apport réel de la fusion par rapport aux modèles
+    unimodaux.
+-   [ ] Documenter les limites d'alignement et les incertitudes.
+
+**Règle scientifique :** ne pas fusionner artificiellement des datasets
+sans correspondance fiable entre les observations. Si les données ne
+sont pas synchronisées ou reliées au même matériel, présenter les
+modèles comme deux analyses complémentaires plutôt que comme une fusion
+multimodale validée.
+
+**Livrable :** modèle hybride justifié expérimentalement ou
+démonstrateur de deux modalités indépendantes si l'alignement n'est pas
+disponible.
+
+### Phase 6 --- Backend Django
+
+-   [ ] Auditer les applications, modèles, serializers, vues,
+    permissions et routes existants.
+-   [ ] Définir des contrats API stables.
+-   [ ] Créer ou compléter les endpoints d'upload et de validation des
+    fichiers.
+-   [ ] Exposer les prédictions vision via un service d'inférence.
+-   [ ] Exposer les analyses temporelles lorsque le pipeline est prêt.
+-   [ ] Exposer les résultats de fusion si elle est validée.
+-   [ ] Gérer les tâches longues de manière asynchrone.
+-   [ ] Ajouter authentification, autorisations et isolation des
+    données.
+-   [ ] Valider les types et tailles de fichiers.
+-   [ ] Ajouter limites de débit, logs et gestion des erreurs.
+-   [ ] Documenter l'API avec OpenAPI/Swagger.
+-   [ ] Ajouter tests unitaires et tests d'intégration.
+
+**Livrable :** API testée, documentée et connectée aux services ML.
+
+### Phase 7 --- Frontend
+
+-   [ ] Auditer le frontend existant avant de choisir ou modifier le
+    framework.
+-   [ ] Créer une page de présentation du projet.
+-   [ ] Ajouter un espace de dépôt de données.
+-   [ ] Afficher les résultats de détection sur l'image avec boîtes et
+    classes.
+-   [ ] Afficher les scores avec leur niveau de confiance.
+-   [ ] Afficher les résultats temporels sous forme de courbes.
+-   [ ] Ajouter une vue de comparaison entre modalités si la fusion est
+    disponible.
+-   [ ] Créer un historique des analyses.
+-   [ ] Afficher les détails d'un modèle et sa version.
+-   [ ] Gérer les états de chargement, erreurs et fichiers invalides.
+-   [ ] Ajouter une interface de revue humaine des prédictions et
+    annotations si le temps le permet.
+
+**Livrable :** interface de démonstration reliée à l'API.
+
+### Phase 8 --- MLOps, suivi et monitoring
+
+-   [ ] DVC pour versionner les datasets et fichiers volumineux.
+-   [ ] MLflow pour suivre paramètres, métriques, artefacts et modèles.
+-   [ ] Prefect pour orchestrer les pipelines.
+-   [ ] Ajouter des logs centralisés.
+-   [ ] Suivre durée, taux d'échec et consommation des tâches.
+-   [ ] Suivre les versions de modèles déployées.
+-   [ ] Détecter les changements de distribution des données lorsque des
+    données réelles sont disponibles.
+-   [ ] Prévoir une procédure de retour à une version précédente du
+    modèle.
+-   [ ] Éviter d'ajouter Grafana avant d'avoir des métriques et
+    exporters réellement exploitables.
+
+**Livrable :** traçabilité et observabilité opérationnelles.
+
+### Phase 9 --- Docker, sécurité et déploiement
+
+-   [ ] Auditer le `docker-compose.yml` et les Dockerfiles existants.
+-   [ ] Séparer les configurations développement et production.
+-   [ ] Gérer les secrets par variables d'environnement, jamais dans
+    Git.
+-   [ ] Définir les volumes persistants nécessaires.
+-   [ ] Ajouter healthchecks pertinents.
+-   [ ] Vérifier les migrations de base de données.
+-   [ ] Configurer les limites de ressources.
+-   [ ] Ajouter un reverse proxy et HTTPS pour un déploiement distant.
+-   [ ] Vérifier CORS, CSRF, authentification et permissions.
+-   [ ] Construire et tester une procédure de sauvegarde/restauration.
+-   [ ] Exécuter les tests dans l'environnement conteneurisé.
+-   [ ] Documenter le déploiement et le retour arrière.
+
+**Livrable :** environnement conteneurisé reproductible.
+
+### Phase 10 --- Tests, documentation et soutenance
+
+-   [ ] Tests unitaires des fonctions de données et ML.
+-   [ ] Tests d'intégration API ↔ services ML.
+-   [ ] Tests frontend ↔ API.
+-   [ ] Tests de bout en bout du scénario de démonstration.
+-   [ ] Mesures de performance et limites matérielles.
+-   [ ] Documentation d'installation Windows et Docker.
+-   [ ] Documentation des datasets, licences et protocoles d'évaluation.
+-   [ ] Diagrammes d'architecture et de flux de données.
+-   [ ] Rapport scientifique : méthodologie, expériences, résultats,
+    limites.
+-   [ ] Préparer un scénario de démonstration stable.
+-   [ ] Préparer les slides et la soutenance.
+
+**Livrable final :** prototype fonctionnel, reproductible, documenté et
+défendable scientifiquement.
+
+------------------------------------------------------------------------
+
+## 7. Structure cible indicative des modules ML
+
+Cette proposition doit être adaptée à l'existant, pas imposée par une
+réorganisation massive.
+
+``` text
+ml/prefect/
+├── vision/
+│   ├── data/
+│   ├── annotation_validator.py
+│   ├── anomaly_detector.py
+│   ├── grouping.py
+│   ├── split_builder.py
+│   ├── train.py
+│   ├── evaluate.py
+│   ├── inference.py
+│   └── configs/
+├── temporal/
+│   ├── loaders/
+│   ├── preprocessing/
+│   ├── datasets/
+│   ├── models/
+│   ├── train.py
+│   └── evaluate.py
+├── fusion/
+│   ├── alignment.py
+│   ├── late_fusion.py
+│   ├── evaluation.py
+│   └── configs/
+├── flows/
+│   ├── vision_flow.py
+│   ├── temporal_flow.py
+│   └── evaluation_flow.py
+└── mlflow_utils/
+```
+
+Ne pas créer tous ces fichiers vides. Ajouter uniquement les modules
+nécessaires, avec implémentation, tests et documentation.
+
+------------------------------------------------------------------------
+
+## 8. Règles de développement pour OpenCode
+
+OpenCode doit agir comme un ingénieur logiciel senior et un partenaire
+de revue critique.
+
+### Avant toute modification
+
+1.  Lire ce README.
+2.  Inspecter l'arborescence réelle et `git status`.
+3.  Lire les fichiers concernés dans leur intégralité.
+4.  Identifier les dépendances et les points d'entrée.
+5.  Expliquer brièvement le problème et le plan du patch.
+6.  Préserver les changements locaux existants.
+7.  Ne pas supposer qu'un fichier est vide ou complet sans le lire.
+
+### Pendant le développement
+
+-   Respecter l'architecture existante.
+-   Préférer une modification ciblée à une réécriture générale.
+-   Ne pas dupliquer une fonctionnalité déjà présente.
+-   Éviter les scripts jetables à la racine.
+-   Placer les composants ML dans `ml/prefect/` selon leur
+    responsabilité.
+-   Garder Django comme couche API et applicative.
+-   Ajouter des tests pour chaque correction importante.
+-   Utiliser des chemins configurables et robustes, pas des chemins
+    absolus propres à une machine.
+-   Ne jamais écraser les données brutes ni les versions historiques de
+    datasets.
+-   Ne jamais supprimer automatiquement une annotation sur la seule base
+    d'un seuil géométrique.
+-   Ne jamais mélanger train, validation et test pour ajuster les
+    hyperparamètres.
+-   Ne pas utiliser le test comme outil de sélection de modèle.
+-   Enregistrer les paramètres, seeds, versions, métriques et sources de
+    données.
+-   Justifier toute nouvelle dépendance.
+
+### Après chaque tâche
+
+Fournir : 1. les fichiers créés ou modifiés ; 2. le résumé des
+changements ; 3. les commandes exécutées ; 4. les résultats des tests ;
+5. les problèmes restants ; 6. les éventuelles migrations ou opérations
+manuelles ; 7. les risques de régression.
+
+Ne pas déclarer une tâche terminée si elle n'a pas été testée.
+
+### Gestion Git
+
+-   Ne pas faire de `git reset --hard`, `git clean -fd`, suppression
+    massive ou réécriture d'historique sans autorisation explicite.
+-   Ne pas commiter automatiquement.
+-   Ne pas remplacer des modifications utilisateur.
+-   Proposer des commits atomiques lorsque l'étape est validée.
+-   Conserver une trace claire des versions de dataset et de modèles.
+
+------------------------------------------------------------------------
+
+## 9. Ordre de priorité recommandé
+
+L'ordre suivant évite de construire une interface ou de déployer un
+modèle dont les données et les évaluations ne sont pas fiables.
+
+  -----------------------------------------------------------------------
+  Priorité                Travail                 Pourquoi
+  ----------------------- ----------------------- -----------------------
+  P0                      Audit du dépôt et Git   Connaître l'état réel
+                                                  avant de modifier
+
+  P0                      Correction du           Éviter une validation
+                          regroupement physique   contaminée
+
+  P0                      Manifeste et nouvelle   Figer une base
+                          séparation validée      expérimentale fiable
+
+  P1                      Réévaluation de la      Mesurer les
+                          baseline vision         performances sans fuite
+                                                  connue
+
+  P1                      Audit des annotations   Réduire le bruit de
+                          ambiguës                labels
+
+  P1                      Pipeline vision         Stabiliser les
+                          reproductible           expériences
+
+  P2                      Exploration et modèle   Exploiter les capteurs
+                          temporel                
+
+  P2                      API d'inférence et      Rendre le prototype
+                          interface               utilisable
+
+  P3                      Fusion multimodale      Seulement si
+                                                  l'alignement des
+                                                  données est défendable
+
+  P3                      MLOps, monitoring et    Industrialiser le
+                          déploiement             prototype
+
+  P4                      Tests finaux,           Livrer un résultat
+                          documentation et        vérifiable
+                          soutenance              
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## 10. Prompt de reprise à donner à OpenCode
+
+Copier le prompt suivant dans OpenCode depuis la racine du dépôt :
+
+> Tu reprends le projet AeroSense_ML. Lis intégralement le fichier
+> README de reprise avant toute action.
+>
+> Ta première mission n'est pas de développer toutes les fonctionnalités
+> immédiatement. Commence par auditer l'état réel du dépôt :
+> arborescence, Git status, branches, fichiers de configuration, modules
+> ML existants, scripts de préparation des groupes, tests et
+> dépendances.
+>
+> Le point scientifique critique est la séparation des données vision.
+> Le dataset `aircraft_damage_detection_v2` a été séparé par groupes
+> heuristiques, mais l'audit humain a révélé que des images présentes
+> dans train et validation peuvent représenter le même matériel et les
+> mêmes dommages physiques sous des angles différents. Trois variantes
+> `IMG_2911-6g3` ont été étudiées. Les deux images train sont des
+> quasi-doublons photographiques avec des correspondances SIFT très
+> fortes. L'utilisateur a confirmé que l'image validation et une image
+> train représentent le même matériel et les mêmes dommages, sous des
+> angles différents.
+>
+> Il faut donc corriger le code existant de préparation des groupes pour
+> prendre en charge des groupes physiques et des décisions manuelles
+> traçables, en complément des quasi-doublons automatiques. Ne crée pas
+> immédiatement un nouveau dataset et ne supprime aucune image. Lis
+> d'abord `aerosence_workspace/scripts/prepare_grouped_split.py` et
+> `aerosence_workspace/scripts/optimize_grouped_split.py`, puis propose
+> un patch minimal et testable.
+>
+> Respecte les responsabilités de l'architecture : Django dans
+> `backend/`, code ML dans `ml/prefect/`, orchestration dans
+> `ml/prefect/flows/`, scripts d'audit dans
+> `aerosence_workspace/scripts/`. Ne déplace pas l'entraînement YOLO
+> dans Django.
+>
+> Travaille par étapes courtes. Avant chaque modification, explique le
+> problème, les fichiers concernés et le plan. Après chaque
+> modification, exécute les tests appropriés et rapporte exactement les
+> résultats. Préserve toutes les modifications locales et les datasets
+> existants. Ne fais aucun commit sans demande explicite.
+>
+> Une fois la séparation validée, poursuis la feuille de route dans
+> l'ordre : baseline vision propre, pipeline vision reproductible,
+> analyse temporelle, fusion multimodale uniquement si les données sont
+> correctement alignées, backend, frontend, MLOps, Docker, tests et
+> documentation finale.
+>
+> Ne prétends jamais qu'une fonctionnalité existe si tu ne l'as pas
+> vérifiée dans le dépôt. Signale les incertitudes et les limites
+> scientifiques.
+
+------------------------------------------------------------------------
+
+## 11. État synthétique à la date du document
+
+  Domaine                              État connu
+  ------------------------------------ ---------------------------------------------
+  Architecture générale                Définie, état exact à réauditer
+  Dataset vision v2                    Préparé, 3 173 images
+  Validation structurelle YOLO         Implémentée et testée
+  Détection d'anomalies géométriques   Implémentée et exécutée
+  Audit sémantique des labels          Partiel, décisions encore ouvertes
+  Détection de quasi-doublons          Scripts ORB/SIFT/pHash utilisés
+  Groupes physiques                    **À implémenter dans le pipeline**
+  Split sans fuite physique            **Non garanti, problème prioritaire**
+  Baseline YOLO11n                     Entraînée et évaluée, résultats faibles
+  Pipeline Prefect vision              Flux préparation/audit implémenté
+                                       (Prefect ou local) ; entraînement et
+                                       évaluation restent à orchestrer
+  Suivi MLflow complet                 À auditer / compléter
+  Versioning DVC complet               À auditer / compléter
+  Modèles temporels                    À développer / valider
+  Fusion multimodale                   À concevoir après audit des correspondances
+  API Django de prédiction             À auditer / compléter
+  Frontend de démonstration            À auditer / compléter
+  Monitoring                           À développer selon les besoins
+  Docker et déploiement                À auditer / stabiliser
+  Documentation et soutenance          À finaliser
+
+**Principe directeur : fiabiliser les données et le protocole
+d'évaluation avant d'optimiser les modèles, puis construire
+l'application autour de résultats réellement reproductibles.**
+
+------------------------------------------------------------------------
+
+## 12. Lanceur unique, tests et pipeline de groupes physiques
+
+### Point d'entrée unique `main.py`
+
+Tous les scripts historiques et les commandes du pipeline vision sont
+centralisés dans `main.py` (racine du dépôt). Aucun script source n'est
+déplacé ni modifié par ce lanceur.
+
+``` powershell
+python main.py scripts list
+python main.py scripts list --category pipeline
+python main.py scripts run validate-annotations
+python main.py scripts run build-grouping -- --help
+python main.py scripts run audit-yolo
+python main.py scripts run-all --dry-run
+python main.py scripts run-all
+python main.py scripts run-all --category pipeline
+```
+
+- `scripts list` affiche les scripts enregistrés, leur catégorie, leurs
+  drapeaux et leur description.
+- `scripts run <nom> [-- args]` lance un script (chemin résolu depuis la
+  racine ; les scripts de `aerosence_workspace/` s'exécutent avec ce
+  dossier comme répertoire courant).
+- `scripts run-all` ignore par défaut les scripts `heavy` (entraînement
+  YOLO, comparaisons massives) et `protected` (scripts legacy pouvant
+  réécrire des datasets ou manifestes). Utiliser `--include-heavy` ou
+  `--include-protected` explicitement pour les inclure.
+- Les scripts racine `test_annotation_validator.py` et
+  `test_anomaly_detector.py` restent disponibles comme lanceurs
+  historiques (`legacy-test-annotation-validator`,
+  `legacy-test-anomaly-detector`) ; les tests de référence sont
+  désormais dans `tests/`.
+
+### Paramètres centralisés `params.yaml`
+
+Les valeurs par défaut des commandes du pipeline sont lues dans
+`params.yaml` (racine du dépôt) à chaque lancement de `main.py`. Les
+options de ligne de commande ont toujours priorité sur ce fichier ; un
+autre fichier peut être utilisé avec `--params <fichier>` (placé avant
+`--` pour `scripts run`).
+
+``` powershell
+python main.py params check
+python main.py params show
+python main.py --params params.yaml build-split-manifest
+python main.py build-split-manifest --seed 123
+```
+
+- `paths` : dataset, dossier des versions, manifeste, résumé, tables
+  manuelles, CSV d'anomalies et dossiers de rapports.
+- `grouping` : distance pHash maximale et heuristique de nom de fichier.
+- `split` : ratios train/valid/test, `seed`, `restarts`,
+  `max_iterations`.
+- `anomaly_detector` : seuils géométriques (`min_area_ratio`,
+  `min_side_px`, `max_aspect_ratio`, `overlap_threshold`,
+  `duplicate_threshold`).
+- `audit` : ratios cibles de l'audit.
+- `review` : création ou non du journal de correction.
+- `build_dataset` : `version` et `output` (par défaut `null` : aucune
+  création de `v3` n'est déclenchée implicitement).
+- Les chemins relatifs sont résolus depuis le dossier contenant
+  `params.yaml`. Les clés inconnues ou manquantes, les types invalides,
+  les ratios incohérents et les versions `v1`/`v2` sont refusés (code de
+  sortie 2).
+- Les commandes intégrées du pipeline (`validate-annotations`,
+  `detect-anomalies`, `build-grouping`, `build-split-manifest`,
+  `check-split-manifest`, `audit-dataset`, `review-annotations`,
+  `build-dataset`), qu'elles soient appelées directement ou via
+  `scripts run` / `scripts run-all`, utilisent ces paramètres. Les
+  scripts historiques gardent leurs propres options.
+
+### Tests unitaires centralisés
+
+La suite utilise uniquement la bibliothèque standard `unittest` (aucune
+dépendance `pytest` requise) :
+
+``` powershell
+python main.py tests list
+python main.py tests run
+python main.py tests run grouping split_builder
+python main.py tests run -v
+python main.py tests run-all
+```
+
+Modules présents : validation des annotations, détection d'anomalies,
+regroupement physique / quasi-doublons, manifeste de split sans fuite,
+audit des distributions (`dataset_audit.py`), revue des annotations et
+journal de correction (`annotation_review.py`), chargement/validation de
+`params.yaml` (`params.py`) et lanceur `main.py`. Les tests créent leurs
+propres datasets synthétiques temporaires et n'écrivent jamais dans
+`data/processed/`.
+
+### Commandes directes du pipeline vision
+
+``` powershell
+python main.py validate-annotations
+python main.py detect-anomalies
+python main.py build-grouping
+python main.py build-split-manifest
+python main.py check-split-manifest
+python main.py audit-dataset
+python main.py review-annotations
+python main.py build-dataset --version v3 --dry-run
+python main.py build-dataset --version v3
+```
+
+Toutes acceptent `--dataset <chemin>` (défaut : `params.yaml`
+`paths.dataset`, soit
+`data/processed/vision/aircraft_damage_detection_v2`) et les autres
+valeurs par défaut proviennent de `params.yaml` ; les options CLI
+surchargent ces valeurs.
+
+- `validate-annotations` vérifie le format structurel YOLO.
+- `detect-anomalies` écrit par défaut
+  `runs/vision/anomaly_audit/annotation_anomalies.csv` (option `--output`)
+  avec les seuils `anomaly_detector` de `params.yaml`.
+- `build-grouping` combine l'heuristique de nom de fichier, les
+  quasi-doublons pHash et les tables manuelles, puis écrit dans
+  `runs/vision/grouping_audit/` : `grouping_groups.csv`,
+  `grouping_conflicts.csv`, `grouping_review.csv` et
+  `grouping_report.json` (paramètres, empreintes SHA-256 des entrées,
+  statistiques, conflits, groupes à examiner, fuites du dataset source).
+  Options utiles : `--near-duplicates`, `--physical-groups`,
+  `--grouping-decisions` (`none` pour désactiver), `--near-duplicate-max-distance`
+  (défaut `params.yaml`, 2), `--no-filename-heuristic`, `--output-dir`.
+- `build-split-manifest` produit un manifeste déterministe
+  image → groupe → split (`--seed`, `--restarts`, `--max-iterations`
+  et ratios par défaut dans `params.yaml` : 42, 8, 500,
+  0.70/0.15/0.15) et un résumé JSON avec paramètres,
+  versions de schéma, empreintes et statistiques. Il refuse tout conflit
+  de métadonnées bloquant ou toute fuite de groupe. Sorties par défaut :
+  `data/metadata/vision/split_manifest.csv` et
+  `data/metadata/vision/split_manifest_summary.json`.
+- `check-split-manifest` vérifie un manifeste existant (unicité des
+  images, splits valides, aucun groupe / groupe physique / observation à
+  cheval sur plusieurs splits) et renvoie un code non nul en cas de fuite.
+- `audit-dataset` contrôle le manifeste, le résumé JSON, la cohérence des
+  chemins et l'absence de fuite, puis compare les distributions source et
+  candidat par split (images, groupes, classes, labels vides, tailles de
+  boîtes et seuils) et produit la matrice de transitions source -> candidat.
+  Les ratios cibles viennent de `audit.target_ratios` (`params.yaml`).
+  Sorties par défaut dans `runs/vision/dataset_audit/` :
+  `dataset_audit.json`, `split_distributions.csv`,
+  `group_transitions.csv`.
+- `review-annotations` consolide en une file triée les erreurs/avertissements
+  structurels, les anomalies géométriques et les signaux sémantiques (labels
+  vides, divergence d'annotations dans un groupe physique/observation). Il
+  n'altère jamais un label ni une image ; il crée avec son en-tête, ou
+  préserve à l'octet près, `data/metadata/vision/annotation_corrections.csv`
+  (`--corrections`, `--no-create-log` pour ne pas le créer, ou
+  `review.create_correction_log: false` dans `params.yaml`). Les seuils
+  géométriques viennent de `anomaly_detector`. Sorties dans
+  `runs/vision/annotation_review/` : `annotation_review_queue.csv` et
+  `annotation_review_summary.json`.
+- `build-dataset` matérialise le manifeste validé dans une **nouvelle**
+  version (`--version v3` crée
+  `data/processed/vision/aircraft_damage_detection_v3` ; `--output <dossier>`
+  pour une cible explicite ; `build_dataset.version` / `output` dans
+  `params.yaml` jouent le même rôle). Il refuse `v1`/`v2`, toute cible
+  déjà existante et toute cible située dans la source, vérifie le manifeste, le résumé JSON
+  et les compteurs réels, copie via un dossier temporaire puis renomme, et
+  recalcule les SHA-256 des images et labels après copie. `--dry-run`
+  effectue tous les contrôles et calcule le plan sans rien écrire. La
+  nouvelle version contient `data.yaml` et `dataset_provenance.json`
+  (entrées, SHA-256, stats et hashes par fichier). Aucune option d'écrasement
+  n'existe. `v3` n'est pas créé tant que la revue humaine du manifeste n'est
+  pas validée.
+
+### Orchestration du pipeline vision (`pipeline run`)
+
+Le flux Prefect `ml/prefect/flows/vision_preprocessing_flow.py` enchaîne les
+étapes dans l'ordre : `validate-annotations`, `detect-anomalies`,
+`build-grouping`, `build-split-manifest`, `check-split-manifest`,
+`audit-dataset`, `review-annotations`, puis `build-dataset` uniquement si une
+cible est explicitement demandée. Il s'arrête dès la première étape en
+échec.
+
+``` powershell
+python main.py pipeline run
+python main.py pipeline run --dry-run
+python main.py pipeline run --output data/processed/vision/ma_cible --dry-run
+python main.py pipeline run --version v3 --dry-run
+python main.py pipeline run --skip-build
+python main.py pipeline run --params mon_params.yaml
+```
+
+- Toutes les étapes lisent leurs paramètres dans `params.yaml` (ou le fichier
+  passé avec `--params`).
+- Sans `--version` / `--output` et sans `build_dataset.version` / `output`
+  dans `params.yaml`, l'étape `build-dataset` est ignorée (`[IGNORE]`) et
+  aucune nouvelle version n'est créée.
+- `--skip-build` force l'ignorance de la construction même si une cible est
+  configurée dans `params.yaml`.
+- `--dry-run` simule uniquement la matérialisation finale du dataset ; les
+  étapes d'analyse s'exécutent normalement.
+- Si Prefect est installé (`ml/Dockerfile`), le flux et ses étapes sont
+  décorés `@flow` / `@task` et exécutés/journalisés par Prefect. En l'absence
+  de Prefect, le même code s'exécute séquentiellement en mode local
+  (`Orchestrateur : local`), ce qui permet les tests sans serveur Prefect.
+- Un cible déjà existante n'est jamais écrasée : la construction échoue en
+  fin de pipeline sans modifier le dataset existant.
+
+### Tables de métadonnées versionnées
+
+``` text
+data/metadata/vision/
+├── physical_groups.csv
+├── grouping_decisions.csv
+├── annotation_corrections.csv
+├── split_manifest.csv
+├── split_manifest_summary.json
+└── README.md
+```
+
+Le schéma détaillé et les règles de validation sont documentés dans
+`data/metadata/vision/README.md`. En résumé :
+
+- `physical_groups.csv` contient les affectations manuelles ou
+  automatiques documentées (méthode, score, seuil et `score >= threshold`
+  requis pour un lien automatique). Les liens `low` ou ambigus partent en
+  revue.
+- `grouping_decisions.csv` permet des décisions manuelles par paire
+  (`merge`, `no_merge`, `review`).
+- `annotation_corrections.csv` est un journal append-only de corrections
+  humaines d'annotations, jamais rempli ni modifié automatiquement par le
+  pipeline.
+- Toute contradiction (image inconnue, relecteur manquant, décision
+  contradictoire, `no_merge` contredit par un autre lien, etc.) est
+  signalée ; une erreur bloque la génération du manifeste.
+- `IMG_2911-6g3` est enregistré comme matériel `aircraft_001`,
+  observation `damage_observation_001` (identifiants provisoires) ; les
+  trois variantes restent dans le même groupe final.
+
+Le pipeline ne modifie ni ne supprime aucune image, annotation ou
+dataset existant, et ne crée pas `v3`. La reconstruction d'un nouveau
+dataset reste une étape distincte à valider après revue du manifeste.
+Sur le dataset `v2`, le manifeste candidat obtenu est équilibré
+(2 230 / 468 / 475 images pour train / valid / test, 324 groupes,
+0 fuite de groupe, labels vides répartis 9 / 2 / 2) et reste reproductible
+à l'octet près pour des entrées et paramètres identiques. L'audit des
+distributions et la file de revue sont générés sans modifier `v2`.
+Le constructeur `build-dataset` a été validé en simulation sur le manifeste
+réel (`--version v3 --dry-run` : 3 173 images, 324 groupes, 3 797 crack,
+3 309 dent, 13 labels vides) ; `v3` n'est pas encore créé.
