@@ -1,0 +1,319 @@
+"""Tests unitaires du chargement et de la validation de params.yaml."""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+from ml.prefect.vision.params import (
+    ParamsError,
+    format_params,
+    load_params,
+    validate_params,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _base_data() -> dict:
+    return copy.deepcopy(dict(load_params(ROOT / "params.yaml").data))
+
+
+def _write_yaml(path: Path, data: object) -> Path:
+    path.write_text(
+        yaml.safe_dump(data, sort_keys=False, allow_unicode=True),
+        encoding="utf-8",
+    )
+    return path
+
+
+class ParamsTests(unittest.TestCase):
+    def test_root_params_file_is_valid_and_has_expected_defaults(self) -> None:
+        params_path = ROOT / "params.yaml"
+        self.assertTrue(params_path.is_file())
+        params = load_params(params_path)
+
+        self.assertEqual(params.value("schema_version"), 1)
+        self.assertEqual(params.source_path, params_path.resolve())
+        self.assertEqual(params.base_dir, ROOT.resolve())
+        self.assertEqual(
+            params.sha256,
+            hashlib.sha256(params_path.read_bytes()).hexdigest(),
+        )
+        self.assertEqual(len(params.sha256), 64)
+
+        self.assertEqual(
+            params.path("paths.dataset"),
+            (ROOT / "data/processed/vision/aircraft_damage_detection_v2").resolve(),
+        )
+        self.assertEqual(
+            params.path("paths.processed_vision"),
+            (ROOT / "data/processed/vision").resolve(),
+        )
+        self.assertEqual(
+            params.path("paths.manifest"),
+            (ROOT / "data/metadata/vision/split_manifest.csv").resolve(),
+        )
+        self.assertIsNone(params.path("paths.summary"))
+        self.assertEqual(
+            params.path("paths.near_duplicates"),
+            (
+                ROOT
+                / "aerosence_workspace/aircraft_image_audit/perceptual_duplicates.csv"
+            ).resolve(),
+        )
+        self.assertEqual(
+            params.path("paths.anomaly_csv"),
+            (
+                ROOT
+                / "runs/vision/anomaly_audit/annotation_anomalies.csv"
+            ).resolve(),
+        )
+        self.assertEqual(
+            params.path("paths.grouping_reports"),
+            (ROOT / "runs/vision/grouping_audit").resolve(),
+        )
+        self.assertEqual(
+            params.path("paths.audit_reports"),
+            (ROOT / "runs/vision/dataset_audit").resolve(),
+        )
+        self.assertEqual(
+            params.path("paths.review_reports"),
+            (ROOT / "runs/vision/annotation_review").resolve(),
+        )
+
+        self.assertEqual(params.value("grouping.near_duplicate_max_distance"), 2)
+        self.assertIs(params.value("grouping.use_filename_heuristic"), True)
+        self.assertEqual(
+            params.value("split.ratios"),
+            {"train": 0.70, "valid": 0.15, "test": 0.15},
+        )
+        self.assertEqual(params.value("split.seed"), 42)
+        self.assertEqual(params.value("split.restarts"), 8)
+        self.assertEqual(params.value("split.max_iterations"), 500)
+        self.assertEqual(
+            params.value("anomaly_detector"),
+            {
+                "min_area_ratio": 0.001,
+                "min_side_px": 16.0,
+                "max_aspect_ratio": 8.0,
+                "overlap_threshold": 0.50,
+                "duplicate_threshold": 0.85,
+            },
+        )
+        self.assertEqual(
+            params.value("audit.target_ratios"),
+            {"train": 0.70, "valid": 0.15, "test": 0.15},
+        )
+        self.assertIs(params.value("review.create_correction_log"), True)
+        self.assertIsNone(params.value("build_dataset.version"))
+        self.assertIsNone(params.value("build_dataset.output"))
+
+        effective = params.effective_data()
+        self.assertEqual(
+            effective["paths"]["dataset"],
+            params.path("paths.dataset").as_posix(),
+        )
+        self.assertIsNone(effective["paths"]["summary"])
+        self.assertIsNone(effective["build_dataset"]["output"])
+        rendered = format_params(params)
+        self.assertIn("paths:", rendered)
+        self.assertIn("split:", rendered)
+        self.assertIn("aircraft_damage_detection_v2", rendered)
+        self.assertFalse(rendered.endswith("\n"))
+
+    def test_relative_paths_resolve_from_params_file_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            config_dir = tmp_path / "config"
+            config_dir.mkdir()
+            data = _base_data()
+            data["paths"]["dataset"] = "data/ds"
+            data["paths"]["processed_vision"] = "data/processed"
+            data["paths"]["manifest"] = "meta/manifest.csv"
+            data["paths"]["summary"] = "meta/summary.json"
+            data["paths"]["physical_groups"] = None
+            data["paths"]["grouping_decisions"] = "none"
+            data["paths"]["near_duplicates"] = "-"
+            data["paths"]["anomaly_csv"] = "out/anomalies.csv"
+            data["paths"]["grouping_reports"] = "out/grouping"
+            data["paths"]["audit_reports"] = "out/audit"
+            data["paths"]["review_reports"] = "out/review"
+            data["build_dataset"]["output"] = "out/custom_v3"
+            params_path = _write_yaml(config_dir / "params.yaml", data)
+
+            params = load_params(params_path)
+
+            self.assertEqual(params.base_dir, config_dir.resolve())
+            self.assertEqual(
+                params.path("paths.dataset"), (config_dir / "data/ds").resolve()
+            )
+            self.assertEqual(
+                params.path("paths.manifest"),
+                (config_dir / "meta/manifest.csv").resolve(),
+            )
+            self.assertEqual(
+                params.path("paths.summary"),
+                (config_dir / "meta/summary.json").resolve(),
+            )
+            self.assertIsNone(params.path("paths.physical_groups"))
+            self.assertIsNone(params.path("paths.grouping_decisions"))
+            self.assertIsNone(params.path("paths.near_duplicates"))
+            self.assertEqual(
+                params.path("build_dataset.output"),
+                (config_dir / "out/custom_v3").resolve(),
+            )
+            self.assertEqual(
+                params.effective_data()["build_dataset"]["output"],
+                (config_dir / "out/custom_v3").resolve().as_posix(),
+            )
+
+            # Un chemin absolu reste inchangé.
+            absolute = tmp_path / "absolute_ds"
+            data["paths"]["dataset"] = str(absolute)
+            absolute_path = _write_yaml(config_dir / "params_abs.yaml", data)
+            self.assertEqual(
+                load_params(absolute_path).path("paths.dataset"), absolute.resolve()
+            )
+
+    def test_validate_params_rejects_invalid_configurations(self) -> None:
+        cases: list[tuple[str, object]] = []
+
+        data = _base_data()
+        data["inconnu"] = 1
+        cases.append(("clé racine inconnue", data))
+
+        data = _base_data()
+        del data["split"]
+        cases.append(("section manquante", data))
+
+        data = _base_data()
+        data["schema_version"] = 2
+        cases.append(("schema_version", data))
+
+        data = _base_data()
+        data["schema_version"] = "1"
+        cases.append(("schema_version texte", data))
+
+        data = _base_data()
+        data["paths"]["inconnu"] = "x"
+        cases.append(("clé paths inconnue", data))
+
+        data = _base_data()
+        data["paths"]["dataset"] = None
+        cases.append(("dataset null", data))
+
+        data = _base_data()
+        data["paths"]["dataset"] = 123
+        cases.append(("dataset non texte", data))
+
+        data = _base_data()
+        data["paths"]["dataset"] = ""
+        cases.append(("dataset vide", data))
+
+        data = _base_data()
+        data["grouping"]["near_duplicate_max_distance"] = -1
+        cases.append(("distance négative", data))
+
+        data = _base_data()
+        data["grouping"]["use_filename_heuristic"] = "oui"
+        cases.append(("heuristique non booléenne", data))
+
+        data = _base_data()
+        data["split"]["ratios"]["train"] = 0.80
+        cases.append(("somme ratios", data))
+
+        data = _base_data()
+        data["split"]["ratios"]["train"] = 0.0
+        data["split"]["ratios"]["valid"] = 0.85
+        cases.append(("ratio nul", data))
+
+        data = _base_data()
+        data["split"]["ratios"]["autre"] = 0.0
+        cases.append(("split inconnu", data))
+
+        data = _base_data()
+        data["split"]["restarts"] = 0
+        cases.append(("restarts", data))
+
+        data = _base_data()
+        data["split"]["max_iterations"] = -1
+        cases.append(("max_iterations", data))
+
+        data = _base_data()
+        data["split"]["seed"] = "42"
+        cases.append(("seed texte", data))
+
+        data = _base_data()
+        data["anomaly_detector"]["min_area_ratio"] = 0
+        cases.append(("min_area_ratio", data))
+
+        data = _base_data()
+        data["anomaly_detector"]["max_aspect_ratio"] = 0.5
+        cases.append(("max_aspect_ratio", data))
+
+        data = _base_data()
+        data["anomaly_detector"]["duplicate_threshold"] = 0.4
+        cases.append(("seuils incohérents", data))
+
+        data = _base_data()
+        data["audit"]["target_ratios"] = {"train": 0.5, "valid": 0.5}
+        cases.append(("ratios audit incomplets", data))
+
+        data = _base_data()
+        data["review"]["create_correction_log"] = "non"
+        cases.append(("review non booléen", data))
+
+        data = _base_data()
+        data["build_dataset"]["version"] = "v2"
+        cases.append(("version historique", data))
+
+        data = _base_data()
+        data["build_dataset"]["version"] = "3"
+        cases.append(("version mauvaise forme", data))
+
+        data = _base_data()
+        data["build_dataset"]["version"] = "v3"
+        data["build_dataset"]["output"] = "un/dossier"
+        cases.append(("version et output", data))
+
+        for label, payload in cases:
+            with self.subTest(label=label):
+                errors = validate_params(payload)
+                self.assertTrue(errors, f"Aucune erreur pour {label}")
+
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = _write_yaml(Path(tmp) / "params.yaml", payload)
+                    with self.assertRaises(ParamsError):
+                        load_params(path)
+
+    def test_load_params_errors_on_missing_file_and_bad_yaml(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            with self.assertRaises(FileNotFoundError):
+                load_params(tmp_path / "absent.yaml")
+
+            bad_yaml = tmp_path / "bad.yaml"
+            bad_yaml.write_text("split: [train: 0.7\n", encoding="utf-8")
+            with self.assertRaises(ParamsError):
+                load_params(bad_yaml)
+
+            empty = tmp_path / "empty.yaml"
+            empty.write_text("", encoding="utf-8")
+            with self.assertRaises(ParamsError):
+                load_params(empty)
+
+            list_payload = tmp_path / "list.yaml"
+            list_payload.write_text("- a\n- b\n", encoding="utf-8")
+            self.assertTrue(validate_params(["a", "b"]))
+            with self.assertRaises(ParamsError):
+                load_params(list_payload)
+
+
+if __name__ == "__main__":
+    unittest.main()

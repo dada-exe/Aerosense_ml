@@ -1,0 +1,284 @@
+{
+  "errors": [],
+  "input_sha256": {
+    "data.yaml": "8a3d221c16caf36ab927b3056e74fee2b80bae9b7d46d96491c9beea94ceb366",
+    "split_manifest.csv": "5e22fab9036e0ed965518415a8ebcd71086ef8467349b40757072e7716f22c61",
+    "split_manifest_summary.json": "74fcbc954fe11f4891704a8b8b8084773aef9f2e8a27bebc38feecff7ab4f438"
+  },
+  "is_valid": true,
+  "parameters": {
+    "dataset": "C:/Users/hp/Desktop/Aerosense_ML/data/processed/vision/aircraft_damage_detection_v2",
+    "manifest": "C:/Users/hp/Desktop/Aerosense_ML/data/metadata/vision/split_manifest.csv",
+    "schema_version": "1.0",
+    "summary": "C:/Users/hp/Desktop/Aerosense_ML/data/metadata/vision/split_manifest_summary.json",
+    "target_ratios": {
+      "test": 0.15,
+      "train": 0.7,
+      "valid": 0.15
+    },
+    "thresholds": {
+      "max_aspect_ratio": 8.0,
+      "min_area_ratio": 0.001,
+      "min_side_px": 16.0
+    }
+  },
+  "schema_version": "1.0",
+  "stats": {
+    "balance_deviation": {
+      "annotations": {
+        "test": 0.000296,
+        "train": -0.003265,
+        "valid": 0.002969
+      },
+      "groups": {
+        "test": -0.011111,
+        "train": 0.053086,
+        "valid": -0.041975
+      },
+      "images": {
+        "test": -0.000299,
+        "train": 0.002805,
+        "valid": -0.002506
+      }
+    },
+    "candidate_splits": {
+      "test": {
+        "annotation_share": 0.150296,
+        "annotations": 1068,
+        "bbox_area_ratio_p10": 0.001569,
+        "bbox_area_ratio_p50": 0.005413,
+        "bbox_area_ratio_p90": 0.087973,
+        "bbox_aspect_ratio_p90": 3.115375,
+        "bbox_height_px_p50": 45.0,
+        "bbox_min_side_px_p10": 19.0,
+        "bbox_width_px_p50": 44.0,
+        "cracks": 570,
+        "dents": 498,
+        "empty_labels": 2,
+        "extreme_aspect_boxes": 26,
+        "group_share": 0.138889,
+        "groups": 45,
+        "image_share": 0.149701,
+        "images": 475,
+        "images_with_cracks": 345,
+        "images_with_dents": 163,
+        "max_group_size": 27,
+        "multi_image_groups": 23,
+        "observations": 0,
+        "physical_groups": 0,
+        "singleton_groups": 22,
+        "small_area_boxes": 34,
+        "small_dimension_boxes": 48,
+        "target_ratio": 0.15
+      },
+      "train": {
+        "annotation_share": 0.696735,
+        "annotations": 4951,
+        "bbox_area_ratio_p10": 0.002078,
+        "bbox_area_ratio_p50": 0.012305,
+        "bbox_area_ratio_p90": 0.100232,
+        "bbox_aspect_ratio_p90": 4.130435,
+        "bbox_height_px_p50": 72.0,
+        "bbox_min_side_px_p10": 20.0,
+        "bbox_width_px_p50": 69.238665,
+        "cracks": 2645,
+        "dents": 2306,
+        "empty_labels": 9,
+        "extreme_aspect_boxes": 121,
+        "group_share": 0.753086,
+        "groups": 244,
+        "image_share": 0.702805,
+        "images": 2230,
+        "images_with_cracks": 1331,
+        "images_with_dents": 1167,
+        "max_group_size": 27,
+        "multi_image_groups": 102,
+        "observations": 1,
+        "physical_groups": 1,
+        "singleton_groups": 142,
+        "small_area_boxes": 156,
+        "small_dimension_boxes": 225,
+        "target_ratio": 0.7
+      },
+      "valid": {
+        "annotation_share": 0.152969,
+        "annotations": 1087,
+        "bbox_area_ratio_p10": 0.002471,
+        "bbox_area_ratio_p50": 0.01355,
+        "bbox_area_ratio_p90": 0.079698,
+        "bbox_aspect_ratio_p90": 4.273652,
+        "bbox_height_px_p50": 73.0,
+        "bbox_min_side_px_p10": 22.0,
+        "bbox_width_px_p50": 69.0,
+        "cracks": 582,
+        "dents": 505,
+        "empty_labels": 2,
+        "extreme_aspect_boxes": 26,
+        "group_share": 0.108025,
+        "groups": 35,
+        "image_share": 0.147494,
+        "images": 468,
+        "images_with_cracks": 354,
+        "images_with_dents": 170,
+        "max_group_size": 26,
+        "multi_image_groups": 24,
+        "observations": 0,
+        "physical_groups": 0,
+        "singleton_groups": 11,
+        "small_area_boxes": 35,
+        "small_dimension_boxes": 48,
+        "target_ratio": 0.15
+      }
+    },
+    "source_splits": {
+      "test": {
+        "annotation_share": 0.152266,
+        "annotations": 1082,
+        "bbox_area_ratio_p10": 0.003298,
+        "bbox_area_ratio_p50": 0.01526,
+        "bbox_area_ratio_p90": 0.10699,
+        "bbox_aspect_ratio_p90": 5.316798,
+        "bbox_height_px_p50": 84.0,
+        "bbox_min_side_px_p10": 22.160286,
+        "bbox_width_px_p50": 73.0,
+        "cracks": 591,
+        "dents": 491,
+        "empty_labels": 2,
+        "extreme_aspect_boxes": 27,
+        "group_share": 0.132716,
+        "groups": 43,
+        "image_share": 0.153483,
+        "images": 487,
+        "images_with_cracks": 302,
+        "images_with_dents": 249,
+        "max_group_size": 26,
+        "multi_image_groups": 21,
+        "observations": 0,
+        "physical_groups": 0,
+        "singleton_groups": 22,
+        "small_area_boxes": 9,
+        "small_dimension_boxes": 21,
+        "target_ratio": 0.0
+      },
+      "train": {
+        "annotation_share": 0.700957,
+        "annotations": 4981,
+        "bbox_area_ratio_p10": 0.001846,
+        "bbox_area_ratio_p50": 0.011201,
+        "bbox_area_ratio_p90": 0.095543,
+        "bbox_aspect_ratio_p90": 3.769231,
+        "bbox_height_px_p50": 68.0,
+        "bbox_min_side_px_p10": 19.954854,
+        "bbox_width_px_p50": 65.0,
+        "cracks": 2656,
+        "dents": 2325,
+        "empty_labels": 4,
+        "extreme_aspect_boxes": 126,
+        "group_share": 0.709877,
+        "groups": 230,
+        "image_share": 0.700284,
+        "images": 2222,
+        "images_with_cracks": 1426,
+        "images_with_dents": 1049,
+        "max_group_size": 26,
+        "multi_image_groups": 106,
+        "observations": 0,
+        "physical_groups": 0,
+        "singleton_groups": 124,
+        "small_area_boxes": 190,
+        "small_dimension_boxes": 257,
+        "target_ratio": 0.0
+      },
+      "valid": {
+        "annotation_share": 0.146777,
+        "annotations": 1043,
+        "bbox_area_ratio_p10": 0.001881,
+        "bbox_area_ratio_p50": 0.0075,
+        "bbox_area_ratio_p90": 0.089704,
+        "bbox_aspect_ratio_p90": 2.806154,
+        "bbox_height_px_p50": 49.0,
+        "bbox_min_side_px_p10": 20.0,
+        "bbox_width_px_p50": 61.0,
+        "cracks": 550,
+        "dents": 493,
+        "empty_labels": 7,
+        "extreme_aspect_boxes": 20,
+        "group_share": 0.160494,
+        "groups": 52,
+        "image_share": 0.146234,
+        "images": 464,
+        "images_with_cracks": 302,
+        "images_with_dents": 202,
+        "max_group_size": 27,
+        "multi_image_groups": 22,
+        "observations": 0,
+        "physical_groups": 0,
+        "singleton_groups": 30,
+        "small_area_boxes": 26,
+        "small_dimension_boxes": 43,
+        "target_ratio": 0.0
+      }
+    },
+    "thresholds": {
+      "max_aspect_ratio": 8.0,
+      "min_area_ratio": 0.001,
+      "min_side_px": 16.0
+    },
+    "totals": {
+      "annotations": 7106,
+      "boxes_analyzed": 7106,
+      "cracks": 3797,
+      "dents": 3309,
+      "empty_labels": 13,
+      "groups": 324,
+      "images": 3173,
+      "manifest_images": 3173,
+      "observations": 1,
+      "physical_groups": 1
+    },
+    "transitions": {
+      "group_audit": {
+        "groups_merged_from_multiple_source_splits": 1,
+        "groups_moved_whole": 129,
+        "groups_stayed_source_split": 194,
+        "groups_total": 324,
+        "images_moved": 1421,
+        "images_stayed_source_split": 1752,
+        "images_total": 3173
+      },
+      "source_to_new_images": {
+        "test": {
+          "test": 54,
+          "train": 357,
+          "valid": 76
+        },
+        "train": {
+          "test": 270,
+          "train": 1629,
+          "valid": 323
+        },
+        "valid": {
+          "test": 151,
+          "train": 244,
+          "valid": 69
+        }
+      }
+    }
+  },
+  "summary_check": {
+    "checked": true,
+    "computed_manifest_sha256": "5e22fab9036e0ed965518415a8ebcd71086ef8467349b40757072e7716f22c61",
+    "errors": [],
+    "is_consistent": true,
+    "path": "C:/Users/hp/Desktop/Aerosense_ML/data/metadata/vision/split_manifest_summary.json",
+    "recorded_manifest_sha256": "5e22fab9036e0ed965518415a8ebcd71086ef8467349b40757072e7716f22c61"
+  },
+  "validation": {
+    "errors": [],
+    "groups": 324,
+    "images": 3173,
+    "is_valid": true,
+    "warnings": []
+  },
+  "warnings": []
+}

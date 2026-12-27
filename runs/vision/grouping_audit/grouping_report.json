@@ -1,0 +1,98 @@
+{
+  "conflicts": [],
+  "input_sha256": {
+    "data.yaml": "8a3d221c16caf36ab927b3056e74fee2b80bae9b7d46d96491c9beea94ceb366",
+    "grouping_decisions.csv": "c4e003d1783bb0d7537ab3a95b3def87f38bacc1ba8ca3f1fb4f9bd7e7836f7a",
+    "perceptual_duplicates.csv": "b2fa82cdf4708883322f5f65df78cdf742b6ae2f509dd79c8fa086a13c6d66dd",
+    "physical_groups.csv": "1bb201c275d83eedb99d5bed577ccb5c231501736042504d1f6812447b408d17"
+  },
+  "parameters": {
+    "dataset": "C:/Users/hp/Desktop/Aerosense_ML/data/processed/vision/aircraft_damage_detection_v2",
+    "grouping_decisions_csv": "C:/Users/hp/Desktop/Aerosense_ML/data/metadata/vision/grouping_decisions.csv",
+    "near_duplicate_max_distance": 2,
+    "near_duplicate_metric": "perceptual_hash_hamming_distance",
+    "near_duplicates_csv": "C:/Users/hp/Desktop/Aerosense_ML/aerosence_workspace/aircraft_image_audit/perceptual_duplicates.csv",
+    "physical_groups_csv": "C:/Users/hp/Desktop/Aerosense_ML/data/metadata/vision/physical_groups.csv",
+    "use_filename_heuristic": true
+  },
+  "review_items": [
+    {
+      "code": "group_crosses_source_splits",
+      "images": "36_0_JPG_jpg.rf.gPIm79zji2M0MmfQP1XS.jpg;36_10_JPG_jpg.rf.paSiN64VvnsRL9v3y0ix.jpg;36_11_JPG_jpg.rf.AunoTAFsOqlypD0pMWvq.jpg;36_13_JPG_jpg.rf.tWMwAUL4RLLUlQulKKaO.jpg;36_14_JPG_jpg.rf.VlJOIByZjwkpNb3O1r3w.jpg;36_15_JPG_jpg.rf.MwdKZPUjEfDXpnUnh6w0.jpg;36_16_JPG_jpg.rf.EgbSm4qF1crLXivaXFq6.jpg;36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL.jpg;36_18_JPG_jpg.rf.kH4xYMi5vUQPwZwlKf78.jpg;36_19_JPG_jpg.rf.YU2eJMXVFz36KxTWebKF.jpg;36_1_JPG_jpg.rf.H39QBedByUGEWcqaYIQu.jpg;36_20_JPG_jpg.rf.OxlHLLSP7yxuVMmOCRAq.jpg;36_21_JPG_jpg.rf.Ze6ERpumXGQnV2EXhRVj.jpg;36_22_JPG_jpg.rf.SvFsYWOmbBYjmntKAOCJ.jpg;36_23_JPG_jpg.rf.RbVA3AT1hQ3nzcH73VI0.jpg;36_25_JPG_jpg.rf.HczcBahp7DJ98j8zxeJG.jpg;36_2_JPG_jpg.rf.LgMRYHPSXgfUyx0WdMFI.jpg;36_3_JPG_jpg.rf.uOCnLCFHLgbYTj4PeaYX.jpg;36_4_JPG_jpg.rf.8dE14GBdeSi76eXXJviT.jpg;36_5_JPG_jpg.rf.yN2KqVRG20ZwDaujO77j.jpg",
+      "line": "",
+      "message": "Le groupe group_0149 (27 images) est déjà réparti entre les splits source train, valid ; examiner sa cohérence avant reconstruction.",
+      "source": "grouping"
+    }
+  ],
+  "schema_version": "1.0",
+  "source_leaks": [
+    {
+      "group_id": "group_0149",
+      "images": [
+        "36_0_JPG_jpg.rf.gPIm79zji2M0MmfQP1XS.jpg",
+        "36_10_JPG_jpg.rf.paSiN64VvnsRL9v3y0ix.jpg",
+        "36_11_JPG_jpg.rf.AunoTAFsOqlypD0pMWvq.jpg",
+        "36_13_JPG_jpg.rf.tWMwAUL4RLLUlQulKKaO.jpg",
+        "36_14_JPG_jpg.rf.VlJOIByZjwkpNb3O1r3w.jpg",
+        "36_15_JPG_jpg.rf.MwdKZPUjEfDXpnUnh6w0.jpg",
+        "36_16_JPG_jpg.rf.EgbSm4qF1crLXivaXFq6.jpg",
+        "36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL.jpg",
+        "36_18_JPG_jpg.rf.kH4xYMi5vUQPwZwlKf78.jpg",
+        "36_19_JPG_jpg.rf.YU2eJMXVFz36KxTWebKF.jpg",
+        "36_1_JPG_jpg.rf.H39QBedByUGEWcqaYIQu.jpg",
+        "36_20_JPG_jpg.rf.OxlHLLSP7yxuVMmOCRAq.jpg",
+        "36_21_JPG_jpg.rf.Ze6ERpumXGQnV2EXhRVj.jpg",
+        "36_22_JPG_jpg.rf.SvFsYWOmbBYjmntKAOCJ.jpg",
+        "36_23_JPG_jpg.rf.RbVA3AT1hQ3nzcH73VI0.jpg",
+        "36_25_JPG_jpg.rf.HczcBahp7DJ98j8zxeJG.jpg",
+        "36_2_JPG_jpg.rf.LgMRYHPSXgfUyx0WdMFI.jpg",
+        "36_3_JPG_jpg.rf.uOCnLCFHLgbYTj4PeaYX.jpg",
+        "36_4_JPG_jpg.rf.8dE14GBdeSi76eXXJviT.jpg",
+        "36_5_JPG_jpg.rf.yN2KqVRG20ZwDaujO77j.jpg",
+        "36_6_JPG_jpg.rf.4hw7eL75gLU6zrG4qa6Q.jpg",
+        "36_7_JPG_jpg.rf.3ye7w68CzjWrp1T0g0SH.jpg",
+        "36_8_JPG_jpg.rf.hhn1VqftxFicTNUjgk20.jpg",
+        "36_9_JPG_jpg.rf.Qbtz4q6yd6f2AHzMam5y.jpg",
+        "IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM.jpg",
+        "IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq.jpg",
+        "IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f.jpg"
+      ],
+      "methods": [
+        "filename_heuristic",
+        "perceptual_duplicate",
+        "physical_group"
+      ],
+      "observation_ids": [
+        "damage_observation_001"
+      ],
+      "physical_group_ids": [
+        "aircraft_001"
+      ],
+      "source_splits": [
+        "train",
+        "valid"
+      ]
+    }
+  ],
+  "stats": {
+    "conflicts_error": 0,
+    "conflicts_warning": 0,
+    "groups": 324,
+    "heuristic_edges": 2798,
+    "images": 3173,
+    "images_with_physical_group": 3,
+    "manual_decision_edges": 0,
+    "multi_image_groups": 149,
+    "near_duplicate_pairs_ignored_distance": 6913,
+    "near_duplicate_pairs_malformed": 0,
+    "near_duplicate_pairs_read": 10952,
+    "near_duplicate_pairs_unmatched": 0,
+    "near_duplicate_pairs_used": 4039,
+    "observations": 1,
+    "perceptual_duplicate_edges": 49,
+    "physical_groups": 1,
+    "review_items": 1,
+    "singleton_groups": 175,
+    "source_groups_crossing_splits": 1
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "correction_log": {
+    "action": "created",
+    "columns": [
+      "correction_id",
+      "image",
+      "group_id",
+      "split",
+      "label_path",
+      "issue_codes",
+      "action",
+      "old_value",
+      "new_value",
+      "reason",
+      "reviewed_by",
+      "reviewed_at",
+      "status"
+    ],
+    "path": "C:/Users/hp/Desktop/Aerosense_ML/data/metadata/vision/annotation_corrections.csv"
+  },
+  "input_sha256": {
+    "data.yaml": "8a3d221c16caf36ab927b3056e74fee2b80bae9b7d46d96491c9beea94ceb366",
+    "split_manifest.csv": "5e22fab9036e0ed965518415a8ebcd71086ef8467349b40757072e7716f22c61"
+  },
+  "parameters": {
+    "correction_log_action": "created",
+    "corrections_log": "C:/Users/hp/Desktop/Aerosense_ML/data/metadata/vision/annotation_corrections.csv",
+    "dataset": "C:/Users/hp/Desktop/Aerosense_ML/data/processed/vision/aircraft_damage_detection_v2",
+    "geometric_priorities": {
+      "extreme_aspect_ratio": "medium",
+      "high_overlap": "high",
+      "possible_duplicate": "high",
+      "very_small_area": "medium",
+      "very_small_dimension": "medium"
+    },
+    "manifest": "C:/Users/hp/Desktop/Aerosense_ML/data/metadata/vision/split_manifest.csv",
+    "schema_version": "1.0"
+  },
+  "schema_version": "1.0",
+  "stats": {
+    "by_category": {
+      "geometric": 747,
+      "semantic": 14
+    },
+    "by_issue_type": {
+      "empty_label": 13,
+      "extreme_aspect_ratio": 173,
+      "high_overlap": 26,
+      "physical_group_annotation_mismatch": 1,
+      "possible_duplicate": 2,
+      "very_small_area": 225,
+      "very_small_dimension": 321
+    },
+    "by_priority": {
+      "high": 41,
+      "medium": 720
+    },
+    "by_split": {
+      "test": 63,
+      "train": 594,
+      "valid": 104
+    },
+    "empty_labels": 13,
+    "geometric_anomalies": 747,
+    "images_scanned": 3173,
+    "total_items": 761
+  },
+  "warnings": []
+}
