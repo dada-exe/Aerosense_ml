@@ -36,6 +36,7 @@ TOP_LEVEL_KEYS = (
     "audit",
     "review",
     "build_dataset",
+    "experiments",
 )
 
 PATH_KEYS = (
@@ -71,6 +72,11 @@ ANOMALY_KEYS = (
 AUDIT_KEYS = ("target_ratios",)
 REVIEW_KEYS = ("create_correction_log",)
 BUILD_KEYS = ("version", "output")
+EXPERIMENTS_KEYS = (
+    "tracking_dir",
+    "mlflow_tracking_uri",
+    "mlflow_experiment",
+)
 
 VERSION_PATTERN = re.compile(r"^v(\d+)$")
 
@@ -116,6 +122,10 @@ class PipelineParams:
             data["paths"][key] = resolved.as_posix() if resolved else None
         output = self.path("build_dataset.output")
         data["build_dataset"]["output"] = output.as_posix() if output else None
+        tracking_dir = self.path("experiments.tracking_dir")
+        data["experiments"]["tracking_dir"] = (
+            tracking_dir.as_posix() if tracking_dir else None
+        )
         return data
 
 
@@ -375,6 +385,34 @@ def validate_params(data: Any) -> list[str]:
                     "build_dataset.version et build_dataset.output ne peuvent "
                     "pas être définis tous les deux."
                 )
+
+    experiments = data.get("experiments")
+    if experiments is not None:
+        mapping = _check_mapping(
+            experiments, EXPERIMENTS_KEYS, "experiments", errors
+        )
+        if mapping is not None:
+            if "tracking_dir" in mapping:
+                _check_path_value(
+                    mapping["tracking_dir"],
+                    "experiments.tracking_dir",
+                    optional=False,
+                    errors=errors,
+                )
+            if "mlflow_tracking_uri" in mapping:
+                uri = mapping["mlflow_tracking_uri"]
+                if uri is not None:
+                    if not isinstance(uri, str) or not uri.strip():
+                        errors.append(
+                            "experiments.mlflow_tracking_uri doit être null "
+                            "ou une URI non vide."
+                        )
+            if "mlflow_experiment" in mapping:
+                name = mapping["mlflow_experiment"]
+                if not isinstance(name, str) or not name.strip():
+                    errors.append(
+                        "experiments.mlflow_experiment doit être un nom non vide."
+                    )
     return errors
 
 

@@ -49,3 +49,8 @@ review:
 build_dataset:
   version: null  # ex. v3 ; null exige --version ou --output (pas de v3 implicite)
   output: null   # chemin explicite alternatif à --version
+
+experiments:
+  tracking_dir: runs/vision/experiments
+  mlflow_tracking_uri: null  # ex. http://localhost:5000 ; null = local JSON (+ MLFLOW_TRACKING_URI env)
+  mlflow_experiment: aerosense-vision

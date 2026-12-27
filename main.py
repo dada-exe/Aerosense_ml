@@ -24,6 +24,8 @@ Exemples ::
     python main.py build-dataset --version v3 --dry-run
     python main.py pipeline run
     python main.py pipeline run --version v3 --dry-run
+    python main.py experiments log --run-dir runs/vision/yolo11n_baseline-2
+    python main.py experiments list
     python main.py params show
     python main.py params check
     python main.py --params params.yaml build-split-manifest
@@ -835,6 +837,68 @@ def cmd_pipeline_run(args: argparse.Namespace) -> int:
     return exit_code
 
 
+def cmd_experiments_log(args: argparse.Namespace) -> int:
+    from ml.prefect.mlflow_utils.tracker import (
+        ExperimentError,
+        experiment_exit_code,
+        format_experiment_record,
+        log_experiment,
+        mlflow_tracking_ok,
+    )
+
+    params = _namespace_params(args)
+    try:
+        record = log_experiment(
+            args.run_dir,
+            params_path=str(params.source_path),
+            tracking_dir=getattr(args, "tracking_dir", None),
+            mlflow_tracking_uri=getattr(args, "mlflow_uri", None),
+            mlflow_experiment=getattr(args, "mlflow_experiment", None),
+            disable_mlflow=bool(getattr(args, "no_mlflow", False)),
+        )
+    except (ExperimentError, FileNotFoundError, ParamsError, OSError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+
+    print(format_experiment_record(record))
+    if not mlflow_tracking_ok(record):
+        print(
+            "\nAVERTISSEMENT : enregistrement local effectué, mais MLflow "
+            "n'a pas pu être mis à jour."
+        )
+        print(
+            "Vérifiez l'installation du paquet mlflow et l'URI "
+            f"({record.get('mlflow', {}).get('tracking_uri')})."
+        )
+    return experiment_exit_code(record)
+
+
+def cmd_experiments_list(args: argparse.Namespace) -> int:
+    from ml.prefect.mlflow_utils.tracker import (
+        ExperimentError,
+        format_experiment_list,
+        load_experiment_records,
+    )
+
+    params = _namespace_params(args)
+    raw_dir = getattr(args, "tracking_dir", None)
+    tracking_dir = (
+        Path(raw_dir).expanduser()
+        if raw_dir
+        else params.path("experiments.tracking_dir")
+    )
+    if tracking_dir is None:
+        print("ERREUR : experiments.tracking_dir est obligatoire.")
+        return 2
+    try:
+        records = load_experiment_records(tracking_dir)
+    except (ExperimentError, OSError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_experiment_list(records, tracking_dir=tracking_dir))
+    return 0
+
+
 def _add_dataset_argument(
     parser: argparse.ArgumentParser, params: PipelineParams
 ) -> None:
@@ -1425,7 +1489,8 @@ def build_parser(
     parser = argparse.ArgumentParser(
         prog="main.py",
         description=(
-            "Point d'entrée unique AeroSense_ML : scripts, tests et pipeline vision."
+            "Point d'entrée unique AeroSense_ML : scripts, tests, pipeline "
+            "vision et expériences."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
@@ -1441,6 +1506,8 @@ def build_parser(
             "  python main.py tests run grouping split_builder\n"
             "  python main.py pipeline run\n"
             "  python main.py pipeline run --version v3 --dry-run\n"
+            "  python main.py experiments log --run-dir runs/vision/yolo11n_baseline-2\n"
+            "  python main.py experiments list\n"
             "  python main.py params show\n"
             "  python main.py params check\n"
             "  python main.py --params params.yaml build-split-manifest\n"
@@ -1582,6 +1649,70 @@ def build_parser(
         ),
     )
     pipeline_run.set_defaults(handler=cmd_pipeline_run)
+
+    # --- expériences YOLO (JSON local + MLflow optionnel) -------------
+    experiments_parser = subparsers.add_parser(
+        "experiments",
+        help="Enregistrer ou lister les expériences YOLO (JSON local + MLflow)",
+    )
+    experiments_sub = experiments_parser.add_subparsers(
+        dest="experiments_command", required=True
+    )
+    experiments_log = experiments_sub.add_parser(
+        "log",
+        help=(
+            "Enregistrer un dossier de run Ultralytics : métriques, "
+            "paramètres, git, dataset/manifeste et artefacts"
+        ),
+    )
+    experiments_log.add_argument(
+        "--run-dir",
+        required=True,
+        help="Dossier d'exécution YOLO (ex. runs/vision/yolo11n_baseline-2)",
+    )
+    experiments_log.add_argument(
+        "--tracking-dir",
+        default=None,
+        help=(
+            "Dossier des enregistrements JSON locaux (défaut params.yaml "
+            "experiments.tracking_dir)"
+        ),
+    )
+    experiments_log.add_argument(
+        "--mlflow-uri",
+        default=None,
+        help=(
+            "URI MLflow (prioritaire sur experiments.mlflow_tracking_uri et "
+            "MLFLOW_TRACKING_URI)"
+        ),
+    )
+    experiments_log.add_argument(
+        "--mlflow-experiment",
+        default=None,
+        help=(
+            "Nom de l'expérience MLflow (défaut params.yaml "
+            "experiments.mlflow_experiment)"
+        ),
+    )
+    experiments_log.add_argument(
+        "--no-mlflow",
+        action="store_true",
+        help="Écrire uniquement l'enregistrement JSON local, sans MLflow",
+    )
+    experiments_log.set_defaults(handler=cmd_experiments_log)
+
+    experiments_list = experiments_sub.add_parser(
+        "list", help="Lister les expériences enregistrées localement"
+    )
+    experiments_list.add_argument(
+        "--tracking-dir",
+        default=None,
+        help=(
+            "Dossier des enregistrements JSON locaux (défaut params.yaml "
+            "experiments.tracking_dir)"
+        ),
+    )
+    experiments_list.set_defaults(handler=cmd_experiments_list)
 
     # --- paramètres ----------------------------------------------------
     params_parser = subparsers.add_parser(

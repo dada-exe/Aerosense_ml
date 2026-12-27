@@ -986,7 +986,9 @@ Copier le prompt suivant dans OpenCode depuis la racine du dépôt :
   Pipeline Prefect vision              Flux préparation/audit implémenté
                                        (Prefect ou local) ; entraînement et
                                        évaluation restent à orchestrer
-  Suivi MLflow complet                 À auditer / compléter
+  Suivi d'expériences YOLO             JSON local + MLflow optionnel
+                                       implémentés ; branchement automatique
+                                       à l'entraînement restant à faire
   Versioning DVC complet               À auditer / compléter
   Modèles temporels                    À développer / valider
   Fusion multimodale                   À concevoir après audit des correspondances
@@ -1204,6 +1206,38 @@ python main.py pipeline run --params mon_params.yaml
   (`Orchestrateur : local`), ce qui permet les tests sans serveur Prefect.
 - Un cible déjà existante n'est jamais écrasée : la construction échoue en
   fin de pipeline sans modifier le dataset existant.
+
+### Suivi des expériences YOLO (`experiments log|list`)
+
+Le module `ml/prefect/mlflow_utils/tracker.py` enregistre un run Ultralytics
+sans modifier son dossier : paramètres (`args.yaml`), métriques par époque
+(`results.csv`, meilleure époque et dernière époque), durée, artefacts clés
+(`args.yaml`, `results.csv`, `results.png`, `weights/best.pt`,
+`weights/last.pt`) avec taille et SHA-256, commit/branche/état Git, SHA-256
+du fichier `params.yaml`, du `data.yaml` du dataset, du manifeste de split et
+de `dataset_provenance.json` s'il existe.
+
+``` powershell
+python main.py experiments log --run-dir runs/vision/yolo11n_baseline-2
+python main.py experiments log --run-dir runs/vision/yolo11n_baseline-2 --no-mlflow
+python main.py experiments log --run-dir runs/vision/yolo11n_baseline-2 --mlflow-uri http://localhost:5000
+python main.py experiments list
+python main.py experiments list --tracking-dir runs/vision/experiments
+```
+
+- Un fichier JSON est toujours écrit dans `experiments.tracking_dir`
+  (`runs/vision/experiments/<run>.json` par défaut, défini dans
+  `params.yaml`). Le même run relancé met à jour ce fichier et reprend le
+  même run MLflow s'il avait déjà été journalisé.
+- L'envoi MLflow est optionnel : URI résolue par priorité `--mlflow-uri` >
+  `experiments.mlflow_tracking_uri` > variable d'environnement
+  `MLFLOW_TRACKING_URI` ; `--no-mlflow` le désactive. Si aucune URI n'est
+  configurée, seul le JSON local est écrit (`Statut : disabled`).
+- Si le paquet `mlflow` est absent ou si le serveur est injoignable,
+  l'enregistrement local est quand même conservé et le statut MLflow vaut
+  `unavailable` ou `failed` ; la commande renvoie alors le code 1.
+- `experiments list` lit uniquement les enregistrements JSON locaux et
+  affiche le meilleur mAP50-95, le mAP50 final, le commit et le statut MLflow.
 
 ### Tables de métadonnées versionnées
 

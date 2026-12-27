@@ -113,6 +113,15 @@ class ParamsTests(unittest.TestCase):
         self.assertIs(params.value("review.create_correction_log"), True)
         self.assertIsNone(params.value("build_dataset.version"))
         self.assertIsNone(params.value("build_dataset.output"))
+        self.assertEqual(
+            params.path("experiments.tracking_dir"),
+            (ROOT / "runs/vision/experiments").resolve(),
+        )
+        self.assertIsNone(params.value("experiments.mlflow_tracking_uri"))
+        self.assertEqual(
+            params.value("experiments.mlflow_experiment"),
+            "aerosense-vision",
+        )
 
         effective = params.effective_data()
         self.assertEqual(
@@ -121,6 +130,10 @@ class ParamsTests(unittest.TestCase):
         )
         self.assertIsNone(effective["paths"]["summary"])
         self.assertIsNone(effective["build_dataset"]["output"])
+        self.assertEqual(
+            effective["experiments"]["tracking_dir"],
+            params.path("experiments.tracking_dir").as_posix(),
+        )
         rendered = format_params(params)
         self.assertIn("paths:", rendered)
         self.assertIn("split:", rendered)
@@ -145,6 +158,7 @@ class ParamsTests(unittest.TestCase):
             data["paths"]["audit_reports"] = "out/audit"
             data["paths"]["review_reports"] = "out/review"
             data["build_dataset"]["output"] = "out/custom_v3"
+            data["experiments"]["tracking_dir"] = "runs/tracking"
             params_path = _write_yaml(config_dir / "params.yaml", data)
 
             params = load_params(params_path)
@@ -171,6 +185,14 @@ class ParamsTests(unittest.TestCase):
             self.assertEqual(
                 params.effective_data()["build_dataset"]["output"],
                 (config_dir / "out/custom_v3").resolve().as_posix(),
+            )
+            self.assertEqual(
+                params.path("experiments.tracking_dir"),
+                (config_dir / "runs/tracking").resolve(),
+            )
+            self.assertEqual(
+                params.effective_data()["experiments"]["tracking_dir"],
+                (config_dir / "runs/tracking").resolve().as_posix(),
             )
 
             # Un chemin absolu reste inchangé.
@@ -281,6 +303,22 @@ class ParamsTests(unittest.TestCase):
         data["build_dataset"]["version"] = "v3"
         data["build_dataset"]["output"] = "un/dossier"
         cases.append(("version et output", data))
+
+        data = _base_data()
+        data["experiments"]["tracking_dir"] = None
+        cases.append(("tracking_dir null", data))
+
+        data = _base_data()
+        data["experiments"]["mlflow_tracking_uri"] = "   "
+        cases.append(("uri mlflow vide", data))
+
+        data = _base_data()
+        data["experiments"]["mlflow_experiment"] = ""
+        cases.append(("expérience mlflow vide", data))
+
+        data = _base_data()
+        data["experiments"]["inconnu"] = "x"
+        cases.append(("clé experiments inconnue", data))
 
         for label, payload in cases:
             with self.subTest(label=label):
