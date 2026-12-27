@@ -1,6 +1,6 @@
 {
   "correction_log": {
-    "action": "created",
+    "action": "existing",
     "columns": [
       "correction_id",
       "image",
@@ -23,9 +23,16 @@
     "split_manifest.csv": "5e22fab9036e0ed965518415a8ebcd71086ef8467349b40757072e7716f22c61"
   },
   "parameters": {
-    "correction_log_action": "created",
+    "correction_log_action": "existing",
     "corrections_log": "C:/Users/hp/Desktop/Aerosense_ML/data/metadata/vision/annotation_corrections.csv",
     "dataset": "C:/Users/hp/Desktop/Aerosense_ML/data/processed/vision/aircraft_damage_detection_v2",
+    "detector_thresholds": {
+      "duplicate_threshold": 0.85,
+      "max_aspect_ratio": 8.0,
+      "min_area_ratio": 0.001,
+      "min_side_px": 16.0,
+      "overlap_threshold": 0.5
+    },
     "geometric_priorities": {
       "extreme_aspect_ratio": "medium",
       "high_overlap": "high",

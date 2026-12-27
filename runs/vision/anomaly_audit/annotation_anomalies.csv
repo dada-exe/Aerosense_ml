@@ -1,296 +1,296 @@
 ﻿split,image,box_id,class_name,anomaly_type,value,threshold,severity,recommendation
-train,02-fiberglass-cracks_jpg.rf.IrteAxsG0dYIP9GHA6cF,18,crack,very_small_dimension,10.895239,16,review,Vérifier la visibilité et la précision de la boîte.
+train,02-fiberglass-cracks_jpg.rf.IrteAxsG0dYIP9GHA6cF,18,crack,very_small_dimension,10.895239,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,02-fiberglass-cracks_jpg.rf.IrteAxsG0dYIP9GHA6cF,10-11,crack,high_overlap,0.588592,0.5,review,Vérifier si le chevauchement est légitime.
 train,102_10_JPG_jpg.rf.2JzrmPYMTYEBd7ipp03N,1,crack,very_small_area,0.000562,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,102_10_JPG_jpg.rf.2JzrmPYMTYEBd7ipp03N,1,crack,very_small_dimension,10.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,102_10_JPG_jpg.rf.2JzrmPYMTYEBd7ipp03N,1,crack,very_small_dimension,10.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,102_12_JPG_jpg.rf.6XNhw2JexzDJspiGh1mJ,1,crack,very_small_area,0.000625,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,102_13_JPG_jpg.rf.Ntw6LqUpCtP5diNVqssk,2,crack,very_small_area,0.000791,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,102_14_JPG_jpg.rf.yBYGqhJGxTMAOWRMJlTu,2,crack,very_small_area,0.000791,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,102_20_JPG_jpg.rf.3YnHeQWsSX8ut8GLRac0,1,crack,very_small_area,0.000476,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,102_20_JPG_jpg.rf.3YnHeQWsSX8ut8GLRac0,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,102_20_JPG_jpg.rf.3YnHeQWsSX8ut8GLRac0,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,102_23_JPG_jpg.rf.Sl7o3yONv3Odg4EtX673,1,crack,very_small_area,0.000937,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,102_2_JPG_jpg.rf.PHOqbzguCQymZeCZmISU,2,crack,very_small_area,0.000835,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,102_3_JPG_jpg.rf.Rz6p1F6oe4Ege193WGGj,1,crack,very_small_area,0.000916,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,102_3_JPG_jpg.rf.Rz6p1F6oe4Ege193WGGj,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,102_3_JPG_jpg.rf.Rz6p1F6oe4Ege193WGGj,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,102_4_JPG_jpg.rf.0omNCXxRUZTiXfvNtipt,2,crack,very_small_area,0.00084,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,102_4_JPG_jpg.rf.0omNCXxRUZTiXfvNtipt,2,crack,very_small_dimension,8.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,106_0_JPG_jpg.rf.rd9GLbBWj8s6S9v5ZfDy,1,crack,very_small_dimension,12.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,106_12_JPG_jpg.rf.aUPTGJxiypLYnIkK2Nsw,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,106_15_JPG_jpg.rf.bQe2yMiU3ASEXfYqL6FR,1,crack,very_small_dimension,12.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,106_16_JPG_jpg.rf.IE25m1fRWCrP7tSvrp9o,1,crack,very_small_dimension,12.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,106_19_JPG_jpg.rf.mc038Foir7AfQf8qgQeg,1,crack,very_small_dimension,12.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,106_1_JPG_jpg.rf.uAt1i3BrRA6Ek39AsCYy,1,crack,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,106_20_JPG_jpg.rf.MPzza15CDDVXmbGKx4EP,1,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,106_21_JPG_jpg.rf.9t5rV6YJu9fsghadusG7,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,102_4_JPG_jpg.rf.0omNCXxRUZTiXfvNtipt,2,crack,very_small_dimension,8.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,106_0_JPG_jpg.rf.rd9GLbBWj8s6S9v5ZfDy,1,crack,very_small_dimension,12.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,106_12_JPG_jpg.rf.aUPTGJxiypLYnIkK2Nsw,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,106_15_JPG_jpg.rf.bQe2yMiU3ASEXfYqL6FR,1,crack,very_small_dimension,12.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,106_16_JPG_jpg.rf.IE25m1fRWCrP7tSvrp9o,1,crack,very_small_dimension,12.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,106_19_JPG_jpg.rf.mc038Foir7AfQf8qgQeg,1,crack,very_small_dimension,12.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,106_1_JPG_jpg.rf.uAt1i3BrRA6Ek39AsCYy,1,crack,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,106_20_JPG_jpg.rf.MPzza15CDDVXmbGKx4EP,1,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,106_21_JPG_jpg.rf.9t5rV6YJu9fsghadusG7,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,106_24_JPG_jpg.rf.J06sx8ztaVHNO3ACAk9a,1,crack,very_small_area,0.00084,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,106_24_JPG_jpg.rf.J06sx8ztaVHNO3ACAk9a,1,crack,very_small_dimension,8.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,106_6_JPG_jpg.rf.tFndhY6wi5SIedVeZ7fX,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,107_14_JPG_jpg.rf.M1ByRSOLcU9eDstoR1Kx,1,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,107_4_JPG_jpg.rf.JaWTBzJ0W2U5coAdwWjq,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,106_24_JPG_jpg.rf.J06sx8ztaVHNO3ACAk9a,1,crack,very_small_dimension,8.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,106_6_JPG_jpg.rf.tFndhY6wi5SIedVeZ7fX,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,107_14_JPG_jpg.rf.M1ByRSOLcU9eDstoR1Kx,1,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,107_4_JPG_jpg.rf.JaWTBzJ0W2U5coAdwWjq,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,107_6_JPG_jpg.rf.rsKRL2K8QfasCcG5MQMi,2,crack,very_small_area,0.000854,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,107_6_JPG_jpg.rf.rsKRL2K8QfasCcG5MQMi,2,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,107_7_JPG_jpg.rf.mmoriC1J25pPJloVChkm,3,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,110_24_JPG_jpg.rf.SXFr4lFCvtjgVB03IBu9,1,crack,extreme_aspect_ratio,9.833333,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,110_6_JPG_jpg.rf.FT3UtaXtZ3UgFSWTI9VZ,1,crack,extreme_aspect_ratio,8.085714,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,107_6_JPG_jpg.rf.rsKRL2K8QfasCcG5MQMi,2,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,107_7_JPG_jpg.rf.mmoriC1J25pPJloVChkm,3,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,110_24_JPG_jpg.rf.SXFr4lFCvtjgVB03IBu9,1,crack,extreme_aspect_ratio,9.833333,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,110_6_JPG_jpg.rf.FT3UtaXtZ3UgFSWTI9VZ,1,crack,extreme_aspect_ratio,8.085714,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
 train,114_24_JPG_jpg.rf.cMpicQIFQcy7dnLfjSHG,1,crack,very_small_area,0.000439,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,114_24_JPG_jpg.rf.cMpicQIFQcy7dnLfjSHG,1,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,114_6_JPG_jpg.rf.e6E5Xdv6FHkqrCorvNrs,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,114_24_JPG_jpg.rf.cMpicQIFQcy7dnLfjSHG,1,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,114_6_JPG_jpg.rf.e6E5Xdv6FHkqrCorvNrs,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,114_6_JPG_jpg.rf.e6E5Xdv6FHkqrCorvNrs,2,crack,very_small_area,0.000571,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,114_6_JPG_jpg.rf.e6E5Xdv6FHkqrCorvNrs,2,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,114_6_JPG_jpg.rf.e6E5Xdv6FHkqrCorvNrs,2,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,143_11_JPG_jpg.rf.YJPXhAWrMpqpbMZkcL3c,1-4,crack,high_overlap,0.639722,0.5,review,Vérifier si le chevauchement est légitime.
 train,143_14_JPG_jpg.rf.N7MMQsJiaY7qsU3wAirk,1-3,crack,high_overlap,0.615882,0.5,review,Vérifier si le chevauchement est légitime.
 train,143_14_JPG_jpg.rf.N7MMQsJiaY7qsU3wAirk,2-5,dent,high_overlap,0.570289,0.5,review,Vérifier si le chevauchement est légitime.
 train,147_22_JPG_jpg.rf.xCBd57WbR9YkLOq1k0sn,1-2,crack,high_overlap,0.617644,0.5,review,Vérifier si le chevauchement est légitime.
 train,147_22_JPG_jpg.rf.xCBd57WbR9YkLOq1k0sn,1-4,crack,possible_duplicate,0.869739,0.85,review,Vérifier si les deux boîtes représentent le même dommage.
 train,147_22_JPG_jpg.rf.xCBd57WbR9YkLOq1k0sn,2-4,crack,high_overlap,0.63213,0.5,review,Vérifier si le chevauchement est légitime.
-train,152_10_JPG_jpg.rf.2RymNN1QDsdYm5rp4s4r,1,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,152_10_JPG_jpg.rf.2RymNN1QDsdYm5rp4s4r,1,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,152_10_JPG_jpg.rf.2RymNN1QDsdYm5rp4s4r,2,crack,very_small_area,0.000916,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,152_10_JPG_jpg.rf.2RymNN1QDsdYm5rp4s4r,2,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,152_1_JPG_jpg.rf.mrxuj0AxtGFFs7OWjjep,1,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,152_10_JPG_jpg.rf.2RymNN1QDsdYm5rp4s4r,2,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,152_1_JPG_jpg.rf.mrxuj0AxtGFFs7OWjjep,1,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,156_3_JPG_jpg.rf.gMMhnGnsHLFeg2ZEMzeX,1,dent,very_small_area,0.000381,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,156_3_JPG_jpg.rf.gMMhnGnsHLFeg2ZEMzeX,1,dent,very_small_dimension,12.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,156_3_JPG_jpg.rf.gMMhnGnsHLFeg2ZEMzeX,1,dent,very_small_dimension,12.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,156_7_JPG_jpg.rf.8qUnQUFjtqv7e2hRpcHj,1,dent,very_small_area,0.000977,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,156_8_JPG_jpg.rf.ArgULr4kbLADYSGMwVba,1,dent,very_small_area,0.000381,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,156_8_JPG_jpg.rf.ArgULr4kbLADYSGMwVba,1,dent,very_small_dimension,12.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,157_17_JPG_jpg.rf.5OGT6Wlwk4GVQz30lKlk,4,crack,very_small_dimension,12.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,156_8_JPG_jpg.rf.ArgULr4kbLADYSGMwVba,1,dent,very_small_dimension,12.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,157_17_JPG_jpg.rf.5OGT6Wlwk4GVQz30lKlk,4,crack,very_small_dimension,12.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,160_10_JPG_jpg.rf.ItW1rsORw9ETHax3jPWO,1,dent,very_small_area,0.000879,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,160_24_JPG_jpg.rf.USNu7c4opVrwpwzRLwai,3,dent,very_small_area,0.000923,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,161_10_JPG_jpg.rf.LDIv2SGGm8oyF9fcG0GQ,1,dent,very_small_area,0.000842,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,161_10_JPG_jpg.rf.LDIv2SGGm8oyF9fcG0GQ,1,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,161_10_JPG_jpg.rf.LDIv2SGGm8oyF9fcG0GQ,1,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,161_10_JPG_jpg.rf.LDIv2SGGm8oyF9fcG0GQ,2,dent,very_small_area,0.000786,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,161_10_JPG_jpg.rf.LDIv2SGGm8oyF9fcG0GQ,2,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,161_10_JPG_jpg.rf.LDIv2SGGm8oyF9fcG0GQ,2,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_0_JPG_jpg.rf.YWb8N6OAHNfUzpCuiq3f,2,crack,very_small_area,0.000564,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_0_JPG_jpg.rf.YWb8N6OAHNfUzpCuiq3f,2,crack,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_0_JPG_jpg.rf.YWb8N6OAHNfUzpCuiq3f,2,crack,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_10_JPG_jpg.rf.Q64RBTukwnW96tjts9SZ,1,crack,very_small_area,0.000952,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_10_JPG_jpg.rf.Q64RBTukwnW96tjts9SZ,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_10_JPG_jpg.rf.Q64RBTukwnW96tjts9SZ,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_16_JPG_jpg.rf.NCIcx9ptADFGD9H6uNQa,2,crack,very_small_area,0.000684,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_16_JPG_jpg.rf.NCIcx9ptADFGD9H6uNQa,2,crack,very_small_dimension,10.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_16_JPG_jpg.rf.NCIcx9ptADFGD9H6uNQa,2,crack,very_small_dimension,10.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_17_JPG_jpg.rf.l4pi3J75MwyfWLEITn6E,1,crack,very_small_area,0.000308,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_17_JPG_jpg.rf.l4pi3J75MwyfWLEITn6E,1,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_17_JPG_jpg.rf.l4pi3J75MwyfWLEITn6E,1,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_18_JPG_jpg.rf.YptxqejUjBs41yQOvu8u,2,crack,very_small_area,0.000649,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_18_JPG_jpg.rf.YptxqejUjBs41yQOvu8u,2,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_18_JPG_jpg.rf.YptxqejUjBs41yQOvu8u,2,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_19_JPG_jpg.rf.pVcqVLBzBjvkuZkcpSOV,2,crack,very_small_area,0.00041,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_19_JPG_jpg.rf.pVcqVLBzBjvkuZkcpSOV,2,crack,very_small_dimension,8.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_19_JPG_jpg.rf.pVcqVLBzBjvkuZkcpSOV,2,crack,very_small_dimension,8.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_1_JPG_jpg.rf.uXrvoPmOBlQY9Z7f3GZL,1,crack,very_small_area,0.000513,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_1_JPG_jpg.rf.uXrvoPmOBlQY9Z7f3GZL,1,crack,very_small_dimension,10.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_1_JPG_jpg.rf.uXrvoPmOBlQY9Z7f3GZL,1,crack,very_small_dimension,10.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_20_JPG_jpg.rf.oF5JzkF0W2ibqvx60GPZ,1,crack,very_small_area,0.000254,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_20_JPG_jpg.rf.oF5JzkF0W2ibqvx60GPZ,1,crack,very_small_dimension,8.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_20_JPG_jpg.rf.oF5JzkF0W2ibqvx60GPZ,1,crack,very_small_dimension,8.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_21_JPG_jpg.rf.VcBQ2z7k44GbNZLmU9Nu,1,crack,very_small_area,0.000955,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,162_22_JPG_jpg.rf.mR20X7L4wzaiuYZR8eZp,1,crack,very_small_area,0.000464,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_22_JPG_jpg.rf.mR20X7L4wzaiuYZR8eZp,1,crack,very_small_dimension,10.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_22_JPG_jpg.rf.mR20X7L4wzaiuYZR8eZp,1,crack,very_small_dimension,10.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_23_JPG_jpg.rf.h1fLC1HZY5wcUai0b9ua,1,crack,very_small_area,0.000273,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_23_JPG_jpg.rf.h1fLC1HZY5wcUai0b9ua,1,crack,very_small_dimension,7.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_23_JPG_jpg.rf.h1fLC1HZY5wcUai0b9ua,1,crack,very_small_dimension,7.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_23_JPG_jpg.rf.h1fLC1HZY5wcUai0b9ua,2-3,crack,high_overlap,0.813714,0.5,review,Vérifier si le chevauchement est légitime.
 train,162_2_JPG_jpg.rf.epF4M1j6kxJ7vgnaEtqZ,1,crack,very_small_area,0.000464,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_2_JPG_jpg.rf.epF4M1j6kxJ7vgnaEtqZ,1,crack,very_small_dimension,10.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_2_JPG_jpg.rf.epF4M1j6kxJ7vgnaEtqZ,1,crack,very_small_dimension,10.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_3_JPG_jpg.rf.hCVXjqmYv6bNYi5lmXgZ,2,crack,very_small_area,0.000498,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_3_JPG_jpg.rf.hCVXjqmYv6bNYi5lmXgZ,2,crack,very_small_dimension,12.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_3_JPG_jpg.rf.hCVXjqmYv6bNYi5lmXgZ,2,crack,very_small_dimension,12.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_4_JPG_jpg.rf.L5xZy3LxmlbQE1Fb2wK6,1,crack,very_small_area,0.000615,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_4_JPG_jpg.rf.L5xZy3LxmlbQE1Fb2wK6,1,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_4_JPG_jpg.rf.L5xZy3LxmlbQE1Fb2wK6,1,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_5_JPG_jpg.rf.mOU5pm8hSbhFgoLHO74H,2,crack,very_small_area,0.000273,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_5_JPG_jpg.rf.mOU5pm8hSbhFgoLHO74H,2,crack,very_small_dimension,7.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_5_JPG_jpg.rf.mOU5pm8hSbhFgoLHO74H,2,crack,very_small_dimension,7.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_6_JPG_jpg.rf.3OPIpdgDfDuK5n58WPzt,1,crack,very_small_area,0.000371,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_6_JPG_jpg.rf.3OPIpdgDfDuK5n58WPzt,1,crack,very_small_dimension,8.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_6_JPG_jpg.rf.3OPIpdgDfDuK5n58WPzt,1,crack,very_small_dimension,8.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_7_JPG_jpg.rf.l4mWWSzhdmU0opssDckR,1,crack,very_small_area,0.000396,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_7_JPG_jpg.rf.l4mWWSzhdmU0opssDckR,1,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_7_JPG_jpg.rf.l4mWWSzhdmU0opssDckR,1,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,162_8_JPG_jpg.rf.uaTFv56gKK8DAHhMhyz2,1,crack,very_small_area,0.000564,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,162_8_JPG_jpg.rf.uaTFv56gKK8DAHhMhyz2,1,crack,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,162_8_JPG_jpg.rf.uaTFv56gKK8DAHhMhyz2,1,crack,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,169_11_JPG_jpg.rf.sH08fpqqAgb34fZFxjPI,3,crack,very_small_area,0.000439,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,169_11_JPG_jpg.rf.sH08fpqqAgb34fZFxjPI,3,crack,very_small_dimension,12.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,169_11_JPG_jpg.rf.sH08fpqqAgb34fZFxjPI,4,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,169_11_JPG_jpg.rf.sH08fpqqAgb34fZFxjPI,3,crack,very_small_dimension,12.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,169_11_JPG_jpg.rf.sH08fpqqAgb34fZFxjPI,4,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,16_11_JPG_jpg.rf.70zjWfGqcTOUHn4txBrd,1-2,crack,high_overlap,0.680832,0.5,review,Vérifier si le chevauchement est légitime.
-train,172_0_JPG_jpg.rf.EqMiX3GW8vqZgIHs4580,5,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,172_14_JPG_jpg.rf.3Tso4YY30gr4n3chDIVo,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,172_17_JPG_jpg.rf.snT5wm7C89zvSIizV0vm,3,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,172_0_JPG_jpg.rf.EqMiX3GW8vqZgIHs4580,5,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,172_14_JPG_jpg.rf.3Tso4YY30gr4n3chDIVo,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,172_17_JPG_jpg.rf.snT5wm7C89zvSIizV0vm,3,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,172_17_JPG_jpg.rf.snT5wm7C89zvSIizV0vm,3-4,crack,high_overlap,0.74043,0.5,review,Vérifier si le chevauchement est légitime.
 train,172_24_JPG_jpg.rf.VUwlhywPFWc8b9qLOV3V,3-7,crack,high_overlap,0.567485,0.5,review,Vérifier si le chevauchement est légitime.
-train,172_2_JPG_jpg.rf.pV9Z5CJv9M9Ro12g8IHs,4,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,172_2_JPG_jpg.rf.pV9Z5CJv9M9Ro12g8IHs,4,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,172_8_JPG_jpg.rf.uHYS8Rcx2GJwCxy8kHOz,4,crack,very_small_area,0.000547,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,172_8_JPG_jpg.rf.uHYS8Rcx2GJwCxy8kHOz,4,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,172_8_JPG_jpg.rf.uHYS8Rcx2GJwCxy8kHOz,4,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,173_0_JPG_jpg.rf.galng9StOXNYxNeXV3sl,1-5,crack,high_overlap,0.695652,0.5,review,Vérifier si le chevauchement est légitime.
 train,175_9_JPG_jpg.rf.9CiRMnaCphqPVIveD5Pa,6-7,dent,high_overlap,0.552379,0.5,review,Vérifier si le chevauchement est légitime.
-train,178_13_JPG_jpg.rf.Je6LT6N7t2GvSNC9ZSfK,2,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,178_15_JPG_jpg.rf.6HGoNLk7sNgFgUbpcuIZ,2,crack,very_small_dimension,10.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,178_15_JPG_jpg.rf.6HGoNLk7sNgFgUbpcuIZ,2,crack,extreme_aspect_ratio,8.5,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,178_17_JPG_jpg.rf.hMsdpgEIft7s9KG3y9mS,2,crack,very_small_dimension,12.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,178_13_JPG_jpg.rf.Je6LT6N7t2GvSNC9ZSfK,2,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,178_15_JPG_jpg.rf.6HGoNLk7sNgFgUbpcuIZ,2,crack,very_small_dimension,10.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,178_15_JPG_jpg.rf.6HGoNLk7sNgFgUbpcuIZ,2,crack,extreme_aspect_ratio,8.5,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,178_17_JPG_jpg.rf.hMsdpgEIft7s9KG3y9mS,2,crack,very_small_dimension,12.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,178_17_JPG_jpg.rf.hMsdpgEIft7s9KG3y9mS,3,crack,very_small_area,0.000974,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,178_21_JPG_jpg.rf.gz99r1cK6POkq5D4oshR,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,178_21_JPG_jpg.rf.gz99r1cK6POkq5D4oshR,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,178_24_JPG_jpg.rf.1f5g1Mh9D7UMGpYyhMxG,3,crack,very_small_area,0.000937,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,178_3_JPG_jpg.rf.lMYpCEoRRS9Qwuf1Kd7v,3,crack,very_small_area,0.000913,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,178_3_JPG_jpg.rf.lMYpCEoRRS9Qwuf1Kd7v,3,crack,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,178_5_JPG_jpg.rf.MQg59eel1dgV7PjQyuDc,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,178_5_JPG_jpg.rf.MQg59eel1dgV7PjQyuDc,2,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,178_3_JPG_jpg.rf.lMYpCEoRRS9Qwuf1Kd7v,3,crack,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,178_5_JPG_jpg.rf.MQg59eel1dgV7PjQyuDc,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,178_5_JPG_jpg.rf.MQg59eel1dgV7PjQyuDc,2,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,178_8_JPG_jpg.rf.OoROZKNhtpVeOBOUx07m,2,crack,very_small_area,0.000586,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,178_8_JPG_jpg.rf.OoROZKNhtpVeOBOUx07m,2,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,178_8_JPG_jpg.rf.OoROZKNhtpVeOBOUx07m,3,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,178_8_JPG_jpg.rf.OoROZKNhtpVeOBOUx07m,2,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,178_8_JPG_jpg.rf.OoROZKNhtpVeOBOUx07m,3,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,178_8_JPG_jpg.rf.OoROZKNhtpVeOBOUx07m,4,crack,very_small_area,0.000547,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,178_8_JPG_jpg.rf.OoROZKNhtpVeOBOUx07m,4,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,178_9_JPG_jpg.rf.sQhHiRFszPE9tGNMTMmr,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,178_8_JPG_jpg.rf.OoROZKNhtpVeOBOUx07m,4,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,178_9_JPG_jpg.rf.sQhHiRFszPE9tGNMTMmr,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,178_9_JPG_jpg.rf.sQhHiRFszPE9tGNMTMmr,2,crack,very_small_area,0.000989,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,178_9_JPG_jpg.rf.sQhHiRFszPE9tGNMTMmr,2,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,178_9_JPG_jpg.rf.sQhHiRFszPE9tGNMTMmr,2,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,184_11_JPG_jpg.rf.BRQDWu2swOEkJvvuFLuC,1,crack,very_small_area,0.000889,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,184_11_JPG_jpg.rf.BRQDWu2swOEkJvvuFLuC,1,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,185_4_JPG_jpg.rf.HK4fMy5JutzewDG8HMQr,1,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,187_4_JPG_jpg.rf.piag7xlnNl8WCSbbQeoc,1,dent,extreme_aspect_ratio,10.65,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,184_11_JPG_jpg.rf.BRQDWu2swOEkJvvuFLuC,1,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,185_4_JPG_jpg.rf.HK4fMy5JutzewDG8HMQr,1,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,187_4_JPG_jpg.rf.piag7xlnNl8WCSbbQeoc,1,dent,extreme_aspect_ratio,10.65,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
 train,188_7_JPG_jpg.rf.VP8zy2yFimY5ulxdisqI,1-2,crack,high_overlap,0.817237,0.5,review,Vérifier si le chevauchement est légitime.
 train,193_7_JPG_jpg.rf.hOqkR6vnbfPUjX87mchC,2,crack,very_small_area,0.000886,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,193_7_JPG_jpg.rf.hOqkR6vnbfPUjX87mchC,2,crack,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,193_7_JPG_jpg.rf.hOqkR6vnbfPUjX87mchC,4,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,195_0_JPG_jpg.rf.9JL2mnmMfbJtfOWQykTM,4,crack,extreme_aspect_ratio,8.471429,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_10_JPG_jpg.rf.y7NiEquD9zCKOimjsSWh,2,crack,extreme_aspect_ratio,8.407895,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_10_JPG_jpg.rf.y7NiEquD9zCKOimjsSWh,3,crack,extreme_aspect_ratio,8.194444,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_10_JPG_jpg.rf.y7NiEquD9zCKOimjsSWh,4,crack,extreme_aspect_ratio,8.457627,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_13_JPG_jpg.rf.ynD2r8Hmk6OLF5K74ugB,3,crack,extreme_aspect_ratio,8.04,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_13_JPG_jpg.rf.ynD2r8Hmk6OLF5K74ugB,4,crack,extreme_aspect_ratio,8.074074,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_14_JPG_jpg.rf.hvOy1wDIb18RxvB0jHQi,3,crack,extreme_aspect_ratio,8.939394,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_15_JPG_jpg.rf.rVVxDiobINUG9p5RhwGa,3,crack,extreme_aspect_ratio,9.269841,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_16_JPG_jpg.rf.YcRwOwKPn1UeT8CElXxj,1,crack,extreme_aspect_ratio,8.076923,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_16_JPG_jpg.rf.YcRwOwKPn1UeT8CElXxj,4,crack,extreme_aspect_ratio,9.184615,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_17_JPG_jpg.rf.OzfW7aDeVCx5UFxZPTDU,2,crack,extreme_aspect_ratio,11.087719,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_17_JPG_jpg.rf.OzfW7aDeVCx5UFxZPTDU,3,crack,extreme_aspect_ratio,10.981481,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_17_JPG_jpg.rf.OzfW7aDeVCx5UFxZPTDU,4,crack,extreme_aspect_ratio,11.309524,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_19_JPG_jpg.rf.MUV65oMZR7TYjAYwlmJk,1,crack,extreme_aspect_ratio,8.115385,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_19_JPG_jpg.rf.MUV65oMZR7TYjAYwlmJk,3,crack,extreme_aspect_ratio,8.291667,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_19_JPG_jpg.rf.MUV65oMZR7TYjAYwlmJk,4,crack,extreme_aspect_ratio,8.322034,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_1_JPG_jpg.rf.svLEWmk5uLrslLRfV9d5,4,crack,extreme_aspect_ratio,9.807692,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_21_JPG_jpg.rf.7TtgT5daljh93coGTByD,1,crack,extreme_aspect_ratio,11.596154,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_21_JPG_jpg.rf.7TtgT5daljh93coGTByD,2,crack,extreme_aspect_ratio,8.875,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_23_JPG_jpg.rf.qlbdOs7jCUokqyKCTBpm,2,crack,extreme_aspect_ratio,8.166667,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_24_JPG_jpg.rf.KG1Tby8O4IPQXOK39S9s,3,crack,extreme_aspect_ratio,9.672131,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_2_JPG_jpg.rf.bcUQxRFQonkkcPIu7iQl,1,crack,extreme_aspect_ratio,9.367647,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_2_JPG_jpg.rf.bcUQxRFQonkkcPIu7iQl,3,crack,extreme_aspect_ratio,10.0,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_2_JPG_jpg.rf.bcUQxRFQonkkcPIu7iQl,4,crack,extreme_aspect_ratio,8.534483,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_5_JPG_jpg.rf.vgakSBonsdKYcLHKddI6,2,crack,extreme_aspect_ratio,8.166667,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_5_JPG_jpg.rf.vgakSBonsdKYcLHKddI6,3,crack,extreme_aspect_ratio,9.639344,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_5_JPG_jpg.rf.vgakSBonsdKYcLHKddI6,4,crack,extreme_aspect_ratio,8.910714,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_6_JPG_jpg.rf.LUPSJv26IhMEucQb6Llq,3,crack,extreme_aspect_ratio,8.818182,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_6_JPG_jpg.rf.LUPSJv26IhMEucQb6Llq,4,crack,extreme_aspect_ratio,8.180328,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_8_JPG_jpg.rf.cB3qGC41AWaqXd3evsrC,1,crack,extreme_aspect_ratio,9.8,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,195_9_JPG_jpg.rf.ZH28kCZeGslV6ulvV9na,3,crack,extreme_aspect_ratio,8.194444,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,193_7_JPG_jpg.rf.hOqkR6vnbfPUjX87mchC,2,crack,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,193_7_JPG_jpg.rf.hOqkR6vnbfPUjX87mchC,4,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,195_0_JPG_jpg.rf.9JL2mnmMfbJtfOWQykTM,4,crack,extreme_aspect_ratio,8.471429,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_10_JPG_jpg.rf.y7NiEquD9zCKOimjsSWh,2,crack,extreme_aspect_ratio,8.407895,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_10_JPG_jpg.rf.y7NiEquD9zCKOimjsSWh,3,crack,extreme_aspect_ratio,8.194444,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_10_JPG_jpg.rf.y7NiEquD9zCKOimjsSWh,4,crack,extreme_aspect_ratio,8.457627,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_13_JPG_jpg.rf.ynD2r8Hmk6OLF5K74ugB,3,crack,extreme_aspect_ratio,8.04,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_13_JPG_jpg.rf.ynD2r8Hmk6OLF5K74ugB,4,crack,extreme_aspect_ratio,8.074074,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_14_JPG_jpg.rf.hvOy1wDIb18RxvB0jHQi,3,crack,extreme_aspect_ratio,8.939394,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_15_JPG_jpg.rf.rVVxDiobINUG9p5RhwGa,3,crack,extreme_aspect_ratio,9.269841,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_16_JPG_jpg.rf.YcRwOwKPn1UeT8CElXxj,1,crack,extreme_aspect_ratio,8.076923,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_16_JPG_jpg.rf.YcRwOwKPn1UeT8CElXxj,4,crack,extreme_aspect_ratio,9.184615,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_17_JPG_jpg.rf.OzfW7aDeVCx5UFxZPTDU,2,crack,extreme_aspect_ratio,11.087719,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_17_JPG_jpg.rf.OzfW7aDeVCx5UFxZPTDU,3,crack,extreme_aspect_ratio,10.981481,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_17_JPG_jpg.rf.OzfW7aDeVCx5UFxZPTDU,4,crack,extreme_aspect_ratio,11.309524,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_19_JPG_jpg.rf.MUV65oMZR7TYjAYwlmJk,1,crack,extreme_aspect_ratio,8.115385,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_19_JPG_jpg.rf.MUV65oMZR7TYjAYwlmJk,3,crack,extreme_aspect_ratio,8.291667,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_19_JPG_jpg.rf.MUV65oMZR7TYjAYwlmJk,4,crack,extreme_aspect_ratio,8.322034,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_1_JPG_jpg.rf.svLEWmk5uLrslLRfV9d5,4,crack,extreme_aspect_ratio,9.807692,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_21_JPG_jpg.rf.7TtgT5daljh93coGTByD,1,crack,extreme_aspect_ratio,11.596154,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_21_JPG_jpg.rf.7TtgT5daljh93coGTByD,2,crack,extreme_aspect_ratio,8.875,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_23_JPG_jpg.rf.qlbdOs7jCUokqyKCTBpm,2,crack,extreme_aspect_ratio,8.166667,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_24_JPG_jpg.rf.KG1Tby8O4IPQXOK39S9s,3,crack,extreme_aspect_ratio,9.672131,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_2_JPG_jpg.rf.bcUQxRFQonkkcPIu7iQl,1,crack,extreme_aspect_ratio,9.367647,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_2_JPG_jpg.rf.bcUQxRFQonkkcPIu7iQl,3,crack,extreme_aspect_ratio,10.0,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_2_JPG_jpg.rf.bcUQxRFQonkkcPIu7iQl,4,crack,extreme_aspect_ratio,8.534483,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_5_JPG_jpg.rf.vgakSBonsdKYcLHKddI6,2,crack,extreme_aspect_ratio,8.166667,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_5_JPG_jpg.rf.vgakSBonsdKYcLHKddI6,3,crack,extreme_aspect_ratio,9.639344,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_5_JPG_jpg.rf.vgakSBonsdKYcLHKddI6,4,crack,extreme_aspect_ratio,8.910714,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_6_JPG_jpg.rf.LUPSJv26IhMEucQb6Llq,3,crack,extreme_aspect_ratio,8.818182,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_6_JPG_jpg.rf.LUPSJv26IhMEucQb6Llq,4,crack,extreme_aspect_ratio,8.180328,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_8_JPG_jpg.rf.cB3qGC41AWaqXd3evsrC,1,crack,extreme_aspect_ratio,9.8,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,195_9_JPG_jpg.rf.ZH28kCZeGslV6ulvV9na,3,crack,extreme_aspect_ratio,8.194444,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
 train,20130814_083541_jpg.rf.0YiQET5vjbpBvKr1QFZa,2-3,crack,high_overlap,0.69958,0.5,review,Vérifier si le chevauchement est légitime.
-train,20160215_205045_jpg.rf.HKlKM5NDQe48fr1HqI4h,2,crack,very_small_dimension,9.129677,16,review,Vérifier la visibilité et la précision de la boîte.
-train,20160215_205045_jpg.rf.HKlKM5NDQe48fr1HqI4h,2,crack,extreme_aspect_ratio,10.52391,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,20160215_205045_jpg.rf.xwWPKOh4jmK24qO8orky,2,crack,very_small_dimension,9.178033,16,review,Vérifier la visibilité et la précision de la boîte.
-train,20160215_205045_jpg.rf.xwWPKOh4jmK24qO8orky,2,crack,extreme_aspect_ratio,10.527607,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,20190113_132803_jpg.rf.qpXJcz2OqIdTVDwRSN0J,1,crack,extreme_aspect_ratio,8.059579,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,202_5_JPG_jpg.rf.dp73A0jdvIT1IvBgZsIz,4,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,202_5_JPG_jpg.rf.dp73A0jdvIT1IvBgZsIz,4,crack,extreme_aspect_ratio,8.461538,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,22_10_JPG_jpg.rf.11CxOjEINwTJnDxSIYJn,1,crack,extreme_aspect_ratio,8.909091,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,22_21_JPG_jpg.rf.kGgaZ60o0SByiJ4EK0Ag,1,crack,extreme_aspect_ratio,8.147059,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,22_22_JPG_jpg.rf.eaGsKsN5apFBxNtBcZTO,1,crack,extreme_aspect_ratio,8.147059,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,22_9_JPG_jpg.rf.XHmq8GGSbRgd9VrJMamf,1,crack,extreme_aspect_ratio,8.257143,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,23_19_JPG_jpg.rf.erapyRdrRYa0166p8Cfm,1,crack,extreme_aspect_ratio,14.176471,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,23_20_JPG_jpg.rf.cnG136dIw4LVC4qXo9Md,1,crack,extreme_aspect_ratio,13.470588,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,23_7_JPG_jpg.rf.Z15HwqlrWLezLuTtbqus,1,crack,extreme_aspect_ratio,12.3,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,20160215_205045_jpg.rf.HKlKM5NDQe48fr1HqI4h,2,crack,very_small_dimension,9.129677,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,20160215_205045_jpg.rf.HKlKM5NDQe48fr1HqI4h,2,crack,extreme_aspect_ratio,10.52391,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,20160215_205045_jpg.rf.xwWPKOh4jmK24qO8orky,2,crack,very_small_dimension,9.178033,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,20160215_205045_jpg.rf.xwWPKOh4jmK24qO8orky,2,crack,extreme_aspect_ratio,10.527607,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,20190113_132803_jpg.rf.qpXJcz2OqIdTVDwRSN0J,1,crack,extreme_aspect_ratio,8.059579,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,202_5_JPG_jpg.rf.dp73A0jdvIT1IvBgZsIz,4,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,202_5_JPG_jpg.rf.dp73A0jdvIT1IvBgZsIz,4,crack,extreme_aspect_ratio,8.461538,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,22_10_JPG_jpg.rf.11CxOjEINwTJnDxSIYJn,1,crack,extreme_aspect_ratio,8.909091,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,22_21_JPG_jpg.rf.kGgaZ60o0SByiJ4EK0Ag,1,crack,extreme_aspect_ratio,8.147059,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,22_22_JPG_jpg.rf.eaGsKsN5apFBxNtBcZTO,1,crack,extreme_aspect_ratio,8.147059,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,22_9_JPG_jpg.rf.XHmq8GGSbRgd9VrJMamf,1,crack,extreme_aspect_ratio,8.257143,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,23_19_JPG_jpg.rf.erapyRdrRYa0166p8Cfm,1,crack,extreme_aspect_ratio,14.176471,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,23_20_JPG_jpg.rf.cnG136dIw4LVC4qXo9Md,1,crack,extreme_aspect_ratio,13.470588,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,23_7_JPG_jpg.rf.Z15HwqlrWLezLuTtbqus,1,crack,extreme_aspect_ratio,12.3,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
 train,23_8_JPG_jpg.rf.jI657ye2uawdbkPonIsB,1,crack,very_small_area,0.000461,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,23_8_JPG_jpg.rf.jI657ye2uawdbkPonIsB,1,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,23_8_JPG_jpg.rf.jI657ye2uawdbkPonIsB,2,crack,extreme_aspect_ratio,12.625,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,27_19_JPG_jpg.rf.KPNcHyQog6RgS8SzGcyb,1,crack,extreme_aspect_ratio,8.969697,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,27_22_JPG_jpg.rf.KUWIfhAo3o34YCdnMeus,1,crack,extreme_aspect_ratio,8.757576,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,27_4_JPG_jpg.rf.FlQBW7cTDaRkpunw8Qmx,2,crack,extreme_aspect_ratio,9.032258,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,27_4_JPG_jpg.rf.FlQBW7cTDaRkpunw8Qmx,3,crack,very_small_dimension,8.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,27_5_JPG_jpg.rf.emDCsbzGVRC7Ns9xAz1c,1,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,27_5_JPG_jpg.rf.emDCsbzGVRC7Ns9xAz1c,2,crack,extreme_aspect_ratio,9.193548,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,29_20_JPG_jpg.rf.0gRysJfKbzz2GJpGe6hV,1,crack,extreme_aspect_ratio,12.125,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,29_6_JPG_jpg.rf.BxbS6kSfnQ21Fwid6K9C,1,crack,extreme_aspect_ratio,9.577778,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,29_7_JPG_jpg.rf.DYtSQgwIRHajVRETbaOE,1,crack,extreme_aspect_ratio,9.622222,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,23_8_JPG_jpg.rf.jI657ye2uawdbkPonIsB,1,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,23_8_JPG_jpg.rf.jI657ye2uawdbkPonIsB,2,crack,extreme_aspect_ratio,12.625,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,27_19_JPG_jpg.rf.KPNcHyQog6RgS8SzGcyb,1,crack,extreme_aspect_ratio,8.969697,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,27_22_JPG_jpg.rf.KUWIfhAo3o34YCdnMeus,1,crack,extreme_aspect_ratio,8.757576,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,27_4_JPG_jpg.rf.FlQBW7cTDaRkpunw8Qmx,2,crack,extreme_aspect_ratio,9.032258,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,27_4_JPG_jpg.rf.FlQBW7cTDaRkpunw8Qmx,3,crack,very_small_dimension,8.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,27_5_JPG_jpg.rf.emDCsbzGVRC7Ns9xAz1c,1,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,27_5_JPG_jpg.rf.emDCsbzGVRC7Ns9xAz1c,2,crack,extreme_aspect_ratio,9.193548,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,29_20_JPG_jpg.rf.0gRysJfKbzz2GJpGe6hV,1,crack,extreme_aspect_ratio,12.125,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,29_6_JPG_jpg.rf.BxbS6kSfnQ21Fwid6K9C,1,crack,extreme_aspect_ratio,9.577778,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,29_7_JPG_jpg.rf.DYtSQgwIRHajVRETbaOE,1,crack,extreme_aspect_ratio,9.622222,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
 train,32_0_JPG_jpg.rf.5QZzVHZcasoZwjeCccJR,4,dent,very_small_area,0.000742,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,32_0_JPG_jpg.rf.5QZzVHZcasoZwjeCccJR,5,dent,very_small_area,0.000881,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,32_10_JPG_jpg.rf.4QjZZWkIs9f70oTUlAH3,1,dent,very_small_area,0.000974,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,32_10_JPG_jpg.rf.4QjZZWkIs9f70oTUlAH3,6,dent,very_small_area,0.000706,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,32_12_JPG_jpg.rf.JlJhL4OSOYIXhj4gFld4,2,dent,very_small_area,0.000806,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,32_12_JPG_jpg.rf.JlJhL4OSOYIXhj4gFld4,2,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,32_12_JPG_jpg.rf.JlJhL4OSOYIXhj4gFld4,2,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,32_17_JPG_jpg.rf.foPfWOw3xQa68Qe2LsfL,5,dent,very_small_area,0.000854,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,32_17_JPG_jpg.rf.foPfWOw3xQa68Qe2LsfL,5,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,32_17_JPG_jpg.rf.foPfWOw3xQa68Qe2LsfL,5,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,32_18_JPG_jpg.rf.2A8oox2vEy87AmmU7stZ,6,dent,very_small_area,0.000664,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,32_19_JPG_jpg.rf.rdROGGSRvmr3O4fJVDep,4,dent,very_small_area,0.00054,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,32_19_JPG_jpg.rf.rdROGGSRvmr3O4fJVDep,4,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,32_19_JPG_jpg.rf.rdROGGSRvmr3O4fJVDep,4,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,32_19_JPG_jpg.rf.rdROGGSRvmr3O4fJVDep,5,dent,very_small_area,0.000898,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,32_21_JPG_jpg.rf.8CTzuDopJjv4DvExGt4r,3,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,32_21_JPG_jpg.rf.8CTzuDopJjv4DvExGt4r,3,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,32_22_JPG_jpg.rf.3nxTkyWJdGffyIApvkKL,1,dent,very_small_area,0.000928,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,32_2_JPG_jpg.rf.uQHjGavX3xmL1WNWb8cw,3,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,32_2_JPG_jpg.rf.uQHjGavX3xmL1WNWb8cw,3,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,32_2_JPG_jpg.rf.uQHjGavX3xmL1WNWb8cw,6,dent,very_small_area,0.000635,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,32_2_JPG_jpg.rf.uQHjGavX3xmL1WNWb8cw,6,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,32_2_JPG_jpg.rf.uQHjGavX3xmL1WNWb8cw,6,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,32_4_JPG_jpg.rf.cvqgjrnm6lyyCddS2uIB,6,dent,very_small_area,0.000977,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,32_5_JPG_jpg.rf.tgQsC9z74l9Oe3eTfqYQ,2,dent,very_small_area,0.000977,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,32_6_JPG_jpg.rf.4pPdChcdyAusheG067Ei,3,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,32_6_JPG_jpg.rf.4pPdChcdyAusheG067Ei,3,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,32_6_JPG_jpg.rf.4pPdChcdyAusheG067Ei,6,dent,very_small_area,0.000955,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,32_7_JPG_jpg.rf.xSJV7TzU0apcYGZXE6rM,3,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,32_9_JPG_jpg.rf.eaTYirCPSFpvYcx8HwoU,3,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,33_20_JPG_jpg.rf.IA641xBIynyYoXyvZgaT,4,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,33_20_JPG_jpg.rf.IA641xBIynyYoXyvZgaT,4,crack,extreme_aspect_ratio,19.222222,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,33_8_JPG_jpg.rf.EhwThut0wLMpySDt5Sa7,2,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,33_9_JPG_jpg.rf.U5JP8SXLUtSbjrnJ3TYb,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,33_9_JPG_jpg.rf.U5JP8SXLUtSbjrnJ3TYb,2,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,33_9_JPG_jpg.rf.U5JP8SXLUtSbjrnJ3TYb,4,crack,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,34_19_JPG_jpg.rf.GNxgdhFD3W1429p4dmHi,1,crack,extreme_aspect_ratio,9.263158,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,34_20_JPG_jpg.rf.JyIkqdkboHT1AGjqx4Yw,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,34_20_JPG_jpg.rf.JyIkqdkboHT1AGjqx4Yw,1,crack,extreme_aspect_ratio,10.8,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,34_7_JPG_jpg.rf.VZLm3Awjt8PYhvk5R8C5,1,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,34_7_JPG_jpg.rf.VZLm3Awjt8PYhvk5R8C5,1,crack,extreme_aspect_ratio,12.0,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,34_8_JPG_jpg.rf.oNBQaUU7kyRjeNmmWo8c,1,crack,extreme_aspect_ratio,8.695652,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,32_7_JPG_jpg.rf.xSJV7TzU0apcYGZXE6rM,3,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,32_9_JPG_jpg.rf.eaTYirCPSFpvYcx8HwoU,3,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,33_20_JPG_jpg.rf.IA641xBIynyYoXyvZgaT,4,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,33_20_JPG_jpg.rf.IA641xBIynyYoXyvZgaT,4,crack,extreme_aspect_ratio,19.222222,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,33_8_JPG_jpg.rf.EhwThut0wLMpySDt5Sa7,2,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,33_9_JPG_jpg.rf.U5JP8SXLUtSbjrnJ3TYb,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,33_9_JPG_jpg.rf.U5JP8SXLUtSbjrnJ3TYb,2,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,33_9_JPG_jpg.rf.U5JP8SXLUtSbjrnJ3TYb,4,crack,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,34_19_JPG_jpg.rf.GNxgdhFD3W1429p4dmHi,1,crack,extreme_aspect_ratio,9.263158,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,34_20_JPG_jpg.rf.JyIkqdkboHT1AGjqx4Yw,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,34_20_JPG_jpg.rf.JyIkqdkboHT1AGjqx4Yw,1,crack,extreme_aspect_ratio,10.8,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,34_7_JPG_jpg.rf.VZLm3Awjt8PYhvk5R8C5,1,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,34_7_JPG_jpg.rf.VZLm3Awjt8PYhvk5R8C5,1,crack,extreme_aspect_ratio,12.0,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,34_8_JPG_jpg.rf.oNBQaUU7kyRjeNmmWo8c,1,crack,extreme_aspect_ratio,8.695652,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
 train,36_0_JPG_jpg.rf.gPIm79zji2M0MmfQP1XS,2,dent,very_small_area,0.000706,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_0_JPG_jpg.rf.gPIm79zji2M0MmfQP1XS,3,dent,very_small_area,0.000977,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_0_JPG_jpg.rf.gPIm79zji2M0MmfQP1XS,8,dent,very_small_area,0.000835,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_0_JPG_jpg.rf.gPIm79zji2M0MmfQP1XS,9,dent,very_small_area,0.000625,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_0_JPG_jpg.rf.gPIm79zji2M0MmfQP1XS,10,dent,very_small_area,0.000349,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_0_JPG_jpg.rf.gPIm79zji2M0MmfQP1XS,10,dent,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_0_JPG_jpg.rf.gPIm79zji2M0MmfQP1XS,10,dent,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_10_JPG_jpg.rf.paSiN64VvnsRL9v3y0ix,9,dent,very_small_area,0.000789,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_10_JPG_jpg.rf.paSiN64VvnsRL9v3y0ix,10,dent,very_small_area,0.000696,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_10_JPG_jpg.rf.paSiN64VvnsRL9v3y0ix,10,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_10_JPG_jpg.rf.paSiN64VvnsRL9v3y0ix,10,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_10_JPG_jpg.rf.paSiN64VvnsRL9v3y0ix,11,dent,very_small_area,0.000955,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_10_JPG_jpg.rf.paSiN64VvnsRL9v3y0ix,12,dent,very_small_area,0.000403,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_10_JPG_jpg.rf.paSiN64VvnsRL9v3y0ix,12,dent,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_10_JPG_jpg.rf.paSiN64VvnsRL9v3y0ix,12,dent,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_11_JPG_jpg.rf.AunoTAFsOqlypD0pMWvq,1,dent,very_small_area,0.000457,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_11_JPG_jpg.rf.AunoTAFsOqlypD0pMWvq,1,dent,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_11_JPG_jpg.rf.AunoTAFsOqlypD0pMWvq,1,dent,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_11_JPG_jpg.rf.AunoTAFsOqlypD0pMWvq,2,dent,very_small_area,0.000625,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_11_JPG_jpg.rf.AunoTAFsOqlypD0pMWvq,3,dent,very_small_area,0.000581,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_11_JPG_jpg.rf.AunoTAFsOqlypD0pMWvq,3,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_11_JPG_jpg.rf.AunoTAFsOqlypD0pMWvq,3,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_13_JPG_jpg.rf.tWMwAUL4RLLUlQulKKaO,4,dent,very_small_area,0.000952,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_13_JPG_jpg.rf.tWMwAUL4RLLUlQulKKaO,4,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_13_JPG_jpg.rf.tWMwAUL4RLLUlQulKKaO,4,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_14_JPG_jpg.rf.VlJOIByZjwkpNb3O1r3w,11,dent,very_small_area,0.000928,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_14_JPG_jpg.rf.VlJOIByZjwkpNb3O1r3w,12,dent,very_small_area,0.000508,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_14_JPG_jpg.rf.VlJOIByZjwkpNb3O1r3w,12,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_14_JPG_jpg.rf.VlJOIByZjwkpNb3O1r3w,12,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_15_JPG_jpg.rf.MwdKZPUjEfDXpnUnh6w0,10,dent,very_small_area,0.000789,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_15_JPG_jpg.rf.MwdKZPUjEfDXpnUnh6w0,11,dent,very_small_area,0.000547,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_15_JPG_jpg.rf.MwdKZPUjEfDXpnUnh6w0,11,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_15_JPG_jpg.rf.MwdKZPUjEfDXpnUnh6w0,11,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_15_JPG_jpg.rf.MwdKZPUjEfDXpnUnh6w0,12,dent,very_small_area,0.000742,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_16_JPG_jpg.rf.EgbSm4qF1crLXivaXFq6,2,dent,very_small_area,0.000967,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_16_JPG_jpg.rf.EgbSm4qF1crLXivaXFq6,5,dent,very_small_area,0.000789,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_16_JPG_jpg.rf.EgbSm4qF1crLXivaXFq6,6,dent,very_small_area,0.000977,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_16_JPG_jpg.rf.EgbSm4qF1crLXivaXFq6,7,dent,very_small_area,0.000479,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_16_JPG_jpg.rf.EgbSm4qF1crLXivaXFq6,7,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_16_JPG_jpg.rf.EgbSm4qF1crLXivaXFq6,7,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_16_JPG_jpg.rf.EgbSm4qF1crLXivaXFq6,8,dent,very_small_area,0.000444,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_16_JPG_jpg.rf.EgbSm4qF1crLXivaXFq6,8,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_16_JPG_jpg.rf.EgbSm4qF1crLXivaXFq6,8,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_16_JPG_jpg.rf.EgbSm4qF1crLXivaXFq6,11,dent,very_small_area,0.000955,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,3,dent,very_small_area,0.000623,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,3,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,3,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,6,dent,very_small_area,0.000581,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,6,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,6,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,7,dent,very_small_area,0.000295,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,7,dent,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,7,dent,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,8,dent,very_small_area,0.000623,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,8,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,8,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,10,dent,very_small_area,0.000664,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_17_JPG_jpg.rf.LFWnwOfVF0KAJjtEbFNL,11,dent,very_small_area,0.00083,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_18_JPG_jpg.rf.kH4xYMi5vUQPwZwlKf78,4,dent,very_small_area,0.000781,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_18_JPG_jpg.rf.kH4xYMi5vUQPwZwlKf78,5,dent,very_small_area,0.000881,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_18_JPG_jpg.rf.kH4xYMi5vUQPwZwlKf78,7,dent,very_small_area,0.000913,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_18_JPG_jpg.rf.kH4xYMi5vUQPwZwlKf78,10,dent,very_small_area,0.000581,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_18_JPG_jpg.rf.kH4xYMi5vUQPwZwlKf78,10,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_18_JPG_jpg.rf.kH4xYMi5vUQPwZwlKf78,10,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_18_JPG_jpg.rf.kH4xYMi5vUQPwZwlKf78,11,dent,very_small_area,0.000781,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_18_JPG_jpg.rf.kH4xYMi5vUQPwZwlKf78,12,dent,very_small_area,0.000413,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_18_JPG_jpg.rf.kH4xYMi5vUQPwZwlKf78,12,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_18_JPG_jpg.rf.kH4xYMi5vUQPwZwlKf78,12,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_1_JPG_jpg.rf.H39QBedByUGEWcqaYIQu,8,dent,very_small_area,0.00083,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_1_JPG_jpg.rf.H39QBedByUGEWcqaYIQu,9,dent,very_small_area,0.000696,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_1_JPG_jpg.rf.H39QBedByUGEWcqaYIQu,9,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_1_JPG_jpg.rf.H39QBedByUGEWcqaYIQu,9,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_1_JPG_jpg.rf.H39QBedByUGEWcqaYIQu,10,dent,very_small_area,0.000476,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_1_JPG_jpg.rf.H39QBedByUGEWcqaYIQu,10,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_1_JPG_jpg.rf.H39QBedByUGEWcqaYIQu,10,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_20_JPG_jpg.rf.OxlHLLSP7yxuVMmOCRAq,9,dent,very_small_area,0.000444,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_20_JPG_jpg.rf.OxlHLLSP7yxuVMmOCRAq,9,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_20_JPG_jpg.rf.OxlHLLSP7yxuVMmOCRAq,9,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_20_JPG_jpg.rf.OxlHLLSP7yxuVMmOCRAq,10,dent,very_small_area,0.000625,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_22_JPG_jpg.rf.SvFsYWOmbBYjmntKAOCJ,1,dent,very_small_area,0.000547,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_22_JPG_jpg.rf.SvFsYWOmbBYjmntKAOCJ,1,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_22_JPG_jpg.rf.SvFsYWOmbBYjmntKAOCJ,1,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_22_JPG_jpg.rf.SvFsYWOmbBYjmntKAOCJ,2,dent,very_small_area,0.000706,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_22_JPG_jpg.rf.SvFsYWOmbBYjmntKAOCJ,3,dent,very_small_area,0.00083,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_22_JPG_jpg.rf.SvFsYWOmbBYjmntKAOCJ,6,dent,very_small_area,0.000742,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
@@ -300,315 +300,315 @@ train,36_23_JPG_jpg.rf.RbVA3AT1hQ3nzcH73VI0,10,dent,very_small_area,0.000859,0.0
 train,36_23_JPG_jpg.rf.RbVA3AT1hQ3nzcH73VI0,11,dent,very_small_area,0.000928,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_23_JPG_jpg.rf.RbVA3AT1hQ3nzcH73VI0,12,dent,very_small_area,0.000872,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_23_JPG_jpg.rf.RbVA3AT1hQ3nzcH73VI0,13,dent,very_small_area,0.000444,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_23_JPG_jpg.rf.RbVA3AT1hQ3nzcH73VI0,13,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_23_JPG_jpg.rf.RbVA3AT1hQ3nzcH73VI0,13,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_2_JPG_jpg.rf.LgMRYHPSXgfUyx0WdMFI,1,dent,very_small_area,0.000603,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_2_JPG_jpg.rf.LgMRYHPSXgfUyx0WdMFI,1,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_2_JPG_jpg.rf.LgMRYHPSXgfUyx0WdMFI,1,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_2_JPG_jpg.rf.LgMRYHPSXgfUyx0WdMFI,2,dent,very_small_area,0.000659,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_2_JPG_jpg.rf.LgMRYHPSXgfUyx0WdMFI,2,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_2_JPG_jpg.rf.LgMRYHPSXgfUyx0WdMFI,2,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_2_JPG_jpg.rf.LgMRYHPSXgfUyx0WdMFI,5,dent,very_small_area,0.00083,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_2_JPG_jpg.rf.LgMRYHPSXgfUyx0WdMFI,12,dent,very_small_area,0.000635,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_2_JPG_jpg.rf.LgMRYHPSXgfUyx0WdMFI,12,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_2_JPG_jpg.rf.LgMRYHPSXgfUyx0WdMFI,12,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_3_JPG_jpg.rf.uOCnLCFHLgbYTj4PeaYX,1,dent,very_small_area,0.000742,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_3_JPG_jpg.rf.uOCnLCFHLgbYTj4PeaYX,4,dent,very_small_area,0.000742,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_3_JPG_jpg.rf.uOCnLCFHLgbYTj4PeaYX,5,dent,very_small_area,0.000955,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_3_JPG_jpg.rf.uOCnLCFHLgbYTj4PeaYX,6,dent,very_small_area,0.00083,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_3_JPG_jpg.rf.uOCnLCFHLgbYTj4PeaYX,13,dent,very_small_area,0.00054,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_3_JPG_jpg.rf.uOCnLCFHLgbYTj4PeaYX,13,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_3_JPG_jpg.rf.uOCnLCFHLgbYTj4PeaYX,13,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_4_JPG_jpg.rf.8dE14GBdeSi76eXXJviT,3,dent,very_small_area,0.000977,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_4_JPG_jpg.rf.8dE14GBdeSi76eXXJviT,7,dent,very_small_area,0.000859,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_4_JPG_jpg.rf.8dE14GBdeSi76eXXJviT,8,dent,very_small_area,0.000664,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_4_JPG_jpg.rf.8dE14GBdeSi76eXXJviT,10,dent,very_small_area,0.000928,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_4_JPG_jpg.rf.8dE14GBdeSi76eXXJviT,11,dent,very_small_area,0.000696,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_4_JPG_jpg.rf.8dE14GBdeSi76eXXJviT,11,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_4_JPG_jpg.rf.8dE14GBdeSi76eXXJviT,11,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_5_JPG_jpg.rf.yN2KqVRG20ZwDaujO77j,9,dent,very_small_area,0.000928,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_7_JPG_jpg.rf.3ye7w68CzjWrp1T0g0SH,4,dent,very_small_area,0.000706,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_7_JPG_jpg.rf.3ye7w68CzjWrp1T0g0SH,6,dent,very_small_area,0.000742,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_7_JPG_jpg.rf.3ye7w68CzjWrp1T0g0SH,9,dent,very_small_area,0.000508,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_7_JPG_jpg.rf.3ye7w68CzjWrp1T0g0SH,9,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_7_JPG_jpg.rf.3ye7w68CzjWrp1T0g0SH,9,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_7_JPG_jpg.rf.3ye7w68CzjWrp1T0g0SH,10,dent,very_small_area,0.000376,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_7_JPG_jpg.rf.3ye7w68CzjWrp1T0g0SH,10,dent,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_7_JPG_jpg.rf.3ye7w68CzjWrp1T0g0SH,10,dent,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_7_JPG_jpg.rf.3ye7w68CzjWrp1T0g0SH,11,dent,very_small_area,0.000742,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_8_JPG_jpg.rf.hhn1VqftxFicTNUjgk20,8,dent,very_small_area,0.000955,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_8_JPG_jpg.rf.hhn1VqftxFicTNUjgk20,9,dent,very_small_area,0.000659,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_8_JPG_jpg.rf.hhn1VqftxFicTNUjgk20,9,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_8_JPG_jpg.rf.hhn1VqftxFicTNUjgk20,9,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_8_JPG_jpg.rf.hhn1VqftxFicTNUjgk20,10,dent,very_small_area,0.000547,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,36_8_JPG_jpg.rf.hhn1VqftxFicTNUjgk20,10,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,36_8_JPG_jpg.rf.hhn1VqftxFicTNUjgk20,10,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,36_9_JPG_jpg.rf.Qbtz4q6yd6f2AHzMam5y,6,dent,very_small_area,0.000881,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_9_JPG_jpg.rf.Qbtz4q6yd6f2AHzMam5y,8,dent,very_small_area,0.000898,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_9_JPG_jpg.rf.Qbtz4q6yd6f2AHzMam5y,9,dent,very_small_area,0.000881,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_9_JPG_jpg.rf.Qbtz4q6yd6f2AHzMam5y,10,dent,very_small_area,0.000789,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 train,36_9_JPG_jpg.rf.Qbtz4q6yd6f2AHzMam5y,11,dent,very_small_area,0.000881,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,38_4_JPG_jpg.rf.tSOTcyzZerJJFu0ty8Yl,1,crack,extreme_aspect_ratio,10.472222,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_0_JPG_jpg.rf.mrIz0uXBUlVBrpvZReil,1,crack,extreme_aspect_ratio,12.388889,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_10_JPG_jpg.rf.rO3SpUSM4ZDUhaF8WXqE,1,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_10_JPG_jpg.rf.rO3SpUSM4ZDUhaF8WXqE,1,crack,extreme_aspect_ratio,15.5,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_11_JPG_jpg.rf.Utyprgga8NF59kRC28le,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_11_JPG_jpg.rf.Utyprgga8NF59kRC28le,1,crack,extreme_aspect_ratio,15.076923,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_12_JPG_jpg.rf.XOVUryxYFYApSCKKmMd0,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_12_JPG_jpg.rf.XOVUryxYFYApSCKKmMd0,1,crack,extreme_aspect_ratio,13.769231,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_14_JPG_jpg.rf.YsqaYH41rSddeVddDwFK,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_14_JPG_jpg.rf.YsqaYH41rSddeVddDwFK,1,crack,extreme_aspect_ratio,16.692308,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_15_JPG_jpg.rf.gFMKo7iqd6APfgbIQ93E,1,crack,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_15_JPG_jpg.rf.gFMKo7iqd6APfgbIQ93E,1,crack,extreme_aspect_ratio,20.181818,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_16_JPG_jpg.rf.IE4HeYt3rrQl2pLe0tZZ,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_16_JPG_jpg.rf.IE4HeYt3rrQl2pLe0tZZ,1,crack,extreme_aspect_ratio,17.307692,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_17_JPG_jpg.rf.7B1lE9CFIgPeING48c1u,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_17_JPG_jpg.rf.7B1lE9CFIgPeING48c1u,1,crack,extreme_aspect_ratio,18.230769,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_18_JPG_jpg.rf.1KhTNe8WtHO1xeJAKRg4,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_18_JPG_jpg.rf.1KhTNe8WtHO1xeJAKRg4,1,crack,extreme_aspect_ratio,17.153846,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_19_JPG_jpg.rf.xGCffjSLKTaUQKn7RxkE,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_19_JPG_jpg.rf.xGCffjSLKTaUQKn7RxkE,1,crack,extreme_aspect_ratio,15.0,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_1_JPG_jpg.rf.hOWV8nqzvtr14AYRmRRM,1,crack,extreme_aspect_ratio,13.5625,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_20_JPG_jpg.rf.bXhjmvbIudBxuhbRuWh4,1,crack,extreme_aspect_ratio,8.521739,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_21_JPG_jpg.rf.O8VYXWJcyyIJH8yuqNvg,1,crack,extreme_aspect_ratio,12.588235,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_22_JPG_jpg.rf.y8iWAvcCL9otk5QTHbAC,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_22_JPG_jpg.rf.y8iWAvcCL9otk5QTHbAC,1,crack,extreme_aspect_ratio,15.384615,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_23_JPG_jpg.rf.QEURUTrrOKBOKNfu7T7l,1,crack,extreme_aspect_ratio,12.388889,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_24_JPG_jpg.rf.LCdqoJiiFzRMLSaLYHzT,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_24_JPG_jpg.rf.LCdqoJiiFzRMLSaLYHzT,1,crack,extreme_aspect_ratio,14.866667,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_25_JPG_jpg.rf.bQ5CXuQGJMkvHcTmlG8R,1,crack,extreme_aspect_ratio,9.277778,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_2_JPG_jpg.rf.EsSG38vyAjoIpVqKaHjh,1,crack,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_2_JPG_jpg.rf.EsSG38vyAjoIpVqKaHjh,1,crack,extreme_aspect_ratio,19.727273,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_5_JPG_jpg.rf.Mb4QzOcs4Sa0lBN5ODea,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_5_JPG_jpg.rf.Mb4QzOcs4Sa0lBN5ODea,1,crack,extreme_aspect_ratio,14.6,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_6_JPG_jpg.rf.7yxXOcUJF7PyvpXxa1vS,1,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_6_JPG_jpg.rf.7yxXOcUJF7PyvpXxa1vS,1,crack,extreme_aspect_ratio,24.333333,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_7_JPG_jpg.rf.z4zSnjCIDmgTu7z4UONl,1,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_7_JPG_jpg.rf.z4zSnjCIDmgTu7z4UONl,1,crack,extreme_aspect_ratio,15.5,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_8_JPG_jpg.rf.m3xA8byNq2OTXXRoVXyV,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_8_JPG_jpg.rf.m3xA8byNq2OTXXRoVXyV,1,crack,extreme_aspect_ratio,16.461538,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,40_9_JPG_jpg.rf.woHcxQIrM4v9l0bSKQJp,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,40_9_JPG_jpg.rf.woHcxQIrM4v9l0bSKQJp,1,crack,extreme_aspect_ratio,16.615385,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_0_JPG_jpg.rf.8hpxfwljRe3GhdzMIHF2,2,crack,extreme_aspect_ratio,9.464286,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_11_JPG_jpg.rf.Dq3aXHi1bwkRILhyFS7Q,2,crack,extreme_aspect_ratio,10.615385,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_13_JPG_jpg.rf.uHZgXBvT8cmo3Yx1p2zT,1,crack,extreme_aspect_ratio,9.172414,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_14_JPG_jpg.rf.vhGaE0fmzWTIkliol7m6,1,crack,extreme_aspect_ratio,12.304348,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_15_JPG_jpg.rf.PPikc37vyMGxraYO99P9,1,crack,extreme_aspect_ratio,9.62069,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_16_JPG_jpg.rf.AnvOgLiORvaHKHpSe38F,2,crack,extreme_aspect_ratio,13.8,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_17_JPG_jpg.rf.YDC4GYKAnZikjQBHtPX9,1,crack,extreme_aspect_ratio,10.9,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_18_JPG_jpg.rf.VILj1BAJB2mDZNSKSPN2,1,crack,extreme_aspect_ratio,11.2,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_19_JPG_jpg.rf.4ZQTJLV1o5Nz5CEmTtfh,2,crack,extreme_aspect_ratio,10.653846,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_1_JPG_jpg.rf.xelu8o2c3pJarnEBi8uQ,2,crack,extreme_aspect_ratio,9.071429,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_21_JPG_jpg.rf.e5pg5RDs9DZcNOsG5wlb,2,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,41_21_JPG_jpg.rf.e5pg5RDs9DZcNOsG5wlb,2,crack,extreme_aspect_ratio,10.4,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_21_JPG_jpg.rf.e5pg5RDs9DZcNOsG5wlb,3,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,41_23_JPG_jpg.rf.8t5rPryiapFSkvXRpQEE,2,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,41_23_JPG_jpg.rf.8t5rPryiapFSkvXRpQEE,3,crack,extreme_aspect_ratio,13.941176,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_2_JPG_jpg.rf.2mFncAcSGsxEyVABpHsx,2,crack,extreme_aspect_ratio,10.6,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_3_JPG_jpg.rf.4pYeba6SaJHtJLOXHw9J,4,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,41_4_JPG_jpg.rf.N9Jklu5Sd426lxScIvxV,1,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,41_5_JPG_jpg.rf.cLVtyrazTsnfZOymikAA,1,crack,extreme_aspect_ratio,10.72,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_6_JPG_jpg.rf.oSLXbm15PCwARtHYT0hX,2,crack,extreme_aspect_ratio,10.307692,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_7_JPG_jpg.rf.bXVxNyytTaDPgkVzLtWi,2,crack,extreme_aspect_ratio,11.954545,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,41_8_JPG_jpg.rf.EGhM2xLSKiPjgxikDNSR,2,crack,extreme_aspect_ratio,8.0625,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,43_11_JPG_jpg.rf.DJluDopwOwoe2Flf4BTL,3,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,43_11_JPG_jpg.rf.DJluDopwOwoe2Flf4BTL,4,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,43_15_JPG_jpg.rf.fivzWidHlQerq9jRVVfE,3,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,43_16_JPG_jpg.rf.E1dTqs8oDn3eCfj5WPj0,4,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,43_18_JPG_jpg.rf.1X5pjmNDJZtiTOVlJTnZ,4,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,43_19_JPG_jpg.rf.mgQcR1NsNg3d1Kd7fmiG,3,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,43_23_JPG_jpg.rf.FyHKoEhfu7NTazHHcZIK,4,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,43_4_JPG_jpg.rf.ZkFPpSF8I2O2VxNYAtto,2,crack,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,44762-c4c55ecc7eb41a4a32a18009f3866df9_jpg.rf.eAXWd8Flbep7QtAQxZhf,3,crack,very_small_dimension,8.606896,16,review,Vérifier la visibilité et la précision de la boîte.
-train,44762-c4c55ecc7eb41a4a32a18009f3866df9_jpg.rf.eAXWd8Flbep7QtAQxZhf,4,crack,very_small_dimension,9.324138,16,review,Vérifier la visibilité et la précision de la boîte.
-train,44762-c4c55ecc7eb41a4a32a18009f3866df9_jpg.rf.uB5HKMTCQnQC3cxdM7FH,3,crack,very_small_dimension,8.375839,16,review,Vérifier la visibilité et la précision de la boîte.
-train,44762-c4c55ecc7eb41a4a32a18009f3866df9_jpg.rf.uB5HKMTCQnQC3cxdM7FH,4,crack,very_small_dimension,9.073825,16,review,Vérifier la visibilité et la précision de la boîte.
-train,44762-c4c55ecc7eb41a4a32a18009f3866df9_jpg.rf.UZNYPsHKu8iJZ9SsLfly,3,crack,very_small_dimension,8.978417,16,review,Vérifier la visibilité et la précision de la boîte.
-train,44762-c4c55ecc7eb41a4a32a18009f3866df9_jpg.rf.UZNYPsHKu8iJZ9SsLfly,4,crack,very_small_dimension,9.726619,16,review,Vérifier la visibilité et la précision de la boîte.
-train,48_3_JPG_jpg.rf.9tZnAQPn1znH8GJXM2VS,3,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,48_3_JPG_jpg.rf.9tZnAQPn1znH8GJXM2VS,6,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,38_4_JPG_jpg.rf.tSOTcyzZerJJFu0ty8Yl,1,crack,extreme_aspect_ratio,10.472222,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_0_JPG_jpg.rf.mrIz0uXBUlVBrpvZReil,1,crack,extreme_aspect_ratio,12.388889,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_10_JPG_jpg.rf.rO3SpUSM4ZDUhaF8WXqE,1,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_10_JPG_jpg.rf.rO3SpUSM4ZDUhaF8WXqE,1,crack,extreme_aspect_ratio,15.5,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_11_JPG_jpg.rf.Utyprgga8NF59kRC28le,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_11_JPG_jpg.rf.Utyprgga8NF59kRC28le,1,crack,extreme_aspect_ratio,15.076923,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_12_JPG_jpg.rf.XOVUryxYFYApSCKKmMd0,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_12_JPG_jpg.rf.XOVUryxYFYApSCKKmMd0,1,crack,extreme_aspect_ratio,13.769231,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_14_JPG_jpg.rf.YsqaYH41rSddeVddDwFK,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_14_JPG_jpg.rf.YsqaYH41rSddeVddDwFK,1,crack,extreme_aspect_ratio,16.692308,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_15_JPG_jpg.rf.gFMKo7iqd6APfgbIQ93E,1,crack,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_15_JPG_jpg.rf.gFMKo7iqd6APfgbIQ93E,1,crack,extreme_aspect_ratio,20.181818,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_16_JPG_jpg.rf.IE4HeYt3rrQl2pLe0tZZ,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_16_JPG_jpg.rf.IE4HeYt3rrQl2pLe0tZZ,1,crack,extreme_aspect_ratio,17.307692,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_17_JPG_jpg.rf.7B1lE9CFIgPeING48c1u,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_17_JPG_jpg.rf.7B1lE9CFIgPeING48c1u,1,crack,extreme_aspect_ratio,18.230769,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_18_JPG_jpg.rf.1KhTNe8WtHO1xeJAKRg4,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_18_JPG_jpg.rf.1KhTNe8WtHO1xeJAKRg4,1,crack,extreme_aspect_ratio,17.153846,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_19_JPG_jpg.rf.xGCffjSLKTaUQKn7RxkE,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_19_JPG_jpg.rf.xGCffjSLKTaUQKn7RxkE,1,crack,extreme_aspect_ratio,15.0,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_1_JPG_jpg.rf.hOWV8nqzvtr14AYRmRRM,1,crack,extreme_aspect_ratio,13.5625,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_20_JPG_jpg.rf.bXhjmvbIudBxuhbRuWh4,1,crack,extreme_aspect_ratio,8.521739,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_21_JPG_jpg.rf.O8VYXWJcyyIJH8yuqNvg,1,crack,extreme_aspect_ratio,12.588235,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_22_JPG_jpg.rf.y8iWAvcCL9otk5QTHbAC,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_22_JPG_jpg.rf.y8iWAvcCL9otk5QTHbAC,1,crack,extreme_aspect_ratio,15.384615,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_23_JPG_jpg.rf.QEURUTrrOKBOKNfu7T7l,1,crack,extreme_aspect_ratio,12.388889,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_24_JPG_jpg.rf.LCdqoJiiFzRMLSaLYHzT,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_24_JPG_jpg.rf.LCdqoJiiFzRMLSaLYHzT,1,crack,extreme_aspect_ratio,14.866667,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_25_JPG_jpg.rf.bQ5CXuQGJMkvHcTmlG8R,1,crack,extreme_aspect_ratio,9.277778,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_2_JPG_jpg.rf.EsSG38vyAjoIpVqKaHjh,1,crack,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_2_JPG_jpg.rf.EsSG38vyAjoIpVqKaHjh,1,crack,extreme_aspect_ratio,19.727273,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_5_JPG_jpg.rf.Mb4QzOcs4Sa0lBN5ODea,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_5_JPG_jpg.rf.Mb4QzOcs4Sa0lBN5ODea,1,crack,extreme_aspect_ratio,14.6,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_6_JPG_jpg.rf.7yxXOcUJF7PyvpXxa1vS,1,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_6_JPG_jpg.rf.7yxXOcUJF7PyvpXxa1vS,1,crack,extreme_aspect_ratio,24.333333,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_7_JPG_jpg.rf.z4zSnjCIDmgTu7z4UONl,1,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_7_JPG_jpg.rf.z4zSnjCIDmgTu7z4UONl,1,crack,extreme_aspect_ratio,15.5,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_8_JPG_jpg.rf.m3xA8byNq2OTXXRoVXyV,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_8_JPG_jpg.rf.m3xA8byNq2OTXXRoVXyV,1,crack,extreme_aspect_ratio,16.461538,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,40_9_JPG_jpg.rf.woHcxQIrM4v9l0bSKQJp,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,40_9_JPG_jpg.rf.woHcxQIrM4v9l0bSKQJp,1,crack,extreme_aspect_ratio,16.615385,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_0_JPG_jpg.rf.8hpxfwljRe3GhdzMIHF2,2,crack,extreme_aspect_ratio,9.464286,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_11_JPG_jpg.rf.Dq3aXHi1bwkRILhyFS7Q,2,crack,extreme_aspect_ratio,10.615385,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_13_JPG_jpg.rf.uHZgXBvT8cmo3Yx1p2zT,1,crack,extreme_aspect_ratio,9.172414,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_14_JPG_jpg.rf.vhGaE0fmzWTIkliol7m6,1,crack,extreme_aspect_ratio,12.304348,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_15_JPG_jpg.rf.PPikc37vyMGxraYO99P9,1,crack,extreme_aspect_ratio,9.62069,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_16_JPG_jpg.rf.AnvOgLiORvaHKHpSe38F,2,crack,extreme_aspect_ratio,13.8,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_17_JPG_jpg.rf.YDC4GYKAnZikjQBHtPX9,1,crack,extreme_aspect_ratio,10.9,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_18_JPG_jpg.rf.VILj1BAJB2mDZNSKSPN2,1,crack,extreme_aspect_ratio,11.2,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_19_JPG_jpg.rf.4ZQTJLV1o5Nz5CEmTtfh,2,crack,extreme_aspect_ratio,10.653846,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_1_JPG_jpg.rf.xelu8o2c3pJarnEBi8uQ,2,crack,extreme_aspect_ratio,9.071429,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_21_JPG_jpg.rf.e5pg5RDs9DZcNOsG5wlb,2,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,41_21_JPG_jpg.rf.e5pg5RDs9DZcNOsG5wlb,2,crack,extreme_aspect_ratio,10.4,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_21_JPG_jpg.rf.e5pg5RDs9DZcNOsG5wlb,3,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,41_23_JPG_jpg.rf.8t5rPryiapFSkvXRpQEE,2,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,41_23_JPG_jpg.rf.8t5rPryiapFSkvXRpQEE,3,crack,extreme_aspect_ratio,13.941176,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_2_JPG_jpg.rf.2mFncAcSGsxEyVABpHsx,2,crack,extreme_aspect_ratio,10.6,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_3_JPG_jpg.rf.4pYeba6SaJHtJLOXHw9J,4,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,41_4_JPG_jpg.rf.N9Jklu5Sd426lxScIvxV,1,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,41_5_JPG_jpg.rf.cLVtyrazTsnfZOymikAA,1,crack,extreme_aspect_ratio,10.72,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_6_JPG_jpg.rf.oSLXbm15PCwARtHYT0hX,2,crack,extreme_aspect_ratio,10.307692,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_7_JPG_jpg.rf.bXVxNyytTaDPgkVzLtWi,2,crack,extreme_aspect_ratio,11.954545,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,41_8_JPG_jpg.rf.EGhM2xLSKiPjgxikDNSR,2,crack,extreme_aspect_ratio,8.0625,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,43_11_JPG_jpg.rf.DJluDopwOwoe2Flf4BTL,3,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,43_11_JPG_jpg.rf.DJluDopwOwoe2Flf4BTL,4,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,43_15_JPG_jpg.rf.fivzWidHlQerq9jRVVfE,3,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,43_16_JPG_jpg.rf.E1dTqs8oDn3eCfj5WPj0,4,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,43_18_JPG_jpg.rf.1X5pjmNDJZtiTOVlJTnZ,4,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,43_19_JPG_jpg.rf.mgQcR1NsNg3d1Kd7fmiG,3,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,43_23_JPG_jpg.rf.FyHKoEhfu7NTazHHcZIK,4,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,43_4_JPG_jpg.rf.ZkFPpSF8I2O2VxNYAtto,2,crack,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,44762-c4c55ecc7eb41a4a32a18009f3866df9_jpg.rf.eAXWd8Flbep7QtAQxZhf,3,crack,very_small_dimension,8.606896,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,44762-c4c55ecc7eb41a4a32a18009f3866df9_jpg.rf.eAXWd8Flbep7QtAQxZhf,4,crack,very_small_dimension,9.324138,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,44762-c4c55ecc7eb41a4a32a18009f3866df9_jpg.rf.uB5HKMTCQnQC3cxdM7FH,3,crack,very_small_dimension,8.375839,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,44762-c4c55ecc7eb41a4a32a18009f3866df9_jpg.rf.uB5HKMTCQnQC3cxdM7FH,4,crack,very_small_dimension,9.073825,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,44762-c4c55ecc7eb41a4a32a18009f3866df9_jpg.rf.UZNYPsHKu8iJZ9SsLfly,3,crack,very_small_dimension,8.978417,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,44762-c4c55ecc7eb41a4a32a18009f3866df9_jpg.rf.UZNYPsHKu8iJZ9SsLfly,4,crack,very_small_dimension,9.726619,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,48_3_JPG_jpg.rf.9tZnAQPn1znH8GJXM2VS,3,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,48_3_JPG_jpg.rf.9tZnAQPn1znH8GJXM2VS,6,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,48_5_JPG_jpg.rf.2Cx2PseI7WZiyBGYm4w0,3-9,mixed,high_overlap,0.597454,0.5,review,Vérifier si le chevauchement est légitime.
-train,4_jpg.rf.gTrSoeCYAFNNrKLZ1tzF,1,crack,extreme_aspect_ratio,8.935658,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,6--1-_jpg.rf.tz1ztDMed0w2D6aEqLLu,2,crack,very_small_dimension,12.789808,16,review,Vérifier la visibilité et la précision de la boîte.
-train,73_0_JPG_jpg.rf.tTad95w7y9XKmJD4a7Vu,1,crack,extreme_aspect_ratio,8.060606,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,73_19_JPG_jpg.rf.dmnOsuyPafwCAUNXdMn0,4,crack,extreme_aspect_ratio,10.64,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,73_25_JPG_jpg.rf.O8hyro3Scv1IWugDerSN,4,crack,extreme_aspect_ratio,11.241379,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,73_2_JPG_jpg.rf.FoVc2QQY93xztOhU0l5f,4,crack,extreme_aspect_ratio,11.52,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,86_3_JPG_jpg.rf.sLbCQeMQJOt6KO70MzbT,1,crack,extreme_aspect_ratio,10.233333,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,4_jpg.rf.gTrSoeCYAFNNrKLZ1tzF,1,crack,extreme_aspect_ratio,8.935658,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,6--1-_jpg.rf.tz1ztDMed0w2D6aEqLLu,2,crack,very_small_dimension,12.789808,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,73_0_JPG_jpg.rf.tTad95w7y9XKmJD4a7Vu,1,crack,extreme_aspect_ratio,8.060606,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,73_19_JPG_jpg.rf.dmnOsuyPafwCAUNXdMn0,4,crack,extreme_aspect_ratio,10.64,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,73_25_JPG_jpg.rf.O8hyro3Scv1IWugDerSN,4,crack,extreme_aspect_ratio,11.241379,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,73_2_JPG_jpg.rf.FoVc2QQY93xztOhU0l5f,4,crack,extreme_aspect_ratio,11.52,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,86_3_JPG_jpg.rf.sLbCQeMQJOt6KO70MzbT,1,crack,extreme_aspect_ratio,10.233333,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
 train,90_11_JPG_jpg.rf.p07ocqr35ed1e47BeuMx,1,crack,very_small_area,0.000967,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,90_11_JPG_jpg.rf.p07ocqr35ed1e47BeuMx,1,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,90_13_JPG_jpg.rf.6PouOmnzTFWaUcxW5ihq,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,90_19_JPG_jpg.rf.nQhEofc6x6nhxfCplrnZ,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-train,article-0-1EB878FE00000578-852_634x423_jpg.rf.1oP3CugpJLCpsskAWzsK,1,crack,very_small_dimension,15.476191,16,review,Vérifier la visibilité et la précision de la boîte.
-train,article-0-1EB878FE00000578-852_634x423_jpg.rf.B2KemPH2rTChkbMyRZmL,1,crack,very_small_dimension,14.931803,16,review,Vérifier la visibilité et la précision de la boîte.
-train,bottom-repair_jpg.rf.cW2uAMBB2jHyyTiEYdcB,1,crack,extreme_aspect_ratio,10.137799,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,cd_2608_26_jpg.rf.j0rQXIiYjXDvNYDaexuN,2,crack,very_small_dimension,11.07119,16,review,Vérifier la visibilité et la précision de la boîte.
-train,cd_2608_26_jpg.rf.j0rQXIiYjXDvNYDaexuN,3,crack,very_small_dimension,12.45509,16,review,Vérifier la visibilité et la précision de la boîte.
-train,cd_2608_26_jpg.rf.MFquDzl69vbncJL9IsKj,2,crack,very_small_dimension,11.005289,16,review,Vérifier la visibilité et la précision de la boîte.
-train,cd_2608_26_jpg.rf.MFquDzl69vbncJL9IsKj,3,crack,very_small_dimension,12.380953,16,review,Vérifier la visibilité et la précision de la boîte.
-train,cd_2608_26_jpg.rf.wPzDtJOXOviMiLRkxAVY,2,crack,very_small_dimension,9.834515,16,review,Vérifier la visibilité et la précision de la boîte.
-train,cd_2608_26_jpg.rf.wPzDtJOXOviMiLRkxAVY,3,crack,very_small_dimension,11.063829,16,review,Vérifier la visibilité et la précision de la boîte.
-train,cd_2608_9_jpg.rf.7HO7eqIzBKye6K0kNWxs,1,crack,very_small_dimension,14.776547,16,review,Vérifier la visibilité et la précision de la boîte.
-train,cd_2608_9_jpg.rf.X4oQTegiXBfcuMQG9tOa,1,crack,very_small_dimension,14.619766,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DQV2KLVFGJNORKZJ2O3TIOYENE_jpg.rf.FnaR5reA5JT5KpxPfPAD,7,crack,very_small_dimension,15.331469,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,1,crack,very_small_dimension,9.645876,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,1,crack,extreme_aspect_ratio,14.477342,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,2,crack,very_small_dimension,10.56453,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,2,crack,extreme_aspect_ratio,10.60954,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,3,crack,very_small_dimension,11.483186,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,3,crack,extreme_aspect_ratio,11.574253,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,5,crack,very_small_dimension,13.714213,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,6,crack,very_small_dimension,12.861167,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,7,crack,very_small_dimension,14.143315,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,8,crack,very_small_dimension,12.746484,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,8,crack,extreme_aspect_ratio,8.270949,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,9,crack,very_small_dimension,12.387041,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,1,crack,very_small_dimension,9.969608,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,1,crack,extreme_aspect_ratio,14.480539,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,2,crack,very_small_dimension,10.919094,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,2,crack,extreme_aspect_ratio,10.611883,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,3,crack,very_small_dimension,11.868579,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,3,crack,extreme_aspect_ratio,11.576812,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,5,crack,very_small_dimension,14.174485,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,6,crack,very_small_dimension,13.29281,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,7,crack,very_small_dimension,14.617987,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,8,crack,very_small_dimension,13.174277,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,8,crack,extreme_aspect_ratio,8.272776,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,9,crack,very_small_dimension,12.80277,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,1,crack,very_small_dimension,10.578217,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,1,crack,extreme_aspect_ratio,14.48054,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,2,crack,very_small_dimension,11.585666,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,2,crack,extreme_aspect_ratio,10.611883,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,3,crack,very_small_dimension,12.593115,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,3,crack,extreme_aspect_ratio,11.576811,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,5,crack,very_small_dimension,15.039788,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,6,crack,very_small_dimension,14.104289,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,7,crack,very_small_dimension,15.510365,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,8,crack,very_small_dimension,13.97852,16,review,Vérifier la visibilité et la précision de la boîte.
-train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,8,crack,extreme_aspect_ratio,8.272776,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,9,crack,very_small_dimension,13.584334,16,review,Vérifier la visibilité et la précision de la boîte.
-train,Fig101L_jpg.rf.8vD2V1nO1agbxNv7Mlq0,1,crack,extreme_aspect_ratio,13.345526,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,Gudrun-pipework-failure_jpg.rf.8mIUroRNiAvRRAi36Sy7,1,crack,extreme_aspect_ratio,8.042626,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,Gudrun-pipework-failure_jpg.rf.LCxlBqEKzzN8jIAA9jcC,1,crack,extreme_aspect_ratio,8.051944,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,Gudrun-pipework-failure_jpg.rf.TmsJrt7oCv9RcdyOfARd,1,crack,extreme_aspect_ratio,8.037077,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,90_11_JPG_jpg.rf.p07ocqr35ed1e47BeuMx,1,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,90_13_JPG_jpg.rf.6PouOmnzTFWaUcxW5ihq,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,90_19_JPG_jpg.rf.nQhEofc6x6nhxfCplrnZ,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,article-0-1EB878FE00000578-852_634x423_jpg.rf.1oP3CugpJLCpsskAWzsK,1,crack,very_small_dimension,15.476191,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,article-0-1EB878FE00000578-852_634x423_jpg.rf.B2KemPH2rTChkbMyRZmL,1,crack,very_small_dimension,14.931803,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,bottom-repair_jpg.rf.cW2uAMBB2jHyyTiEYdcB,1,crack,extreme_aspect_ratio,10.137799,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,cd_2608_26_jpg.rf.j0rQXIiYjXDvNYDaexuN,2,crack,very_small_dimension,11.07119,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,cd_2608_26_jpg.rf.j0rQXIiYjXDvNYDaexuN,3,crack,very_small_dimension,12.45509,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,cd_2608_26_jpg.rf.MFquDzl69vbncJL9IsKj,2,crack,very_small_dimension,11.005289,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,cd_2608_26_jpg.rf.MFquDzl69vbncJL9IsKj,3,crack,very_small_dimension,12.380953,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,cd_2608_26_jpg.rf.wPzDtJOXOviMiLRkxAVY,2,crack,very_small_dimension,9.834515,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,cd_2608_26_jpg.rf.wPzDtJOXOviMiLRkxAVY,3,crack,very_small_dimension,11.063829,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,cd_2608_9_jpg.rf.7HO7eqIzBKye6K0kNWxs,1,crack,very_small_dimension,14.776547,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,cd_2608_9_jpg.rf.X4oQTegiXBfcuMQG9tOa,1,crack,very_small_dimension,14.619766,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DQV2KLVFGJNORKZJ2O3TIOYENE_jpg.rf.FnaR5reA5JT5KpxPfPAD,7,crack,very_small_dimension,15.331469,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,1,crack,very_small_dimension,9.645876,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,1,crack,extreme_aspect_ratio,14.477342,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,2,crack,very_small_dimension,10.56453,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,2,crack,extreme_aspect_ratio,10.60954,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,3,crack,very_small_dimension,11.483186,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,3,crack,extreme_aspect_ratio,11.574253,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,5,crack,very_small_dimension,13.714213,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,6,crack,very_small_dimension,12.861167,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,7,crack,very_small_dimension,14.143315,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,8,crack,very_small_dimension,12.746484,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,8,crack,extreme_aspect_ratio,8.270949,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,DSC01673_jpg.rf.4gkFVvZnzlkSSrMdQLRi,9,crack,very_small_dimension,12.387041,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,1,crack,very_small_dimension,9.969608,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,1,crack,extreme_aspect_ratio,14.480539,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,2,crack,very_small_dimension,10.919094,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,2,crack,extreme_aspect_ratio,10.611883,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,3,crack,very_small_dimension,11.868579,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,3,crack,extreme_aspect_ratio,11.576812,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,5,crack,very_small_dimension,14.174485,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,6,crack,very_small_dimension,13.29281,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,7,crack,very_small_dimension,14.617987,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,8,crack,very_small_dimension,13.174277,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,8,crack,extreme_aspect_ratio,8.272776,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,DSC01673_jpg.rf.OMyoWSaTuSoliGqiDhdp,9,crack,very_small_dimension,12.80277,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,1,crack,very_small_dimension,10.578217,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,1,crack,extreme_aspect_ratio,14.48054,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,2,crack,very_small_dimension,11.585666,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,2,crack,extreme_aspect_ratio,10.611883,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,3,crack,very_small_dimension,12.593115,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,3,crack,extreme_aspect_ratio,11.576811,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,5,crack,very_small_dimension,15.039788,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,6,crack,very_small_dimension,14.104289,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,7,crack,very_small_dimension,15.510365,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,8,crack,very_small_dimension,13.97852,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,8,crack,extreme_aspect_ratio,8.272776,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,DSC01673_jpg.rf.Rc6kXq4e7ycWvMV3kwKC,9,crack,very_small_dimension,13.584334,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,Fig101L_jpg.rf.8vD2V1nO1agbxNv7Mlq0,1,crack,extreme_aspect_ratio,13.345526,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,Gudrun-pipework-failure_jpg.rf.8mIUroRNiAvRRAi36Sy7,1,crack,extreme_aspect_ratio,8.042626,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,Gudrun-pipework-failure_jpg.rf.LCxlBqEKzzN8jIAA9jcC,1,crack,extreme_aspect_ratio,8.051944,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,Gudrun-pipework-failure_jpg.rf.TmsJrt7oCv9RcdyOfARd,1,crack,extreme_aspect_ratio,8.037077,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,1,dent,very_small_area,0.000463,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,1,dent,very_small_dimension,10.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,1,dent,very_small_dimension,10.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,2,dent,very_small_area,0.000288,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,2,dent,very_small_dimension,7.777778,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,2,dent,very_small_dimension,7.777778,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,3,dent,very_small_area,0.000625,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,3,dent,very_small_dimension,10.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,3,dent,very_small_dimension,10.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,4,dent,very_small_area,0.000566,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,4,dent,very_small_dimension,11.111111,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,4,dent,very_small_dimension,11.111111,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,5,dent,very_small_area,0.000251,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,5,dent,very_small_dimension,7.222222,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,5,dent,very_small_dimension,7.222222,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,6,dent,very_small_area,0.000334,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,6,dent,very_small_dimension,7.22,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,6,dent,very_small_dimension,7.22,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,7,dent,very_small_area,0.000129,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,7,dent,very_small_dimension,5.56,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,7,dent,very_small_dimension,5.56,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,8,dent,very_small_area,0.000393,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,8,dent,very_small_dimension,9.44,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,8,dent,very_small_dimension,9.44,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,9,dent,very_small_area,0.00027,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,9,dent,very_small_dimension,7.78,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,9,dent,very_small_dimension,7.78,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,10,dent,very_small_area,0.000142,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,10,dent,very_small_dimension,5.56,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,10,dent,very_small_dimension,5.56,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,11,dent,very_small_area,0.000201,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,11,dent,very_small_dimension,6.67,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,11,dent,very_small_dimension,6.67,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,12,dent,very_small_area,0.000393,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,12,dent,very_small_dimension,9.44,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,12,dent,very_small_dimension,9.44,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,13,dent,very_small_area,0.000393,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,13,dent,very_small_dimension,9.44,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,13,dent,very_small_dimension,9.44,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,14,dent,very_small_area,0.000415,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,14,dent,very_small_dimension,9.44,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,14,dent,very_small_dimension,9.44,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,15,dent,very_small_area,0.000284,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,15,dent,very_small_dimension,7.22,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,15,dent,very_small_dimension,7.22,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,16,dent,very_small_area,0.000555,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,16,dent,very_small_dimension,10.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,16,dent,very_small_dimension,10.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,17,dent,very_small_area,0.000559,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,17,dent,very_small_dimension,8.33,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,17,dent,very_small_dimension,8.33,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,18,dent,very_small_area,0.000334,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,18,dent,very_small_dimension,7.22,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,18,dent,very_small_dimension,7.22,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,19,dent,very_small_area,0.000486,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,19,dent,very_small_dimension,7.78,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,19,dent,very_small_dimension,7.78,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,20,dent,very_small_area,0.000226,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,20,dent,very_small_dimension,6.11,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,20,dent,very_small_dimension,6.11,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,21,dent,very_small_area,0.000432,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,21,dent,very_small_dimension,6.67,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,21,dent,very_small_dimension,6.67,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,22,dent,very_small_area,0.000309,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,22,dent,very_small_dimension,6.67,16,review,Vérifier la visibilité et la précision de la boîte.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,23,dent,very_small_dimension,11.11,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,22,dent,very_small_dimension,6.67,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,23,dent,very_small_dimension,11.11,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,24,dent,very_small_area,0.000675,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,24,dent,very_small_dimension,8.33,16,review,Vérifier la visibilité et la précision de la boîte.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,25,dent,very_small_dimension,12.78,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,24,dent,very_small_dimension,8.33,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,25,dent,very_small_dimension,12.78,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,26,dent,very_small_area,0.00024,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,26,dent,very_small_dimension,6.11,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,26,dent,very_small_dimension,6.11,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,27,dent,very_small_area,0.000494,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,27,dent,very_small_dimension,8.89,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,27,dent,very_small_dimension,8.89,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,28,dent,very_small_area,0.000198,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,28,dent,very_small_dimension,6.11,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,28,dent,very_small_dimension,6.11,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,29,dent,very_small_area,0.000289,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,29,dent,very_small_dimension,5.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,29,dent,very_small_dimension,5.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,30,dent,very_small_area,0.000597,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,30,dent,very_small_dimension,8.89,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,30,dent,very_small_dimension,8.89,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,31,dent,very_small_area,0.000401,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,31,dent,very_small_dimension,6.67,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,31,dent,very_small_dimension,6.67,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,32,dent,very_small_area,0.000335,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,32,dent,very_small_dimension,5.56,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,32,dent,very_small_dimension,5.56,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,33,dent,very_small_area,0.000535,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,33,dent,very_small_dimension,8.89,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,33,dent,very_small_dimension,8.89,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,34,dent,very_small_area,0.00034,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,34,dent,very_small_dimension,6.67,16,review,Vérifier la visibilité et la précision de la boîte.
-train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,2,dent,very_small_dimension,13.75046,16,review,Vérifier la visibilité et la précision de la boîte.
-train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,3,dent,very_small_dimension,12.986546,16,review,Vérifier la visibilité et la précision de la boîte.
+train,HAIL-COVER1-1-jpg-optimal_jpg.rf.X3FheCPnFFM7aVXW2mQF,34,dent,very_small_dimension,6.67,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,2,dent,very_small_dimension,13.75046,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,3,dent,very_small_dimension,12.986546,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,4,dent,very_small_area,0.000848,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,4,dent,very_small_dimension,11.07676,16,review,Vérifier la visibilité et la précision de la boîte.
-train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,5,dent,very_small_dimension,13.764706,16,review,Vérifier la visibilité et la précision de la boîte.
-train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,6,dent,very_small_dimension,13.368504,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,4,dent,very_small_dimension,11.07676,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,5,dent,very_small_dimension,13.764706,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,6,dent,very_small_dimension,13.368504,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,7,dent,very_small_area,0.000891,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,7,dent,very_small_dimension,12.235294,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,7,dent,very_small_dimension,12.235294,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,8,dent,very_small_area,0.000641,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,8,dent,very_small_dimension,9.06811,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,8,dent,very_small_dimension,9.06811,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,9,dent,very_small_area,0.00098,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,9,dent,very_small_dimension,11.470694,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,9,dent,very_small_dimension,11.470694,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,10,dent,very_small_area,0.000725,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,10,dent,very_small_dimension,8.785016,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,10,dent,very_small_dimension,8.785016,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,11,dent,very_small_area,0.000936,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,11,dent,very_small_dimension,12.222632,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,11,dent,very_small_dimension,12.222632,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,12,dent,very_small_area,0.000569,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,12,dent,very_small_dimension,8.403059,16,review,Vérifier la visibilité et la précision de la boîte.
-train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,2,dent,very_small_dimension,13.590687,16,review,Vérifier la visibilité et la précision de la boîte.
-train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,3,dent,very_small_dimension,12.835649,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.IN7I46D7dJ10F9I4A6jq,12,dent,very_small_dimension,8.403059,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,2,dent,very_small_dimension,13.590687,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,3,dent,very_small_dimension,12.835649,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,4,dent,very_small_area,0.000828,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,4,dent,very_small_dimension,10.948054,16,review,Vérifier la visibilité et la précision de la boîte.
-train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,5,dent,very_small_dimension,13.591481,16,review,Vérifier la visibilité et la précision de la boîte.
-train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,6,dent,very_small_dimension,13.213168,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,4,dent,very_small_dimension,10.948054,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,5,dent,very_small_dimension,13.591481,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,6,dent,very_small_dimension,13.213168,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,7,dent,very_small_area,0.00087,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,7,dent,very_small_dimension,12.081317,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,7,dent,very_small_dimension,12.081317,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,8,dent,very_small_area,0.000659,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,8,dent,very_small_dimension,9.437978,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,8,dent,very_small_dimension,9.437978,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,9,dent,very_small_area,0.000956,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,9,dent,very_small_dimension,11.337411,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,9,dent,very_small_dimension,11.337411,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,10,dent,very_small_area,0.000707,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,10,dent,very_small_dimension,8.682939,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,10,dent,very_small_dimension,8.682939,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,11,dent,very_small_area,0.000914,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,11,dent,very_small_dimension,12.080612,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,11,dent,very_small_dimension,12.080612,16.0,review,Vérifier la visibilité et la précision de la boîte.
 train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,12,dent,very_small_area,0.000556,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,12,dent,very_small_dimension,8.30542,16,review,Vérifier la visibilité et la précision de la boîte.
-train,KWvFP_jpg.rf.5gzBnlpjdoKUdlTODFkn,1,crack,very_small_dimension,10.213041,16,review,Vérifier la visibilité et la précision de la boîte.
-train,KWvFP_jpg.rf.Rshp9daIwh7WnKNkeOVq,1,crack,very_small_dimension,10.652537,16,review,Vérifier la visibilité et la précision de la boîte.
-train,West-Atlantic-Boeing-737-Suffers-Hard-Landing-at-Exeter-800x579_jpg.rf.5yfZCYVrDMyg7mbt2epi,1,dent,extreme_aspect_ratio,8.623954,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,West-Atlantic-Boeing-737-Suffers-Hard-Landing-at-Exeter-800x579_jpg.rf.FBbIzRf8BfrH7dlz3TzM,1,dent,extreme_aspect_ratio,8.611015,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-train,West-Atlantic-Boeing-737-Suffers-Hard-Landing-at-Exeter-800x579_jpg.rf.FMfmMapmpyIlpd7nbm5P,1,dent,extreme_aspect_ratio,8.617429,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,101_0_JPG_jpg.rf.jOfZjtfVPSNaCvoJeXE1,3,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+train,IMG_2911-6g3_jpg.rf.kbe3EfL11UG11Jcauu0f,12,dent,very_small_dimension,8.30542,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,KWvFP_jpg.rf.5gzBnlpjdoKUdlTODFkn,1,crack,very_small_dimension,10.213041,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,KWvFP_jpg.rf.Rshp9daIwh7WnKNkeOVq,1,crack,very_small_dimension,10.652537,16.0,review,Vérifier la visibilité et la précision de la boîte.
+train,West-Atlantic-Boeing-737-Suffers-Hard-Landing-at-Exeter-800x579_jpg.rf.5yfZCYVrDMyg7mbt2epi,1,dent,extreme_aspect_ratio,8.623954,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,West-Atlantic-Boeing-737-Suffers-Hard-Landing-at-Exeter-800x579_jpg.rf.FBbIzRf8BfrH7dlz3TzM,1,dent,extreme_aspect_ratio,8.611015,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+train,West-Atlantic-Boeing-737-Suffers-Hard-Landing-at-Exeter-800x579_jpg.rf.FMfmMapmpyIlpd7nbm5P,1,dent,extreme_aspect_ratio,8.617429,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,101_0_JPG_jpg.rf.jOfZjtfVPSNaCvoJeXE1,3,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,140_17_JPG_jpg.rf.sT0SmW2dJi92IDuMlWPG,3,crack,very_small_area,0.00041,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,140_17_JPG_jpg.rf.sT0SmW2dJi92IDuMlWPG,3,crack,very_small_dimension,12.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,140_17_JPG_jpg.rf.sT0SmW2dJi92IDuMlWPG,3,crack,very_small_dimension,12.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,140_1_JPG_jpg.rf.8Qopl7Cbxf2540GeK7Kl,2,crack,very_small_area,0.000957,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,140_1_JPG_jpg.rf.8Qopl7Cbxf2540GeK7Kl,2,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,140_1_JPG_jpg.rf.8Qopl7Cbxf2540GeK7Kl,2,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,140_2_JPG_jpg.rf.1dDkuoUetJXlT0wbi9Om,3,crack,very_small_area,0.00082,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 valid,140_3_JPG_jpg.rf.JMi0ZhVKmatDpWpA0cwA,2,crack,very_small_area,0.000479,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,140_3_JPG_jpg.rf.JMi0ZhVKmatDpWpA0cwA,2,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,140_3_JPG_jpg.rf.JMi0ZhVKmatDpWpA0cwA,2,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,171_16_JPG_jpg.rf.HYDrin6x8i1h1H7Ugtha,4,crack,very_small_area,0.000913,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 valid,17_0_JPG_jpg.rf.DBaaMtjlq6b4PTgutee3,3,dent,very_small_area,0.000786,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,17_0_JPG_jpg.rf.DBaaMtjlq6b4PTgutee3,3,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,17_0_JPG_jpg.rf.DBaaMtjlq6b4PTgutee3,3,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,17_0_JPG_jpg.rf.DBaaMtjlq6b4PTgutee3,7,dent,very_small_area,0.000752,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,17_0_JPG_jpg.rf.DBaaMtjlq6b4PTgutee3,7,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,17_0_JPG_jpg.rf.DBaaMtjlq6b4PTgutee3,7,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,17_0_JPG_jpg.rf.DBaaMtjlq6b4PTgutee3,8,dent,very_small_area,0.000242,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,17_0_JPG_jpg.rf.DBaaMtjlq6b4PTgutee3,8,dent,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,17_0_JPG_jpg.rf.DBaaMtjlq6b4PTgutee3,8,dent,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,17_0_JPG_jpg.rf.DBaaMtjlq6b4PTgutee3,9,dent,very_small_area,0.000684,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,17_0_JPG_jpg.rf.DBaaMtjlq6b4PTgutee3,9,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,17_0_JPG_jpg.rf.DBaaMtjlq6b4PTgutee3,9,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,17_10_JPG_jpg.rf.5W5eJHHZKVSqZDj9B275,8,dent,very_small_area,0.000508,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,17_10_JPG_jpg.rf.5W5eJHHZKVSqZDj9B275,8,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,17_10_JPG_jpg.rf.5W5eJHHZKVSqZDj9B275,8,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,17_7_JPG_jpg.rf.cKTK9sdlbUIgrYmIABFj,5,dent,very_small_area,0.000547,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,17_7_JPG_jpg.rf.cKTK9sdlbUIgrYmIABFj,5,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,17_7_JPG_jpg.rf.cKTK9sdlbUIgrYmIABFj,5,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,17_7_JPG_jpg.rf.cKTK9sdlbUIgrYmIABFj,1-14,dent,high_overlap,0.782428,0.5,review,Vérifier si le chevauchement est légitime.
 valid,17_7_JPG_jpg.rf.cKTK9sdlbUIgrYmIABFj,2-12,dent,high_overlap,0.802583,0.5,review,Vérifier si le chevauchement est légitime.
 valid,17_7_JPG_jpg.rf.cKTK9sdlbUIgrYmIABFj,3-13,dent,high_overlap,0.716397,0.5,review,Vérifier si le chevauchement est légitime.
@@ -617,132 +617,132 @@ valid,17_7_JPG_jpg.rf.cKTK9sdlbUIgrYmIABFj,7-11,dent,high_overlap,0.778174,0.5,r
 valid,17_7_JPG_jpg.rf.cKTK9sdlbUIgrYmIABFj,8-15,dent,high_overlap,0.555677,0.5,review,Vérifier si le chevauchement est légitime.
 valid,17_7_JPG_jpg.rf.cKTK9sdlbUIgrYmIABFj,9-16,dent,high_overlap,0.828122,0.5,review,Vérifier si le chevauchement est légitime.
 valid,181_6_JPG_jpg.rf.HtqRoz35kQwJdBLaL0QG,2,crack,very_small_area,0.000547,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,181_6_JPG_jpg.rf.HtqRoz35kQwJdBLaL0QG,2,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,181_6_JPG_jpg.rf.HtqRoz35kQwJdBLaL0QG,2,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,181_6_JPG_jpg.rf.HtqRoz35kQwJdBLaL0QG,3,crack,very_small_area,0.000762,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,181_6_JPG_jpg.rf.HtqRoz35kQwJdBLaL0QG,3,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,181_6_JPG_jpg.rf.HtqRoz35kQwJdBLaL0QG,3,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,181_6_JPG_jpg.rf.HtqRoz35kQwJdBLaL0QG,4,crack,very_small_area,0.000952,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,181_6_JPG_jpg.rf.HtqRoz35kQwJdBLaL0QG,4,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,181_6_JPG_jpg.rf.HtqRoz35kQwJdBLaL0QG,4,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,186_3_JPG_jpg.rf.fgYQNeJOWW8FBR4GM8re,4,dent,very_small_area,0.000806,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,186_3_JPG_jpg.rf.fgYQNeJOWW8FBR4GM8re,4,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,186_3_JPG_jpg.rf.fgYQNeJOWW8FBR4GM8re,4,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,186_4_JPG_jpg.rf.PeKE7uHOmijyf02Nvf92,3,dent,very_small_area,0.000696,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,186_4_JPG_jpg.rf.PeKE7uHOmijyf02Nvf92,3,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,186_4_JPG_jpg.rf.PeKE7uHOmijyf02Nvf92,3,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,186_6_JPG_jpg.rf.TOJDGN61RYMdDlimf1wQ,7,dent,very_small_area,0.000696,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,186_6_JPG_jpg.rf.TOJDGN61RYMdDlimf1wQ,7,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,186_6_JPG_jpg.rf.TOJDGN61RYMdDlimf1wQ,7,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,20130814_083541_jpg.rf.R0jCUypqidrc0bGxIL7V,2-3,crack,high_overlap,0.700547,0.5,review,Vérifier si le chevauchement est légitime.
-valid,20160215_205045_jpg.rf.w6p6MNTZkOC1r9xtxk6L,2,crack,very_small_dimension,9.236741,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,20160215_205045_jpg.rf.w6p6MNTZkOC1r9xtxk6L,2,crack,extreme_aspect_ratio,10.540092,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,20190113_132803_jpg.rf.BnshrAth6w4T6EMViCwn,1,crack,extreme_aspect_ratio,8.317915,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,25_5_JPG_jpg.rf.cYjEQgER31kb90rmEFAM,1,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,37_17_JPG_jpg.rf.UQlwlQsCTUlC58rsGybF,5,crack,extreme_aspect_ratio,9.181818,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,37_18_JPG_jpg.rf.EerJSdjUN67rO6BZhYKC,1,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,37_18_JPG_jpg.rf.EerJSdjUN67rO6BZhYKC,1,crack,extreme_aspect_ratio,17.0,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,37_18_JPG_jpg.rf.EerJSdjUN67rO6BZhYKC,3,crack,extreme_aspect_ratio,10.16,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,37_6_JPG_jpg.rf.MIK3lt2Mr8wjMIeRG536,5,crack,extreme_aspect_ratio,8.0625,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,37_6_JPG_jpg.rf.MIK3lt2Mr8wjMIeRG536,6,crack,extreme_aspect_ratio,10.235294,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,39_10_JPG_jpg.rf.W0yzgpnHnt8R2L9hj0zz,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,39_10_JPG_jpg.rf.W0yzgpnHnt8R2L9hj0zz,1,crack,extreme_aspect_ratio,10.266667,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,39_12_JPG_jpg.rf.5EQNpPGkVf1oo8HWJ2qo,1,crack,extreme_aspect_ratio,8.210526,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,39_13_JPG_jpg.rf.H62NfHEiAQjwhl3r3lFZ,1,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,39_13_JPG_jpg.rf.H62NfHEiAQjwhl3r3lFZ,1,crack,extreme_aspect_ratio,11.0,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,39_14_JPG_jpg.rf.vg6yo4OKn3guWp3VhpT0,1,crack,extreme_aspect_ratio,8.882353,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,39_15_JPG_jpg.rf.hYgH9araEmpQeHunczoT,1,crack,extreme_aspect_ratio,9.5625,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,39_17_JPG_jpg.rf.IYePqaddWh8gcxILLeo4,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,39_17_JPG_jpg.rf.IYePqaddWh8gcxILLeo4,1,crack,extreme_aspect_ratio,10.066667,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,39_19_JPG_jpg.rf.sNHWoSKHCH7NQ4qee9aP,1,crack,extreme_aspect_ratio,9.0,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,39_21_JPG_jpg.rf.XnLzBTeSJZwyCk3CFb5Y,1,crack,extreme_aspect_ratio,8.25,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,39_23_JPG_jpg.rf.CdVxNFnf5wrVFIDttubv,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,39_23_JPG_jpg.rf.CdVxNFnf5wrVFIDttubv,1,crack,extreme_aspect_ratio,10.2,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,39_24_JPG_jpg.rf.pQuLV6I3z1DgsrYFiNfB,1,crack,extreme_aspect_ratio,9.8125,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,39_5_JPG_jpg.rf.UQdVC4NUSuJlZCqdBvTt,1,crack,extreme_aspect_ratio,8.157895,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,39_7_JPG_jpg.rf.nbOTHHY84kTW0leh6uUJ,1,crack,extreme_aspect_ratio,10.0,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,20160215_205045_jpg.rf.w6p6MNTZkOC1r9xtxk6L,2,crack,very_small_dimension,9.236741,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,20160215_205045_jpg.rf.w6p6MNTZkOC1r9xtxk6L,2,crack,extreme_aspect_ratio,10.540092,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,20190113_132803_jpg.rf.BnshrAth6w4T6EMViCwn,1,crack,extreme_aspect_ratio,8.317915,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,25_5_JPG_jpg.rf.cYjEQgER31kb90rmEFAM,1,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,37_17_JPG_jpg.rf.UQlwlQsCTUlC58rsGybF,5,crack,extreme_aspect_ratio,9.181818,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,37_18_JPG_jpg.rf.EerJSdjUN67rO6BZhYKC,1,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,37_18_JPG_jpg.rf.EerJSdjUN67rO6BZhYKC,1,crack,extreme_aspect_ratio,17.0,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,37_18_JPG_jpg.rf.EerJSdjUN67rO6BZhYKC,3,crack,extreme_aspect_ratio,10.16,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,37_6_JPG_jpg.rf.MIK3lt2Mr8wjMIeRG536,5,crack,extreme_aspect_ratio,8.0625,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,37_6_JPG_jpg.rf.MIK3lt2Mr8wjMIeRG536,6,crack,extreme_aspect_ratio,10.235294,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,39_10_JPG_jpg.rf.W0yzgpnHnt8R2L9hj0zz,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,39_10_JPG_jpg.rf.W0yzgpnHnt8R2L9hj0zz,1,crack,extreme_aspect_ratio,10.266667,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,39_12_JPG_jpg.rf.5EQNpPGkVf1oo8HWJ2qo,1,crack,extreme_aspect_ratio,8.210526,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,39_13_JPG_jpg.rf.H62NfHEiAQjwhl3r3lFZ,1,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,39_13_JPG_jpg.rf.H62NfHEiAQjwhl3r3lFZ,1,crack,extreme_aspect_ratio,11.0,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,39_14_JPG_jpg.rf.vg6yo4OKn3guWp3VhpT0,1,crack,extreme_aspect_ratio,8.882353,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,39_15_JPG_jpg.rf.hYgH9araEmpQeHunczoT,1,crack,extreme_aspect_ratio,9.5625,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,39_17_JPG_jpg.rf.IYePqaddWh8gcxILLeo4,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,39_17_JPG_jpg.rf.IYePqaddWh8gcxILLeo4,1,crack,extreme_aspect_ratio,10.066667,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,39_19_JPG_jpg.rf.sNHWoSKHCH7NQ4qee9aP,1,crack,extreme_aspect_ratio,9.0,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,39_21_JPG_jpg.rf.XnLzBTeSJZwyCk3CFb5Y,1,crack,extreme_aspect_ratio,8.25,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,39_23_JPG_jpg.rf.CdVxNFnf5wrVFIDttubv,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,39_23_JPG_jpg.rf.CdVxNFnf5wrVFIDttubv,1,crack,extreme_aspect_ratio,10.2,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,39_24_JPG_jpg.rf.pQuLV6I3z1DgsrYFiNfB,1,crack,extreme_aspect_ratio,9.8125,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,39_5_JPG_jpg.rf.UQdVC4NUSuJlZCqdBvTt,1,crack,extreme_aspect_ratio,8.157895,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,39_7_JPG_jpg.rf.nbOTHHY84kTW0leh6uUJ,1,crack,extreme_aspect_ratio,10.0,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
 valid,47_2_JPG_jpg.rf.uogzpraNMeEY1AysKail,4,crack,very_small_area,0.000527,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,47_2_JPG_jpg.rf.uogzpraNMeEY1AysKail,4,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,Bird-strike-smashes-Turkish-Airlines-plane-nose_jpg.rf.F2r7E3PbMNBE8OlDkbvr,3,crack,very_small_dimension,8.765245,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,Bird-strike-smashes-Turkish-Airlines-plane-nose_jpg.rf.F2r7E3PbMNBE8OlDkbvr,3,crack,extreme_aspect_ratio,10.767411,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-valid,cd_2608_21_jpg.rf.TNGvMMh8dC2zDWNTyzTt,5,dent,very_small_dimension,14.444444,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,DQV2KLVFGJNORKZJ2O3TIOYENE_jpg.rf.5q1m5LvUlcUQABZpil9d,7,crack,very_small_dimension,14.939538,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,Hail-damage_png.rf.DxnBWAtHDnOUZmhIil9z,1,dent,very_small_dimension,14.21,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,47_2_JPG_jpg.rf.uogzpraNMeEY1AysKail,4,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,Bird-strike-smashes-Turkish-Airlines-plane-nose_jpg.rf.F2r7E3PbMNBE8OlDkbvr,3,crack,very_small_dimension,8.765245,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,Bird-strike-smashes-Turkish-Airlines-plane-nose_jpg.rf.F2r7E3PbMNBE8OlDkbvr,3,crack,extreme_aspect_ratio,10.767411,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,cd_2608_21_jpg.rf.TNGvMMh8dC2zDWNTyzTt,5,dent,very_small_dimension,14.444444,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,DQV2KLVFGJNORKZJ2O3TIOYENE_jpg.rf.5q1m5LvUlcUQABZpil9d,7,crack,very_small_dimension,14.939538,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,Hail-damage_png.rf.DxnBWAtHDnOUZmhIil9z,1,dent,very_small_dimension,14.21,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,Hail-damage_png.rf.DxnBWAtHDnOUZmhIil9z,3,dent,very_small_area,0.000338,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,Hail-damage_png.rf.DxnBWAtHDnOUZmhIil9z,3,dent,very_small_dimension,6.32,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,Hail-damage_png.rf.DxnBWAtHDnOUZmhIil9z,5,dent,very_small_dimension,14.74,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,Hail-damage_png.rf.DxnBWAtHDnOUZmhIil9z,11,dent,very_small_dimension,13.684211,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,2,dent,very_small_dimension,13.590687,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,3,dent,very_small_dimension,12.83565,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,Hail-damage_png.rf.DxnBWAtHDnOUZmhIil9z,3,dent,very_small_dimension,6.32,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,Hail-damage_png.rf.DxnBWAtHDnOUZmhIil9z,5,dent,very_small_dimension,14.74,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,Hail-damage_png.rf.DxnBWAtHDnOUZmhIil9z,11,dent,very_small_dimension,13.684211,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,2,dent,very_small_dimension,13.590687,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,3,dent,very_small_dimension,12.83565,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,4,dent,very_small_area,0.000828,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,4,dent,very_small_dimension,10.948054,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,5,dent,very_small_dimension,13.591482,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,6,dent,very_small_dimension,13.213168,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,4,dent,very_small_dimension,10.948054,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,5,dent,very_small_dimension,13.591482,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,6,dent,very_small_dimension,13.213168,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,7,dent,very_small_area,0.00087,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,7,dent,very_small_dimension,12.081316,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,7,dent,very_small_dimension,12.081316,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,8,dent,very_small_area,0.000659,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,8,dent,very_small_dimension,9.437978,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,8,dent,very_small_dimension,9.437978,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,9,dent,very_small_area,0.000956,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,9,dent,very_small_dimension,11.337411,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,9,dent,very_small_dimension,11.337411,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,10,dent,very_small_area,0.000707,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,10,dent,very_small_dimension,8.682939,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,10,dent,very_small_dimension,8.682939,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,11,dent,very_small_area,0.000914,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,11,dent,very_small_dimension,12.080612,16,review,Vérifier la visibilité et la précision de la boîte.
+valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,11,dent,very_small_dimension,12.080612,16.0,review,Vérifier la visibilité et la précision de la boîte.
 valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,12,dent,very_small_area,0.000556,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,12,dent,very_small_dimension,8.30542,16,review,Vérifier la visibilité et la précision de la boîte.
-valid,KWvFP_jpg.rf.L2T8BiFq184OWEpD1vzV,1,crack,very_small_dimension,11.01364,16,review,Vérifier la visibilité et la précision de la boîte.
-test,103_8_JPG_jpg.rf.zcVobizsges9MOh1qec7,1,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,103_8_JPG_jpg.rf.zcVobizsges9MOh1qec7,1,crack,extreme_aspect_ratio,10.615385,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+valid,IMG_2911-6g3_jpg.rf.0bosbgzyKWD5PuCHXeLM,12,dent,very_small_dimension,8.30542,16.0,review,Vérifier la visibilité et la précision de la boîte.
+valid,KWvFP_jpg.rf.L2T8BiFq184OWEpD1vzV,1,crack,very_small_dimension,11.01364,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,103_8_JPG_jpg.rf.zcVobizsges9MOh1qec7,1,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,103_8_JPG_jpg.rf.zcVobizsges9MOh1qec7,1,crack,extreme_aspect_ratio,10.615385,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
 test,104_3_JPG_jpg.rf.KLRur6iHAGtAA8stQhbW,5,crack,very_small_area,0.000547,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-test,104_3_JPG_jpg.rf.KLRur6iHAGtAA8stQhbW,5,crack,very_small_dimension,7.0,16,review,Vérifier la visibilité et la précision de la boîte.
+test,104_3_JPG_jpg.rf.KLRur6iHAGtAA8stQhbW,5,crack,very_small_dimension,7.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 test,104_3_JPG_jpg.rf.KLRur6iHAGtAA8stQhbW,3-4,crack,high_overlap,0.549407,0.5,review,Vérifier si le chevauchement est légitime.
 test,144_0_JPG_jpg.rf.qtDHHQ0qx3tkiNILMTpp,2,dent,very_small_area,0.000664,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 test,144_17_JPG_jpg.rf.e58gYxcMHSxRLmmViKgi,4,dent,very_small_area,0.000835,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
 test,144_3_JPG_jpg.rf.ULXH6zQtyfHY2HMFOuau,4,dent,very_small_area,0.000879,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-test,144_3_JPG_jpg.rf.ULXH6zQtyfHY2HMFOuau,4,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
+test,144_3_JPG_jpg.rf.ULXH6zQtyfHY2HMFOuau,4,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 test,145_5_JPG_jpg.rf.fjxhoHhXjnaBgweBifhC,3,dent,very_small_area,0.000854,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-test,145_5_JPG_jpg.rf.fjxhoHhXjnaBgweBifhC,3,dent,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
+test,145_5_JPG_jpg.rf.fjxhoHhXjnaBgweBifhC,3,dent,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 test,145_6_JPG_jpg.rf.wqMgzzVF4rghUw4NBv2v,4,dent,very_small_area,0.000403,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-test,145_6_JPG_jpg.rf.wqMgzzVF4rghUw4NBv2v,4,dent,very_small_dimension,11.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,145_8_JPG_jpg.rf.4fEBlJNbqDhwVKbNmpoP,4,dent,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,145_8_JPG_jpg.rf.4fEBlJNbqDhwVKbNmpoP,6,dent,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,151_16_JPG_jpg.rf.BHkzvwwJlmrQ3TxxE5k7,1,dent,extreme_aspect_ratio,8.294118,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,159_0_JPG_jpg.rf.qsWrFj0fnqKvHhWG9M7Q,4,crack,extreme_aspect_ratio,9.730769,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,159_11_JPG_jpg.rf.7W5DYqIJ0inUDKTYNbKv,3,crack,extreme_aspect_ratio,8.40625,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,159_12_JPG_jpg.rf.eHzm1HSCXuOXMwkWQdNm,1,crack,extreme_aspect_ratio,8.305556,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,159_14_JPG_jpg.rf.Mm8YGJMriIC48mRgmpHU,3,crack,extreme_aspect_ratio,8.964286,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,159_15_JPG_jpg.rf.RG7GORKPg4a9QgsF0eAV,2,crack,extreme_aspect_ratio,9.444444,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,159_16_JPG_jpg.rf.8GxUcgzAKdCnrLvMgHmT,2,crack,extreme_aspect_ratio,8.804878,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,159_17_JPG_jpg.rf.nqaGRhhl5gJygHGBFZV0,1,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,159_17_JPG_jpg.rf.nqaGRhhl5gJygHGBFZV0,1,crack,extreme_aspect_ratio,12.133333,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,159_17_JPG_jpg.rf.nqaGRhhl5gJygHGBFZV0,2,crack,extreme_aspect_ratio,8.435897,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,159_1_JPG_jpg.rf.RerHZiCtUgxdzVAWtoFh,2,crack,extreme_aspect_ratio,9.518519,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,159_21_JPG_jpg.rf.QBH8nsgDl4CE9tUqfsp9,1,crack,extreme_aspect_ratio,8.233333,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,159_21_JPG_jpg.rf.QBH8nsgDl4CE9tUqfsp9,3,crack,extreme_aspect_ratio,8.255814,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,159_22_JPG_jpg.rf.zqhXkxFTmnlblphCiHnO,1,crack,extreme_aspect_ratio,8.6,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,159_23_JPG_jpg.rf.ZyQemqjeiaMwHeL4IJgm,3,crack,extreme_aspect_ratio,9.259259,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,145_6_JPG_jpg.rf.wqMgzzVF4rghUw4NBv2v,4,dent,very_small_dimension,11.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,145_8_JPG_jpg.rf.4fEBlJNbqDhwVKbNmpoP,4,dent,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,145_8_JPG_jpg.rf.4fEBlJNbqDhwVKbNmpoP,6,dent,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,151_16_JPG_jpg.rf.BHkzvwwJlmrQ3TxxE5k7,1,dent,extreme_aspect_ratio,8.294118,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,159_0_JPG_jpg.rf.qsWrFj0fnqKvHhWG9M7Q,4,crack,extreme_aspect_ratio,9.730769,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,159_11_JPG_jpg.rf.7W5DYqIJ0inUDKTYNbKv,3,crack,extreme_aspect_ratio,8.40625,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,159_12_JPG_jpg.rf.eHzm1HSCXuOXMwkWQdNm,1,crack,extreme_aspect_ratio,8.305556,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,159_14_JPG_jpg.rf.Mm8YGJMriIC48mRgmpHU,3,crack,extreme_aspect_ratio,8.964286,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,159_15_JPG_jpg.rf.RG7GORKPg4a9QgsF0eAV,2,crack,extreme_aspect_ratio,9.444444,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,159_16_JPG_jpg.rf.8GxUcgzAKdCnrLvMgHmT,2,crack,extreme_aspect_ratio,8.804878,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,159_17_JPG_jpg.rf.nqaGRhhl5gJygHGBFZV0,1,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,159_17_JPG_jpg.rf.nqaGRhhl5gJygHGBFZV0,1,crack,extreme_aspect_ratio,12.133333,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,159_17_JPG_jpg.rf.nqaGRhhl5gJygHGBFZV0,2,crack,extreme_aspect_ratio,8.435897,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,159_1_JPG_jpg.rf.RerHZiCtUgxdzVAWtoFh,2,crack,extreme_aspect_ratio,9.518519,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,159_21_JPG_jpg.rf.QBH8nsgDl4CE9tUqfsp9,1,crack,extreme_aspect_ratio,8.233333,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,159_21_JPG_jpg.rf.QBH8nsgDl4CE9tUqfsp9,3,crack,extreme_aspect_ratio,8.255814,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,159_22_JPG_jpg.rf.zqhXkxFTmnlblphCiHnO,1,crack,extreme_aspect_ratio,8.6,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,159_23_JPG_jpg.rf.ZyQemqjeiaMwHeL4IJgm,3,crack,extreme_aspect_ratio,9.259259,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
 test,164_16_JPG_jpg.rf.Q8EXLs9sC8rQRkOQSjdJ,1-2,crack,high_overlap,0.787949,0.5,review,Vérifier si le chevauchement est légitime.
 test,164_24_JPG_jpg.rf.csi209WRqpzYj73Sm3xH,1-2,crack,high_overlap,0.735087,0.5,review,Vérifier si le chevauchement est légitime.
-test,164_3_JPG_jpg.rf.z0VB4FcxFLiICtYIsKrh,2,crack,very_small_dimension,12.0,16,review,Vérifier la visibilité et la précision de la boîte.
+test,164_3_JPG_jpg.rf.z0VB4FcxFLiICtYIsKrh,2,crack,very_small_dimension,12.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 test,164_5_JPG_jpg.rf.G5GiVfqiTLlpTEKjBibD,2,crack,very_small_area,0.000603,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-test,164_5_JPG_jpg.rf.G5GiVfqiTLlpTEKjBibD,2,crack,very_small_dimension,13.0,16,review,Vérifier la visibilité et la précision de la boîte.
+test,164_5_JPG_jpg.rf.G5GiVfqiTLlpTEKjBibD,2,crack,very_small_dimension,13.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
 test,164_6_JPG_jpg.rf.xS6a5MB0ckc3dLP1hBzP,3,crack,very_small_area,0.000806,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-test,164_6_JPG_jpg.rf.xS6a5MB0ckc3dLP1hBzP,3,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,164_8_JPG_jpg.rf.qdvLq6ao98hdg5Gx4g6v,4,crack,very_small_dimension,15.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,167_17_JPG_jpg.rf.tRF2qSWv43RYh6iIG74i,7,crack,very_small_dimension,12.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,201_1_JPG_jpg.rf.UIidK9CFKw5x1iq5nQS3,2,crack,extreme_aspect_ratio,9.754717,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,164_6_JPG_jpg.rf.xS6a5MB0ckc3dLP1hBzP,3,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,164_8_JPG_jpg.rf.qdvLq6ao98hdg5Gx4g6v,4,crack,very_small_dimension,15.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,167_17_JPG_jpg.rf.tRF2qSWv43RYh6iIG74i,7,crack,very_small_dimension,12.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,201_1_JPG_jpg.rf.UIidK9CFKw5x1iq5nQS3,2,crack,extreme_aspect_ratio,9.754717,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
 test,201_20_JPG_jpg.rf.ITgcAr5fs2jUbquwFCOj,4,crack,very_small_area,0.000242,0.001,review,Vérifier si cette annotation correspond à un dommage réel.
-test,201_20_JPG_jpg.rf.ITgcAr5fs2jUbquwFCOj,4,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,201_20_JPG_jpg.rf.ITgcAr5fs2jUbquwFCOj,5,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,44_0_JPG_jpg.rf.gQYsuMh9NWOP28fmQs6k,2,crack,extreme_aspect_ratio,8.857143,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,44_11_JPG_jpg.rf.3JOEYpsud9DJEMpBWPSL,2,crack,extreme_aspect_ratio,9.4,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,44_12_JPG_jpg.rf.8JRNB6Kvdrq14UcG9YdM,2,crack,extreme_aspect_ratio,8.1,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,44_13_JPG_jpg.rf.sPnJ8MnlasVyFM3ahVJg,3,crack,extreme_aspect_ratio,9.764706,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,44_15_JPG_jpg.rf.mGJK0WtopcM6JtEwKc9E,2,crack,extreme_aspect_ratio,8.55,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,44_19_JPG_jpg.rf.uQq3dVO1pDf9zvop0d2P,3,crack,extreme_aspect_ratio,9.058824,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,44_19_JPG_jpg.rf.uQq3dVO1pDf9zvop0d2P,4,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,44_1_JPG_jpg.rf.40WNwkmMrobj9HQcvqce,2,crack,extreme_aspect_ratio,9.894737,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,44_22_JPG_jpg.rf.sAKifm9T4TD5RAScfgf1,2,crack,extreme_aspect_ratio,10.375,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,44_24_JPG_jpg.rf.5r5D97kqhQhUj6ic2OZ6,3,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,44_2_JPG_jpg.rf.A5escgxIjp2m0lP28YXZ,3,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,44_2_JPG_jpg.rf.A5escgxIjp2m0lP28YXZ,3,crack,extreme_aspect_ratio,10.428571,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,44_7_JPG_jpg.rf.oRAYPrWZDMWtGLZdVdpv,2,crack,very_small_dimension,9.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,44_7_JPG_jpg.rf.oRAYPrWZDMWtGLZdVdpv,3,crack,very_small_dimension,8.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,44_7_JPG_jpg.rf.oRAYPrWZDMWtGLZdVdpv,3,crack,extreme_aspect_ratio,9.25,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
-test,44_9_JPG_jpg.rf.7XOChuuCmnE5DhaE6ml2,3,crack,very_small_dimension,14.0,16,review,Vérifier la visibilité et la précision de la boîte.
-test,44_9_JPG_jpg.rf.7XOChuuCmnE5DhaE6ml2,3,crack,extreme_aspect_ratio,10.357143,8,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,201_20_JPG_jpg.rf.ITgcAr5fs2jUbquwFCOj,4,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,201_20_JPG_jpg.rf.ITgcAr5fs2jUbquwFCOj,5,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,44_0_JPG_jpg.rf.gQYsuMh9NWOP28fmQs6k,2,crack,extreme_aspect_ratio,8.857143,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,44_11_JPG_jpg.rf.3JOEYpsud9DJEMpBWPSL,2,crack,extreme_aspect_ratio,9.4,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,44_12_JPG_jpg.rf.8JRNB6Kvdrq14UcG9YdM,2,crack,extreme_aspect_ratio,8.1,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,44_13_JPG_jpg.rf.sPnJ8MnlasVyFM3ahVJg,3,crack,extreme_aspect_ratio,9.764706,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,44_15_JPG_jpg.rf.mGJK0WtopcM6JtEwKc9E,2,crack,extreme_aspect_ratio,8.55,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,44_19_JPG_jpg.rf.uQq3dVO1pDf9zvop0d2P,3,crack,extreme_aspect_ratio,9.058824,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,44_19_JPG_jpg.rf.uQq3dVO1pDf9zvop0d2P,4,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,44_1_JPG_jpg.rf.40WNwkmMrobj9HQcvqce,2,crack,extreme_aspect_ratio,9.894737,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,44_22_JPG_jpg.rf.sAKifm9T4TD5RAScfgf1,2,crack,extreme_aspect_ratio,10.375,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,44_24_JPG_jpg.rf.5r5D97kqhQhUj6ic2OZ6,3,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,44_2_JPG_jpg.rf.A5escgxIjp2m0lP28YXZ,3,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,44_2_JPG_jpg.rf.A5escgxIjp2m0lP28YXZ,3,crack,extreme_aspect_ratio,10.428571,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,44_7_JPG_jpg.rf.oRAYPrWZDMWtGLZdVdpv,2,crack,very_small_dimension,9.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,44_7_JPG_jpg.rf.oRAYPrWZDMWtGLZdVdpv,3,crack,very_small_dimension,8.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,44_7_JPG_jpg.rf.oRAYPrWZDMWtGLZdVdpv,3,crack,extreme_aspect_ratio,9.25,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
+test,44_9_JPG_jpg.rf.7XOChuuCmnE5DhaE6ml2,3,crack,very_small_dimension,14.0,16.0,review,Vérifier la visibilité et la précision de la boîte.
+test,44_9_JPG_jpg.rf.7XOChuuCmnE5DhaE6ml2,3,crack,extreme_aspect_ratio,10.357143,8.0,review,Vérifier si la boîte englobe une fissure ou une trace trop large.
 test,79_4_JPG_jpg.rf.J4iDK02K815228VIppn6,1-2,crack,high_overlap,0.743879,0.5,review,Vérifier si le chevauchement est légitime.
