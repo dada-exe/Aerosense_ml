@@ -1,0 +1,1579 @@
+#!/usr/bin/env python
+"""Point d'entrée unique AeroSense_ML.
+
+Ce fichier centralise :
+
+- le lancement de tous les scripts du dépôt (registre + sous-commandes) ;
+- le lancement de tous les tests unitaires du dossier ``tests/`` ;
+- les commandes du pipeline vision (validation, anomalies, groupes,
+  manifeste de split, contrôle de fuite).
+
+Exemples ::
+
+    python main.py scripts list
+    python main.py scripts run validate-annotations
+    python main.py scripts run audit-yolo
+    python main.py scripts run-all
+    python main.py tests list
+    python main.py tests run
+    python main.py tests run grouping split_builder
+    python main.py build-grouping
+    python main.py build-split-manifest
+    python main.py audit-dataset
+    python main.py review-annotations
+    python main.py build-dataset --version v3 --dry-run
+    python main.py params show
+    python main.py params check
+    python main.py --params params.yaml build-split-manifest
+
+Les paramètres par défaut des commandes du pipeline sont lus dans
+``params.yaml`` (racine du dépôt, surchargeable avec ``--params``). Les
+options de ligne de commande ont toujours priorité sur ``params.yaml``.
+
+Aucun script n'est modifié par ce lanceur. Les scripts marqués
+``protected`` ou ``heavy`` sont ignorés par ``scripts run-all`` sauf option
+explicite (``--include-protected`` / ``--include-heavy``) afin de ne jamais
+écraser un dataset historique ni lancer un entraînement par accident.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import json
+import os
+import re
+import subprocess
+import sys
+import unittest
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Callable, Sequence
+
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from ml.prefect.vision.params import (  # noqa: E402
+    ParamsError,
+    PipelineParams,
+    format_params,
+    load_params,
+)
+
+DEFAULT_PARAMS = ROOT / "params.yaml"
+DETECTOR_THRESHOLD_KEYS = (
+    "min_area_ratio",
+    "min_side_px",
+    "max_aspect_ratio",
+    "overlap_threshold",
+    "duplicate_threshold",
+)
+WORKSPACE = ROOT / "aerosence_workspace"
+DEFAULT_PROCESSED_VISION = ROOT / "data" / "processed" / "vision"
+DEFAULT_DATASET = (
+    DEFAULT_PROCESSED_VISION / "aircraft_damage_detection_v2"
+)
+DEFAULT_METADATA = ROOT / "data" / "metadata" / "vision"
+DEFAULT_PHYSICAL_GROUPS = DEFAULT_METADATA / "physical_groups.csv"
+DEFAULT_GROUPING_DECISIONS = DEFAULT_METADATA / "grouping_decisions.csv"
+DEFAULT_NEAR_DUPLICATES = (
+    WORKSPACE / "aircraft_image_audit" / "perceptual_duplicates.csv"
+)
+DEFAULT_MANIFEST = DEFAULT_METADATA / "split_manifest.csv"
+DEFAULT_CORRECTIONS_LOG = DEFAULT_METADATA / "annotation_corrections.csv"
+DEFAULT_GROUPING_REPORTS = ROOT / "runs" / "vision" / "grouping_audit"
+DEFAULT_AUDIT_REPORTS = ROOT / "runs" / "vision" / "dataset_audit"
+DEFAULT_REVIEW_REPORTS = ROOT / "runs" / "vision" / "annotation_review"
+DEFAULT_ANOMALY_CSV = (
+    ROOT / "runs" / "vision" / "anomaly_audit" / "annotation_anomalies.csv"
+)
+
+
+@dataclass(frozen=True)
+class ScriptSpec:
+    name: str
+    description: str
+    category: str
+    path: str | None = None
+    builtin: str | None = None
+    cwd: str | None = None
+    heavy: bool = False
+    protected: bool = False
+
+
+def _ws(filename: str) -> str:
+    return f"aerosence_workspace/{filename}"
+
+
+def _ws_script(filename: str) -> str:
+    return f"aerosence_workspace/scripts/{filename}"
+
+
+SCRIPTS: tuple[ScriptSpec, ...] = (
+    # ------------------------------------------------------------------
+    # Pipeline vision intégré (modules ml/prefect/vision)
+    # ------------------------------------------------------------------
+    ScriptSpec(
+        name="validate-annotations",
+        description=(
+            "Valide le format des annotations YOLO du dataset préparé (v2 par défaut)"
+        ),
+        category="pipeline",
+        builtin="validate-annotations",
+    ),
+    ScriptSpec(
+        name="detect-anomalies",
+        description=(
+            "Détecte les anomalies géométriques et exporte le CSV d'audit"
+        ),
+        category="pipeline",
+        builtin="detect-anomalies",
+    ),
+    ScriptSpec(
+        name="build-grouping",
+        description=(
+            "Construit les groupes physiques + quasi-doublons et écrit les "
+            "rapports de conflits/revue"
+        ),
+        category="pipeline",
+        builtin="build-grouping",
+    ),
+    ScriptSpec(
+        name="build-split-manifest",
+        description=(
+            "Construit le manifeste de split déterministe sans fuite de groupe"
+        ),
+        category="pipeline",
+        builtin="build-split-manifest",
+    ),
+    ScriptSpec(
+        name="check-split-manifest",
+        description="Vérifie qu'un manifeste de split ne contient aucune fuite",
+        category="pipeline",
+        builtin="check-split-manifest",
+    ),
+    ScriptSpec(
+        name="audit-dataset",
+        description=(
+            "Audite le manifeste, les distributions et les transitions "
+            "source -> split candidat"
+        ),
+        category="pipeline",
+        builtin="audit-dataset",
+    ),
+    ScriptSpec(
+        name="review-annotations",
+        description=(
+            "Construit la file de revue (structurel, géométrique, sémantique) et "
+            "le journal de correction"
+        ),
+        category="pipeline",
+        builtin="review-annotations",
+    ),
+    ScriptSpec(
+        name="build-dataset",
+        description=(
+            "Matérialise un manifeste validé dans une nouvelle version de "
+            "dataset (simulation avec --dry-run, n'écrase jamais l'existant)"
+        ),
+        category="pipeline",
+        builtin="build-dataset",
+    ),
+    # ------------------------------------------------------------------
+    # Scripts historiques à la racine
+    # ------------------------------------------------------------------
+    ScriptSpec(
+        name="audit-yolo",
+        description="Audit rapide du dataset YOLO brut (images, labels, classes)",
+        category="audit-raw",
+        path="audit_yolo.py",
+    ),
+    ScriptSpec(
+        name="inspect-yolo-formats",
+        description="Répartition des formats d'annotations du dataset brut",
+        category="audit-raw",
+        path="inspect_yolo_formats.py",
+    ),
+    ScriptSpec(
+        name="validate-yolo-annotations",
+        description="Valide les annotations du dataset brut (bbox/polygones)",
+        category="audit-raw",
+        path="validate_yolo_annotations.py",
+    ),
+    ScriptSpec(
+        name="legacy-test-annotation-validator",
+        description=(
+            "Ancien lanceur ad hoc de validation v2 (préférer validate-annotations "
+            "et les tests unitaires)"
+        ),
+        category="tests-legacy",
+        path="test_annotation_validator.py",
+    ),
+    ScriptSpec(
+        name="legacy-test-anomaly-detector",
+        description=(
+            "Ancien lanceur ad hoc d'anomalies v2 (préférer detect-anomalies "
+            "et les tests unitaires)"
+        ),
+        category="tests-legacy",
+        path="test_anomaly_detector.py",
+    ),
+    ScriptSpec(
+        name="train-yolo",
+        description="Entraînement baseline YOLO11n (long, GPU, écrit dans runs/)",
+        category="training",
+        path="ml/prefect/vision/train_yolo.py",
+        heavy=True,
+        protected=True,
+    ),
+    # ------------------------------------------------------------------
+    # Scripts historiques aerosence_workspace/
+    # ------------------------------------------------------------------
+    ScriptSpec(
+        name="prepare-aircraft-yolo",
+        description="Reconvertit le dataset brut vers aircraft_damage_detection",
+        category="dataset-legacy",
+        path=_ws("prepare_aircraft_yolo.py"),
+        cwd="aerosence_workspace",
+        protected=True,
+    ),
+    ScriptSpec(
+        name="build-yolo-dataset",
+        description="Reconstruit aircraft_damage_detection_v2 depuis le manifeste legacy",
+        category="dataset-legacy",
+        path=_ws("build_yolo_dataset.py"),
+        cwd="aerosence_workspace",
+        protected=True,
+    ),
+    ScriptSpec(
+        name="prepare-grouped-split",
+        description="Ancien regroupement heuristique + pHash (sans groupes physiques)",
+        category="grouping-legacy",
+        path=_ws("prepare_grouped_split.py"),
+        cwd="aerosence_workspace",
+        protected=True,
+    ),
+    ScriptSpec(
+        name="optimize-grouped-split",
+        description="Ancienne optimisation aléatoire de la répartition par groupes",
+        category="grouping-legacy",
+        path=_ws("optimize_grouped_split.py"),
+        cwd="aerosence_workspace",
+        protected=True,
+    ),
+    ScriptSpec(
+        name="audit-perceptual-duplicates",
+        description="Calcule les quasi-doublons pHash (comparaison de toutes les paires)",
+        category="audit-vision",
+        path=_ws("audit_perceptual_duplicates.py"),
+        cwd="aerosence_workspace",
+        heavy=True,
+    ),
+    ScriptSpec(
+        name="audit-aircraft-images",
+        description="Audit des images et labels du dataset préparé",
+        category="audit-vision",
+        path=_ws("audit_aircraft_images.py"),
+        cwd="aerosence_workspace",
+    ),
+    ScriptSpec(
+        name="audit-repeated-aircraft-images",
+        description="Audit des images répétées / proches",
+        category="audit-vision",
+        path=_ws("audit_repeated_aircraft_images.py"),
+        cwd="aerosence_workspace",
+        heavy=True,
+    ),
+    ScriptSpec(
+        name="audit-aircraft-group-classes",
+        description="Distribution des classes par groupe d'images",
+        category="audit-vision",
+        path=_ws("audit_aircraft_group_classes.py"),
+        cwd="aerosence_workspace",
+    ),
+    ScriptSpec(
+        name="analyze-aircraft-filename-groups",
+        description="Analyse les groupes déduits des noms de fichiers",
+        category="audit-vision",
+        path=_ws("analyze_aircraft_filename_groups.py"),
+        cwd="aerosence_workspace",
+    ),
+    ScriptSpec(
+        name="find-exact-duplicates",
+        description="Recherche les doublons binaires exacts",
+        category="audit-vision",
+        path=_ws("find_exact_duplicates.py"),
+        cwd="aerosence_workspace",
+    ),
+    ScriptSpec(
+        name="generate-cross-split-sheets",
+        description="Génère les planches de comparaison entre splits",
+        category="audit-vision",
+        path=_ws("generate_cross_split_sheets.py"),
+        cwd="aerosence_workspace",
+    ),
+    ScriptSpec(
+        name="inspect-aircraft-groups",
+        description="Génère des aperçus des groupes d'images",
+        category="audit-vision",
+        path=_ws("inspect_aircraft_groups.py"),
+        cwd="aerosence_workspace",
+    ),
+    ScriptSpec(
+        name="inspect-aircraft-source-groups",
+        description="Inspecte les groupes source (noms de fichiers)",
+        category="audit-vision",
+        path=_ws("inspect_aircraft_source_groups.py"),
+        cwd="aerosence_workspace",
+    ),
+    ScriptSpec(
+        name="inspect-similar-pair-labels",
+        description="Compare les labels d'une paire d'images similaires",
+        category="audit-vision",
+        path=_ws("inspect_similar_pair_labels.py"),
+        cwd="aerosence_workspace",
+    ),
+    ScriptSpec(
+        name="inspect-unmatched-aircraft-names",
+        description="Liste les noms d'images non reconnus par l'heuristique",
+        category="audit-vision",
+        path=_ws("inspect_unmatched_aircraft_names.py"),
+        cwd="aerosence_workspace",
+    ),
+    ScriptSpec(
+        name="preview-cross-split-pairs",
+        description="Aperçus des paires d'images entre splits",
+        category="audit-vision",
+        path=_ws("preview_cross_split_pairs.py"),
+        cwd="aerosence_workspace",
+    ),
+    ScriptSpec(
+        name="preview-suspicious-aircraft-pairs",
+        description="Aperçus des paires suspectes",
+        category="audit-vision",
+        path=_ws("preview_suspicious_aircraft_pairs.py"),
+        cwd="aerosence_workspace",
+    ),
+    ScriptSpec(
+        name="summarize-perceptual-duplicates",
+        description="Résumé des quasi-doublons pHash",
+        category="audit-vision",
+        path=_ws("summarize_perceptual_duplicates.py"),
+        cwd="aerosence_workspace",
+    ),
+    ScriptSpec(
+        name="verify-cross-split-duplicates",
+        description="Vérification des doublons entre splits",
+        category="audit-vision",
+        path=_ws("verify_cross_split_duplicates.py"),
+        cwd="aerosence_workspace",
+        heavy=True,
+    ),
+    ScriptSpec(
+        name="visualize-aircraft-yolo",
+        description="Génère des aperçus annotés du dataset",
+        category="visualization",
+        path=_ws("visualize_aircraft_yolo.py"),
+        cwd="aerosence_workspace",
+    ),
+    # ------------------------------------------------------------------
+    # Scripts ciblés aerosence_workspace/scripts/
+    # ------------------------------------------------------------------
+    ScriptSpec(
+        name="analyze-annotation-overlaps",
+        description="Analyse les chevauchements d'annotations d'une image",
+        category="audit-annotations",
+        path=_ws_script("analyze_annotation_overlaps.py"),
+    ),
+    ScriptSpec(
+        name="compare-img-2911-annotations",
+        description="Compare les annotations des trois variantes IMG_2911",
+        category="audit-annotations",
+        path=_ws_script("compare_img_2911_annotations.py"),
+    ),
+    ScriptSpec(
+        name="inspect-suspicious-annotations",
+        description="Inspecte visuellement les annotations suspectes",
+        category="audit-annotations",
+        path=_ws_script("inspect_suspicious_annotations.py"),
+    ),
+    ScriptSpec(
+        name="compare-img-2911-variants",
+        description="Comparaison visuelle (pHash/SSIM) des variantes IMG_2911",
+        category="audit-registration",
+        path=_ws_script("compare_img_2911_variants.py"),
+    ),
+    ScriptSpec(
+        name="register-img-2911-sift",
+        description="Recalage SIFT des variantes IMG_2911",
+        category="audit-registration",
+        path=_ws_script("register_img_2911_sift.py"),
+    ),
+    ScriptSpec(
+        name="register-img-2911-variants",
+        description="Recalage ORB des variantes IMG_2911",
+        category="audit-registration",
+        path=_ws_script("register_img_2911_variants.py"),
+    ),
+)
+
+SCRIPTS_BY_NAME = {spec.name: spec for spec in SCRIPTS}
+if len(SCRIPTS_BY_NAME) != len(SCRIPTS):
+    raise RuntimeError("Noms de scripts dupliqués dans le registre main.py")
+
+
+# ----------------------------------------------------------------------
+# Helpers chemins
+# ----------------------------------------------------------------------
+def _resolve_dataset(value: str | None) -> Path:
+    return Path(value).expanduser() if value else DEFAULT_DATASET
+
+
+def _resolve_optional_path(value: str | None) -> Path | None:
+    if value is None:
+        return None
+    value = str(value).strip()
+    if not value or value.lower() in {"none", "null", "-"}:
+        return None
+    return Path(value).expanduser()
+
+
+def _namespace_params(args: argparse.Namespace) -> PipelineParams:
+    params = getattr(args, "_params", None)
+    if params is None:
+        params = load_params(DEFAULT_PARAMS)
+        args._params = params
+    return params
+
+
+def _path_default(params: PipelineParams, key: str) -> str:
+    resolved = params.path(key)
+    return str(resolved) if resolved is not None else ""
+
+
+def _detector_thresholds(params: PipelineParams) -> dict[str, float]:
+    return {
+        key: float(params.value(f"anomaly_detector.{key}"))
+        for key in DETECTOR_THRESHOLD_KEYS
+    }
+
+
+# ----------------------------------------------------------------------
+# Commandes du pipeline vision
+# ----------------------------------------------------------------------
+def cmd_validate_annotations(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.annotation_validator import (
+        AnnotationValidator,
+        print_report,
+    )
+
+    dataset = _resolve_dataset(args.dataset)
+    if not dataset.is_dir():
+        print(f"ERREUR : dataset introuvable : {dataset}")
+        return 2
+
+    validator = AnnotationValidator(dataset)
+    try:
+        reports = validator.validate_dataset()
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+
+    for report in reports:
+        print_report(report)
+
+    errors = sum(
+        1
+        for report in reports
+        for issue in report.issues
+        if issue.severity == "error"
+    )
+    total_images = sum(report.images for report in reports)
+    total_annotations = sum(report.annotations for report in reports)
+    print(
+        f"\nTOTAL : {total_images} images, {total_annotations} annotations, "
+        f"{errors} erreur(s) structurelle(s)."
+    )
+    print("Validation structurelle :", "OK" if errors == 0 else "ECHEC")
+    return 0 if errors == 0 else 1
+
+
+def cmd_detect_anomalies(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.anomaly_detector import AnnotationAnomalyDetector
+
+    dataset = _resolve_dataset(args.dataset)
+    if not dataset.is_dir():
+        print(f"ERREUR : dataset introuvable : {dataset}")
+        return 2
+
+    params = _namespace_params(args)
+    output = (
+        Path(args.output).expanduser() if args.output else DEFAULT_ANOMALY_CSV
+    )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    detector = AnnotationAnomalyDetector(
+        dataset, **_detector_thresholds(params)
+    )
+    try:
+        anomalies = detector.analyze_dataset()
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    detector.export_csv(output)
+
+    print("\n========== DETECTION D'ANOMALIES GEOMETRIQUES ==========")
+    print(f"Anomalies détectées : {len(anomalies)}")
+    print("\nRépartition par type :")
+    for name, count in sorted(
+        Counter(a.anomaly_type for a in anomalies).items()
+    ):
+        print(f"{name:25s}: {count}")
+    print("\nRépartition par split :")
+    for name, count in sorted(Counter(a.split for a in anomalies).items()):
+        print(f"{name:10s}: {count}")
+    print(f"\nRapport CSV : {output.resolve()}")
+    return 0
+
+
+def _grouping_from_args(args: argparse.Namespace):
+    from ml.prefect.vision.grouping import build_grouping
+
+    return build_grouping(
+        dataset_path=_resolve_dataset(args.dataset),
+        near_duplicates_csv=_resolve_optional_path(args.near_duplicates),
+        physical_groups_csv=_resolve_optional_path(args.physical_groups),
+        grouping_decisions_csv=_resolve_optional_path(args.grouping_decisions),
+        near_duplicate_max_distance=args.near_duplicate_max_distance,
+        use_filename_heuristic=bool(
+            getattr(args, "filename_heuristic", True)
+        ),
+    )
+
+
+def cmd_build_grouping(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.grouping import (
+        GroupingError,
+        export_grouping_reports,
+        summarize_grouping,
+    )
+
+    try:
+        result = _grouping_from_args(args)
+    except (FileNotFoundError, ValueError, GroupingError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+
+    output_dir = (
+        Path(args.output_dir).expanduser()
+        if args.output_dir
+        else DEFAULT_GROUPING_REPORTS
+    )
+    paths = export_grouping_reports(result, output_dir)
+    print(summarize_grouping(result))
+    print("\nRapports générés :")
+    for label, path in paths.items():
+        print(f"  {label:10s}: {path.resolve()}")
+    return 1 if result.error_conflicts else 0
+
+
+def cmd_build_split_manifest(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.grouping import GroupingError, summarize_grouping
+    from ml.prefect.vision.split_builder import (
+        GroupingMetadataError,
+        SplitError,
+        SplitParameters,
+        build_split_manifest,
+        export_split_manifest,
+        format_split_report,
+    )
+
+    params = _namespace_params(args)
+    try:
+        grouping = _grouping_from_args(args)
+    except (FileNotFoundError, ValueError, GroupingError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+
+    try:
+        parameters = SplitParameters(
+            ratios=dict(params.value("split.ratios")),
+            seed=args.seed,
+            restarts=args.restarts,
+            max_iterations=args.max_iterations,
+        )
+        build = build_split_manifest(grouping, parameters)
+    except GroupingMetadataError as exc:
+        print(f"ERREUR : {exc}")
+        print(summarize_grouping(grouping))
+        return 1
+    except (SplitError, ValueError) as exc:
+        print(f"ERREUR : {exc}")
+        return 1
+
+    output = Path(args.output).expanduser() if args.output else DEFAULT_MANIFEST
+    summary_path = (
+        Path(args.summary).expanduser() if args.summary else None
+    )
+    summary = export_split_manifest(build, output, summary_path)
+    print(format_split_report(build))
+
+    if grouping.source_leaks:
+        print(
+            f"\nNote : le dataset source contient {len(grouping.source_leaks)} "
+            "groupe(s) déjà à cheval sur plusieurs splits ; ils sont réunis "
+            "dans un seul split du nouveau manifeste."
+        )
+    print(f"\nManifeste : {output.resolve()}")
+    print(f"Résumé    : {(summary_path or output.with_name(output.stem + '_summary.json')).resolve()}")
+    print(f"SHA-256   : {summary['manifest_sha256']}")
+    return 0
+
+
+def cmd_check_split_manifest(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.split_builder import (
+        read_manifest,
+        validate_manifest,
+    )
+
+    path = Path(args.manifest).expanduser() if args.manifest else DEFAULT_MANIFEST
+    try:
+        rows = read_manifest(path)
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+
+    report = validate_manifest(rows)
+    print(f"Manifeste : {path.resolve()}")
+    print(f"Images    : {report.images}")
+    print(f"Groupes   : {report.groups}")
+    print(f"Erreurs   : {len(report.errors)}")
+    print(f"Avertissements : {len(report.warnings)}")
+    for error in report.errors[:20]:
+        print(f"  [ERREUR] {error}")
+    for warning in report.warnings[:20]:
+        print(f"  [AVERTISSEMENT] {warning}")
+    if report.is_valid:
+        print("Contrôle de fuite : OK")
+    else:
+        print("Contrôle de fuite : ECHEC")
+    return 0 if report.is_valid else 1
+
+
+def cmd_audit_dataset(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.dataset_audit import (
+        DatasetAuditError,
+        audit_dataset,
+        export_audit_reports,
+        summarize_audit,
+    )
+
+    dataset = _resolve_dataset(args.dataset)
+    manifest = Path(args.manifest).expanduser() if args.manifest else DEFAULT_MANIFEST
+    summary = (
+        Path(args.summary).expanduser()
+        if getattr(args, "summary", None)
+        else None
+    )
+    params = _namespace_params(args)
+    try:
+        result = audit_dataset(
+            dataset,
+            manifest,
+            summary_path=summary,
+            target_ratios=dict(params.value("audit.target_ratios")),
+        )
+    except (FileNotFoundError, ValueError, DatasetAuditError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+
+    output_dir = (
+        Path(args.output_dir).expanduser()
+        if getattr(args, "output_dir", None)
+        else DEFAULT_AUDIT_REPORTS
+    )
+    try:
+        paths = export_audit_reports(result, output_dir)
+    except OSError as exc:
+        print(f"ERREUR d'écriture des rapports : {exc}")
+        return 2
+
+    print(summarize_audit(result))
+    print("\nRapports générés :")
+    for label, path in paths.items():
+        print(f"  {label:13s}: {path.resolve()}")
+    return 0 if result.is_valid else 1
+
+
+def cmd_review_annotations(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.annotation_review import (
+        AnnotationReviewError,
+        build_annotation_review,
+        export_review_reports,
+        summarize_review,
+    )
+
+    dataset = _resolve_dataset(args.dataset)
+    manifest = Path(args.manifest).expanduser() if args.manifest else DEFAULT_MANIFEST
+    corrections = (
+        Path(args.corrections).expanduser()
+        if getattr(args, "corrections", None)
+        else DEFAULT_CORRECTIONS_LOG
+    )
+    output_dir = (
+        Path(args.output_dir).expanduser()
+        if getattr(args, "output_dir", None)
+        else DEFAULT_REVIEW_REPORTS
+    )
+    params = _namespace_params(args)
+    try:
+        result = build_annotation_review(
+            dataset,
+            manifest_path=manifest,
+            corrections_path=corrections,
+            ensure_correction_log=bool(getattr(args, "create_log", True)),
+            detector_thresholds=_detector_thresholds(params),
+        )
+    except (FileNotFoundError, ValueError, AnnotationReviewError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+
+    try:
+        paths = export_review_reports(result, output_dir)
+    except OSError as exc:
+        print(f"ERREUR d'écriture des rapports : {exc}")
+        return 2
+
+    print(summarize_review(result))
+    print("\nRapports générés :")
+    for label, path in paths.items():
+        print(f"  {label:13s}: {path.resolve()}")
+    return 0
+
+
+def _resolve_build_target(
+    args: argparse.Namespace,
+    params: PipelineParams,
+) -> Path:
+    if getattr(args, "output", None):
+        return Path(args.output).expanduser()
+    version = getattr(args, "version", None)
+    if not version:
+        raise ValueError(
+            "Préciser --version v3 (ou supérieur) ou --output <dossier>."
+        )
+    match = re.fullmatch(r"v(\d+)", str(version).strip())
+    if match is None:
+        raise ValueError(
+            f"Version invalide : {version!r} (format attendu : v3, v4, ...)."
+        )
+    number = int(match.group(1))
+    if number < 3:
+        raise ValueError(
+            f"La version v{number} est historique et immuable "
+            "(v1 et v2 ne doivent jamais être écrasées)."
+        )
+    processed_vision = params.path("paths.processed_vision")
+    if processed_vision is None:
+        raise ValueError("paths.processed_vision est obligatoire.")
+    return processed_vision / f"aircraft_damage_detection_v{number}"
+
+
+def cmd_build_dataset(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.dataset_builder import (
+        DatasetBuildError,
+        build_dataset,
+        summarize_build,
+    )
+    from ml.prefect.vision.grouping import GroupingError
+
+    params = _namespace_params(args)
+    source = _resolve_dataset(args.dataset)
+    manifest = Path(args.manifest).expanduser() if args.manifest else DEFAULT_MANIFEST
+    summary = (
+        Path(args.summary).expanduser()
+        if getattr(args, "summary", None)
+        else None
+    )
+    try:
+        target = _resolve_build_target(args, params)
+    except ValueError as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+
+    try:
+        result = build_dataset(
+            source,
+            manifest,
+            target,
+            summary_path=summary,
+            dry_run=bool(getattr(args, "dry_run", False)),
+        )
+    except (FileNotFoundError, ValueError, GroupingError, DatasetBuildError, OSError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+
+    print(summarize_build(result))
+    if not result.is_valid:
+        return 1
+    if result.dry_run:
+        return 0
+    return 0 if result.target_created else 1
+
+
+def _add_dataset_argument(
+    parser: argparse.ArgumentParser, params: PipelineParams
+) -> None:
+    parser.add_argument(
+        "--dataset",
+        default=_path_default(params, "paths.dataset"),
+        help=(
+            "Dataset YOLO préparé (défaut params.yaml paths.dataset : "
+            f"{params.path('paths.dataset')})"
+        ),
+    )
+
+
+def _add_grouping_arguments(
+    parser: argparse.ArgumentParser, params: PipelineParams
+) -> None:
+    _add_dataset_argument(parser, params)
+    parser.add_argument(
+        "--near-duplicates",
+        default=_path_default(params, "paths.near_duplicates"),
+        help=(
+            "CSV des quasi-doublons pHash (défaut params.yaml "
+            "paths.near_duplicates ; passer 'none' pour désactiver)"
+        ),
+    )
+    parser.add_argument(
+        "--physical-groups",
+        default=_path_default(params, "paths.physical_groups"),
+        help=(
+            "CSV des groupes physiques (défaut params.yaml "
+            "paths.physical_groups ; passer 'none' pour désactiver)"
+        ),
+    )
+    parser.add_argument(
+        "--grouping-decisions",
+        default=_path_default(params, "paths.grouping_decisions"),
+        help=(
+            "CSV des décisions manuelles par paire (défaut params.yaml "
+            "paths.grouping_decisions ; passer 'none' pour désactiver)"
+        ),
+    )
+    parser.add_argument(
+        "--near-duplicate-max-distance",
+        type=int,
+        default=int(params.value("grouping.near_duplicate_max_distance")),
+        help=(
+            "Distance de Hamming pHash maximale pour un quasi-doublon "
+            "(défaut params.yaml grouping.near_duplicate_max_distance)"
+        ),
+    )
+    parser.add_argument(
+        "--filename-heuristic",
+        action=argparse.BooleanOptionalAction,
+        default=bool(params.value("grouping.use_filename_heuristic")),
+        help=(
+            "Active/désactive le regroupement par identifiant dans le nom "
+            "de fichier (défaut params.yaml grouping.use_filename_heuristic)"
+        ),
+    )
+
+
+def _add_grouping_output_argument(
+    parser: argparse.ArgumentParser, params: PipelineParams
+) -> None:
+    parser.add_argument(
+        "--output-dir",
+        default=_path_default(params, "paths.grouping_reports"),
+        help=(
+            "Dossier des rapports (défaut params.yaml "
+            "paths.grouping_reports)"
+        ),
+    )
+
+
+def _add_build_grouping_arguments(
+    parser: argparse.ArgumentParser, params: PipelineParams
+) -> None:
+    _add_grouping_arguments(parser, params)
+    _add_grouping_output_argument(parser, params)
+
+
+def _add_build_split_arguments(
+    parser: argparse.ArgumentParser, params: PipelineParams
+) -> None:
+    _add_grouping_arguments(parser, params)
+    parser.add_argument(
+        "--output",
+        default=_path_default(params, "paths.manifest"),
+        help="Manifeste CSV de sortie (défaut params.yaml paths.manifest)",
+    )
+    parser.add_argument(
+        "--summary",
+        default=_path_default(params, "paths.summary") or None,
+        help=(
+            "Résumé JSON de sortie (défaut params.yaml paths.summary ; "
+            "null => <manifeste>_summary.json)"
+        ),
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=int(params.value("split.seed")),
+        help="Graine de l'optimisation (défaut params.yaml split.seed)",
+    )
+    parser.add_argument(
+        "--restarts",
+        type=int,
+        default=int(params.value("split.restarts")),
+        help="Nombre de redémarrages (défaut params.yaml split.restarts)",
+    )
+    parser.add_argument(
+        "--max-iterations",
+        type=int,
+        default=int(params.value("split.max_iterations")),
+        help=(
+            "Itérations maximales par redémarrage "
+            "(défaut params.yaml split.max_iterations)"
+        ),
+    )
+
+
+def _add_check_split_arguments(
+    parser: argparse.ArgumentParser, params: PipelineParams
+) -> None:
+    parser.add_argument(
+        "--manifest",
+        default=_path_default(params, "paths.manifest"),
+        help="Manifeste CSV à vérifier (défaut params.yaml paths.manifest)",
+    )
+
+
+def _add_audit_dataset_arguments(
+    parser: argparse.ArgumentParser, params: PipelineParams
+) -> None:
+    _add_dataset_argument(parser, params)
+    parser.add_argument(
+        "--manifest",
+        default=_path_default(params, "paths.manifest"),
+        help="Manifeste CSV à auditer (défaut params.yaml paths.manifest)",
+    )
+    parser.add_argument(
+        "--summary",
+        default=_path_default(params, "paths.summary") or None,
+        help=(
+            "Résumé JSON à contrôler (défaut params.yaml paths.summary ; "
+            "null => <manifeste>_summary.json s'il existe)"
+        ),
+    )
+    parser.add_argument(
+        "--output-dir",
+        default=_path_default(params, "paths.audit_reports"),
+        help="Dossier des rapports (défaut params.yaml paths.audit_reports)",
+    )
+
+
+def _add_review_annotations_arguments(
+    parser: argparse.ArgumentParser, params: PipelineParams
+) -> None:
+    _add_dataset_argument(parser, params)
+    parser.add_argument(
+        "--manifest",
+        default=_path_default(params, "paths.manifest"),
+        help=(
+            "Manifeste CSV de référence (défaut params.yaml paths.manifest)"
+        ),
+    )
+    parser.add_argument(
+        "--corrections",
+        default=_path_default(params, "paths.annotation_corrections"),
+        help=(
+            "Journal CSV des corrections humaines (défaut params.yaml "
+            "paths.annotation_corrections ; jamais modifié s'il existe)"
+        ),
+    )
+    parser.add_argument(
+        "--output-dir",
+        default=_path_default(params, "paths.review_reports"),
+        help="Dossier des rapports (défaut params.yaml paths.review_reports)",
+    )
+    parser.add_argument(
+        "--create-log",
+        action=argparse.BooleanOptionalAction,
+        default=bool(params.value("review.create_correction_log")),
+        help=(
+            "Crée le journal de correction s'il est absent "
+            "(défaut params.yaml review.create_correction_log)"
+        ),
+    )
+
+
+def _add_build_dataset_arguments(
+    parser: argparse.ArgumentParser, params: PipelineParams
+) -> None:
+    _add_dataset_argument(parser, params)
+    parser.add_argument(
+        "--manifest",
+        default=_path_default(params, "paths.manifest"),
+        help="Manifeste CSV validé (défaut params.yaml paths.manifest)",
+    )
+    parser.add_argument(
+        "--summary",
+        default=_path_default(params, "paths.summary") or None,
+        help=(
+            "Résumé JSON du manifeste (défaut params.yaml paths.summary ; "
+            "null => <manifeste>_summary.json s'il existe)"
+        ),
+    )
+    target_group = parser.add_mutually_exclusive_group()
+    version = params.value("build_dataset.version")
+    output = params.path("build_dataset.output")
+    target_group.add_argument(
+        "--version",
+        default=str(version) if version else None,
+        help=(
+            "Nouvelle version à créer (ex. v3) sous "
+            f"{params.path('paths.processed_vision')}; v1 et v2 sont refusées "
+            "(défaut params.yaml build_dataset.version)"
+        ),
+    )
+    target_group.add_argument(
+        "--output",
+        default=str(output) if output else None,
+        help=(
+            "Dossier cible explicite (doit ne pas exister ; défaut "
+            "params.yaml build_dataset.output)"
+        ),
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Contrôle tout le plan sans écrire aucun fichier",
+    )
+
+
+def _add_detect_anomalies_arguments(
+    parser: argparse.ArgumentParser, params: PipelineParams
+) -> None:
+    _add_dataset_argument(parser, params)
+    parser.add_argument(
+        "--output",
+        default=_path_default(params, "paths.anomaly_csv"),
+        help="CSV de sortie (défaut params.yaml paths.anomaly_csv)",
+    )
+
+
+BUILTIN_SPECS: dict[
+    str,
+    tuple[
+        str,
+        Callable[[argparse.ArgumentParser, PipelineParams], None],
+        Callable[[argparse.Namespace], int],
+    ],
+] = {
+    "validate-annotations": (
+        "Valide structurellement les annotations YOLO du dataset préparé",
+        _add_dataset_argument,
+        cmd_validate_annotations,
+    ),
+    "detect-anomalies": (
+        "Détecte les anomalies géométriques des annotations",
+        _add_detect_anomalies_arguments,
+        cmd_detect_anomalies,
+    ),
+    "build-grouping": (
+        "Construit les groupes physiques + quasi-doublons et les rapports d'audit",
+        _add_build_grouping_arguments,
+        cmd_build_grouping,
+    ),
+    "build-split-manifest": (
+        "Construit le manifeste de split déterministe sans fuite de groupe",
+        _add_build_split_arguments,
+        cmd_build_split_manifest,
+    ),
+    "check-split-manifest": (
+        "Vérifie qu'un manifeste de split ne contient aucune fuite",
+        _add_check_split_arguments,
+        cmd_check_split_manifest,
+    ),
+    "audit-dataset": (
+        "Audite le manifeste, les distributions et les transitions source -> candidat",
+        _add_audit_dataset_arguments,
+        cmd_audit_dataset,
+    ),
+    "review-annotations": (
+        "Construit la file de revue des annotations et le journal de correction",
+        _add_review_annotations_arguments,
+        cmd_review_annotations,
+    ),
+    "build-dataset": (
+        "Matérialise un manifeste validé dans une nouvelle version de dataset",
+        _add_build_dataset_arguments,
+        cmd_build_dataset,
+    ),
+}
+
+
+def build_builtin_parser(
+    name: str, params: PipelineParams | None = None
+) -> argparse.ArgumentParser:
+    effective = params if params is not None else load_params(DEFAULT_PARAMS)
+    description, add_arguments, _ = BUILTIN_SPECS[name]
+    parser = argparse.ArgumentParser(
+        prog=f"main.py {name}", description=description
+    )
+    add_arguments(parser, effective)
+    return parser
+
+
+# ----------------------------------------------------------------------
+# Lancement des scripts
+# ----------------------------------------------------------------------
+def _launch_spec(
+    spec: ScriptSpec,
+    extra_args: Sequence[str],
+    params: PipelineParams | None = None,
+) -> int:
+    effective = params if params is not None else load_params(DEFAULT_PARAMS)
+    if spec.builtin:
+        parser = build_builtin_parser(spec.builtin, effective)
+        try:
+            namespace = parser.parse_args(list(extra_args))
+        except SystemExit as exc:
+            return int(exc.code or 0)
+        namespace._params = effective
+        try:
+            return int(BUILTIN_SPECS[spec.builtin][2](namespace))
+        except KeyboardInterrupt:
+            print("\nInterrompu par l'utilisateur.")
+            return 130
+
+    assert spec.path is not None
+    script_path = ROOT / spec.path
+    if not script_path.is_file():
+        print(f"ERREUR : script introuvable : {script_path}")
+        return 2
+
+    cmd = [sys.executable, str(script_path), *extra_args]
+    cwd = ROOT / spec.cwd if spec.cwd else ROOT
+    env = os.environ.copy()
+    python_path = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = (
+        str(ROOT) + (os.pathsep + python_path if python_path else "")
+    )
+    env.setdefault("PYTHONUTF8", "1")
+    print(f"> [{spec.name}] {spec.path}" + (f" {' '.join(extra_args)}" if extra_args else ""))
+    print(f"  cwd : {cwd}")
+    try:
+        completed = subprocess.run(cmd, cwd=str(cwd), env=env)
+    except KeyboardInterrupt:
+        print("\nInterrompu par l'utilisateur.")
+        return 130
+    return completed.returncode
+
+
+def _print_scripts(specs: Sequence[ScriptSpec]) -> None:
+    if not specs:
+        print("Aucun script ne correspond au filtre.")
+        return
+    width = max(len(spec.name) for spec in specs)
+    cat_width = max(len(spec.category) for spec in specs)
+    print(f"{'NOM':<{width}}  {'CATEGORIE':<{cat_width}}  DRAPEAUX    DESCRIPTION")
+    print("-" * (width + cat_width + 60))
+    for spec in specs:
+        flags = []
+        if spec.heavy:
+            flags.append("heavy")
+        if spec.protected:
+            flags.append("protected")
+        flag_text = ",".join(flags) if flags else "-"
+        print(
+            f"{spec.name:<{width}}  {spec.category:<{cat_width}}  "
+            f"{flag_text:<10}  {spec.description}"
+        )
+
+
+def cmd_scripts_list(args: argparse.Namespace) -> int:
+    specs = SCRIPTS
+    if args.category:
+        specs = [s for s in specs if s.category == args.category]
+    _print_scripts(specs)
+    print(
+        "\nNote : les scripts 'heavy' et 'protected' ne sont pas lancés par "
+        "defaut avec 'scripts run-all'. Utilisez --include-heavy / "
+        "--include-protected pour les inclure."
+    )
+    return 0
+
+
+def cmd_scripts_run(args: argparse.Namespace) -> int:
+    spec = SCRIPTS_BY_NAME.get(args.name)
+    if spec is None:
+        print(f"ERREUR : script inconnu : {args.name}")
+        print("Utilisez 'python main.py scripts list' pour voir les noms.")
+        return 2
+    extra = list(args.args)
+    if extra and extra[0] == "--":
+        extra = extra[1:]
+    return _launch_spec(spec, extra, _namespace_params(args))
+
+
+def cmd_scripts_run_all(args: argparse.Namespace) -> int:
+    params = _namespace_params(args)
+    specs = SCRIPTS
+    if args.category:
+        specs = [s for s in specs if s.category == args.category]
+
+    selected: list[ScriptSpec] = []
+    skipped: list[tuple[ScriptSpec, str]] = []
+    for spec in specs:
+        reasons = []
+        if spec.heavy and not args.include_heavy:
+            reasons.append("heavy")
+        if spec.protected and not args.include_protected:
+            reasons.append("protected")
+        if reasons:
+            skipped.append((spec, ",".join(reasons)))
+        else:
+            selected.append(spec)
+
+    print("=" * 62)
+    print("EXECUTION DES SCRIPTS - AEROSENSE ML")
+    print("=" * 62)
+    print(f"Sélectionnés : {len(selected)} | Ignorés : {len(skipped)}")
+    for spec, reason in skipped:
+        print(f"  [IGNORE:{reason}] {spec.name}")
+    if args.dry_run:
+        print("\nMode --dry-run : aucun script exécuté.")
+        for spec in selected:
+            print(f"  [A_EXECUTER] {spec.name}")
+        return 0
+
+    results: list[tuple[str, int]] = []
+    for index, spec in enumerate(selected, start=1):
+        print("\n" + "=" * 62)
+        print(f"[{index}/{len(selected)}] {spec.name} - {spec.description}")
+        print("=" * 62)
+        code = _launch_spec(spec, [], params)
+        results.append((spec.name, code))
+        print(f"--> code de sortie : {code}")
+
+    failures = [(name, code) for name, code in results if code != 0]
+    print("\n" + "=" * 62)
+    print("SYNTHESE")
+    print("=" * 62)
+    print(f"Réussis : {len(results) - len(failures)}/{len(results)}")
+    for name, code in failures:
+        print(f"  [ECHEC] {name} (code {code})")
+    return 0 if not failures else 1
+
+
+# ----------------------------------------------------------------------
+# Tests unitaires
+# ----------------------------------------------------------------------
+def _test_module_names() -> list[str]:
+    tests_dir = ROOT / "tests"
+    if not tests_dir.is_dir():
+        return []
+    return sorted(
+        path.stem[len("test_"):]
+        for path in tests_dir.glob("test_*.py")
+        if path.is_file()
+    )
+
+
+def _load_test_suite(names: Sequence[str], pattern: str = "test_*.py"):
+    loader = unittest.TestLoader()
+    tests_dir = ROOT / "tests"
+    if not tests_dir.is_dir():
+        raise FileNotFoundError(f"Dossier de tests introuvable : {tests_dir}")
+
+    if not names:
+        return loader.discover(
+            str(tests_dir),
+            pattern=pattern,
+            top_level_dir=str(ROOT),
+        )
+
+    suite = unittest.TestSuite()
+    for raw_name in names:
+        module_short = raw_name.strip()
+        if module_short.endswith(".py"):
+            module_short = module_short[:-3]
+        if module_short.startswith("test_"):
+            module_short = module_short[len("test_"):]
+        module_name = f"tests.test_{module_short}"
+        try:
+            module = importlib.import_module(module_name)
+        except ModuleNotFoundError as exc:
+            raise ValueError(
+                f"Module de test introuvable : {module_name} ({exc})"
+            ) from exc
+        suite.addTests(loader.loadTestsFromModule(module))
+    return suite
+
+
+def cmd_tests_list(args: argparse.Namespace) -> int:
+    names = _test_module_names()
+    if not names:
+        print("Aucun test trouvé dans tests/.")
+        return 0
+    print("Tests unitaires disponibles (dossier tests/) :")
+    for name in names:
+        module = importlib.import_module(f"tests.test_{name}")
+        doc = (module.__doc__ or "").strip().splitlines()
+        summary = doc[0] if doc else ""
+        print(f"  - {name:<24} {summary}")
+    print("\nLancement : python main.py tests run [noms...]")
+    return 0
+
+
+def cmd_tests_run(args: argparse.Namespace) -> int:
+    try:
+        suite = _load_test_suite(getattr(args, "names", []))
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    verbosity = 2 if getattr(args, "verbose", False) else 1
+    result = unittest.TextTestRunner(verbosity=verbosity).run(suite)
+    print(
+        f"\nTests exécutés : {result.testsRun} | échecs : "
+        f"{len(result.failures)} | erreurs : {len(result.errors)} | "
+        f"ignorés : {len(result.skipped)}"
+    )
+    return 0 if result.wasSuccessful() else 1
+
+
+# ----------------------------------------------------------------------
+# Paramètres (params.yaml)
+# ----------------------------------------------------------------------
+def cmd_params_show(args: argparse.Namespace) -> int:
+    params = _namespace_params(args)
+    print("PARAMÈTRES - AEROSENSE ML")
+    print("=" * 68)
+    print(f"Fichier : {params.source_path}")
+    print(f"SHA-256 : {params.sha256}")
+    print()
+    print(format_params(params))
+    return 0
+
+
+def cmd_params_check(args: argparse.Namespace) -> int:
+    params = _namespace_params(args)
+    print(f"Paramètres valides : {params.source_path}")
+    print(f"SHA-256            : {params.sha256}")
+    return 0
+
+
+def _extract_params_option(argv: Sequence[str]) -> tuple[str | None, list[str]]:
+    """Extrait ``--params`` (avant ``--``) et retourne (chemin, argv nettoyé)."""
+    cleaned: list[str] = []
+    selected: str | None = None
+    index = 0
+    tokens = list(argv)
+    while index < len(tokens):
+        token = tokens[index]
+        if token == "--":
+            cleaned.extend(tokens[index:])
+            break
+        if token == "--params":
+            if index + 1 >= len(tokens) or tokens[index + 1].startswith("--"):
+                raise ParamsError(
+                    "Option --params : chemin de fichier manquant."
+                )
+            selected = tokens[index + 1]
+            index += 2
+            continue
+        if token.startswith("--params="):
+            value = token.split("=", 1)[1].strip()
+            if not value:
+                raise ParamsError(
+                    "Option --params : chemin de fichier manquant."
+                )
+            selected = value
+            index += 1
+            continue
+        cleaned.append(token)
+        index += 1
+    return selected, cleaned
+
+
+# ----------------------------------------------------------------------
+# Construction du parseur
+# ----------------------------------------------------------------------
+def build_parser(
+    params: PipelineParams | None = None,
+) -> argparse.ArgumentParser:
+    effective = params if params is not None else load_params(DEFAULT_PARAMS)
+    parser = argparse.ArgumentParser(
+        prog="main.py",
+        description=(
+            "Point d'entrée unique AeroSense_ML : scripts, tests et pipeline vision."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Exemples :\n"
+            "  python main.py scripts list\n"
+            "  python main.py scripts run validate-annotations\n"
+            "  python main.py scripts run audit-yolo\n"
+            "  python main.py scripts run build-grouping -- --help\n"
+            "  python main.py scripts run-all\n"
+            "  python main.py scripts run-all --category pipeline\n"
+            "  python main.py tests list\n"
+            "  python main.py tests run\n"
+            "  python main.py tests run grouping split_builder\n"
+            "  python main.py params show\n"
+            "  python main.py params check\n"
+            "  python main.py --params params.yaml build-split-manifest\n"
+        ),
+    )
+    parser.add_argument(
+        "--params",
+        metavar="FICHIER",
+        default=str(effective.source_path),
+        help=(
+            "Fichier de paramètres YAML "
+            f"(défaut : {DEFAULT_PARAMS}) ; les options CLI ont priorité"
+        ),
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    # --- scripts ------------------------------------------------------
+    scripts_parser = subparsers.add_parser(
+        "scripts",
+        help="Lister, exécuter ou exécuter en lot les scripts du dépôt",
+    )
+    scripts_sub = scripts_parser.add_subparsers(
+        dest="scripts_command", required=True
+    )
+
+    scripts_list = scripts_sub.add_parser(
+        "list", help="Lister les scripts enregistrés"
+    )
+    scripts_list.add_argument("--category", default=None)
+    scripts_list.set_defaults(handler=cmd_scripts_list)
+
+    scripts_run = scripts_sub.add_parser(
+        "run", help="Exécuter un script (les arguments après -- lui sont transmis)"
+    )
+    scripts_run.add_argument("name", help="Nom du script dans le registre")
+    scripts_run.add_argument(
+        "args",
+        nargs=argparse.REMAINDER,
+        help="Arguments transmis au script (précédés de -- si nécessaire)",
+    )
+    scripts_run.set_defaults(handler=cmd_scripts_run)
+
+    scripts_run_all = scripts_sub.add_parser(
+        "run-all",
+        help="Exécuter tous les scripts non protégés (hors heavy/protected par défaut)",
+    )
+    scripts_run_all.add_argument("--category", default=None)
+    scripts_run_all.add_argument(
+        "--include-heavy",
+        action="store_true",
+        help="Inclure les scripts coûteux (entraînement, comparaisons massives)",
+    )
+    scripts_run_all.add_argument(
+        "--include-protected",
+        action="store_true",
+        help="Inclure les scripts qui réécrivent des datasets/manifestes historiques",
+    )
+    scripts_run_all.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Afficher ce qui serait exécuté sans lancer",
+    )
+    scripts_run_all.set_defaults(handler=cmd_scripts_run_all)
+
+    # --- tests --------------------------------------------------------
+    tests_parser = subparsers.add_parser(
+        "tests",
+        help="Lister ou exécuter les tests unitaires (dossier tests/)",
+    )
+    tests_sub = tests_parser.add_subparsers(dest="tests_command", required=True)
+
+    tests_list = tests_sub.add_parser("list", help="Lister les modules de test")
+    tests_list.set_defaults(handler=cmd_tests_list)
+
+    tests_run = tests_sub.add_parser(
+        "run", help="Exécuter tous les tests ou les modules nommés"
+    )
+    tests_run.add_argument(
+        "names",
+        nargs="*",
+        help="Noms courts des modules (ex : grouping split_builder) ; vide = tous",
+    )
+    tests_run.add_argument(
+        "-v", "--verbose", action="store_true", help="Sortie détaillée"
+    )
+    tests_run.set_defaults(handler=cmd_tests_run)
+
+    tests_run_all = tests_sub.add_parser(
+        "run-all", help="Exécuter toute la suite de tests"
+    )
+    tests_run_all.add_argument(
+        "-v", "--verbose", action="store_true", help="Sortie détaillée"
+    )
+    tests_run_all.set_defaults(handler=cmd_tests_run)
+
+    # --- paramètres ----------------------------------------------------
+    params_parser = subparsers.add_parser(
+        "params",
+        help="Afficher ou valider les paramètres params.yaml",
+    )
+    params_sub = params_parser.add_subparsers(
+        dest="params_command", required=True
+    )
+    params_show = params_sub.add_parser(
+        "show", help="Afficher les paramètres effectifs (chemins résolus)"
+    )
+    params_show.set_defaults(handler=cmd_params_show)
+    params_check = params_sub.add_parser(
+        "check", help="Valider le fichier de paramètres"
+    )
+    params_check.set_defaults(handler=cmd_params_check)
+
+    # --- commandes pipeline directement accessibles -------------------
+    for name, (description, add_arguments, handler) in BUILTIN_SPECS.items():
+        builtin_parser = subparsers.add_parser(name, help=description)
+        add_arguments(builtin_parser, effective)
+        builtin_parser.set_defaults(handler=handler)
+
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    try:
+        params_override, cleaned_argv = _extract_params_option(argv)
+        params = load_params(
+            Path(params_override).expanduser()
+            if params_override
+            else DEFAULT_PARAMS
+        )
+    except (ParamsError, OSError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    parser = build_parser(params)
+    if not cleaned_argv:
+        parser.print_help()
+        return 0
+    try:
+        args = parser.parse_args(cleaned_argv)
+    except SystemExit as exc:
+        return int(exc.code or 0)
+    args._params = params
+    try:
+        return int(args.handler(args))
+    except KeyboardInterrupt:
+        print("\nInterrompu par l'utilisateur.")
+        return 130
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

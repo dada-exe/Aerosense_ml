@@ -1,0 +1,16 @@
+﻿box_a,box_b,class_a,class_b,iou,same_class
+10,11,crack,crack,0.5886,True
+13,15,crack,crack,0.4947,True
+11,12,crack,crack,0.472,True
+12,13,crack,crack,0.468,True
+15,16,crack,crack,0.3316,True
+15,17,crack,crack,0.2926,True
+8,16,crack,crack,0.2414,True
+10,12,crack,crack,0.2412,True
+16,17,crack,crack,0.2393,True
+12,15,crack,crack,0.2237,True
+11,13,crack,crack,0.2197,True
+13,17,crack,crack,0.1434,True
+2,3,crack,crack,0.1356,True
+8,9,crack,crack,0.1263,True
+13,16,crack,crack,0.1233,True
