@@ -5,7 +5,6 @@ venv/
 .env.*
 !.env.example
 !.env.prod.example
-init-prefect-db.sql
 aerosense_workspace/
 data/
 storage/
