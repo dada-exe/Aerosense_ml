@@ -421,7 +421,14 @@ class FrontendUploadPageTests(unittest.TestCase):
             "type": "upload_prediction",
             "analysis_id": "20261228T000000Z-abcd1234",
             "created_at": "2026-12-28T00:00:00Z",
-            "model": {"name": "best.pt", "path": "runs/model.pt", "sha256": "abc"},
+            "model": {
+                "name": "baseline-2",
+                "file_name": "model.pt",
+                "path": "storage/model_registry/versions/v1/model.pt",
+                "sha256": "abcdef1234567890",
+                "source": "registry",
+                "version": "v1",
+            },
             "config": {
                 "imgsz": 640,
                 "conf": 0.25,
@@ -463,12 +470,21 @@ class FrontendUploadPageTests(unittest.TestCase):
                 return FakeResponse(
                     {
                         "model": {
-                            "name": "best.pt",
-                            "path": "runs/vision/model/weights/best.pt",
+                            "name": "baseline-2",
+                            "file_name": "model.pt",
+                            "path": "storage/model_registry/versions/v1/model.pt",
                             "exists": True,
                             "size_bytes": 5512403,
                             "sha256": "abcdef1234567890",
                             "modified_at": "2026-12-28T00:00:00Z",
+                            "source": "registry",
+                            "version": "v1",
+                        },
+                        "deployment": {
+                            "source": "registry",
+                            "version": "v1",
+                            "name": "baseline-2",
+                            "registry_dir": "/workspace/storage/model_registry",
                         },
                         "classes": ["crack", "dent"],
                         "inference": {
@@ -490,6 +506,7 @@ class FrontendUploadPageTests(unittest.TestCase):
                             ],
                             "max_image_pixels": 40000000,
                         },
+                        "warnings": [],
                     }
                 )
             if url.endswith("/api/predictions/history/"):
@@ -523,6 +540,12 @@ class FrontendUploadPageTests(unittest.TestCase):
                     for header in at.subheader
                 )
             )
+            self.assertTrue(
+                any(
+                    "registre local (v1)" in caption.value
+                    for caption in at.caption
+                )
+            )
             at.file_uploader[0].set_value(
                 ("photo.png", png, "image/png")
             )
@@ -536,6 +559,12 @@ class FrontendUploadPageTests(unittest.TestCase):
                 any(
                     header.value == "Résultat de l'analyse"
                     for header in at.subheader
+                )
+            )
+            self.assertTrue(
+                any(
+                    "baseline-2 · v1" in caption.value
+                    for caption in at.caption
                 )
             )
             metrics = {metric.label: metric.value for metric in at.metric}

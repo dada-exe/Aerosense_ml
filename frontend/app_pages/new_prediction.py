@@ -123,7 +123,12 @@ def _history_frame(items: list[dict[str, Any]]) -> pd.DataFrame:
             {
                 "Analyse": str(item.get("analysis_id") or "-"),
                 "Date": str(item.get("created_at") or "-"),
-                "Modèle": str(item.get("model_name") or "-"),
+                "Modèle": (
+                    f"{item.get('model_name') or '-'} · "
+                    f"{item['model_version']}"
+                    if item.get("model_version")
+                    else str(item.get("model_name") or "-")
+                ),
                 "Images": int(item.get("images_count") or 0),
                 "Détections": int(item.get("detections_count") or 0),
                 "Confiance moyenne": item.get("mean_confidence"),
@@ -171,10 +176,13 @@ def _render_record(
             border=True,
         )
 
+    model_text = str(model.get("name", "-"))
+    if model.get("version"):
+        model_text = f"{model_text} · {model['version']}"
     st.caption(
         f"Analyse {record.get('analysis_id', '-')} · "
         f"{record.get('created_at', '-')} · "
-        f"Modèle {model.get('name', '-')} · "
+        f"Modèle {model_text} · "
         f"conf {format_metric(config.get('conf'), 2)} · "
         f"iou {format_metric(config.get('iou'), 2)} · "
         f"imgsz {config.get('imgsz', '-')} · "
@@ -344,14 +352,27 @@ with st.container(border=True):
             border=True,
         )
     model_sha = str(model.get("sha256") or "")
+    model_version = str(model.get("version") or "").strip()
+    model_source = (
+        f"registre local ({model_version})"
+        if model_version
+        else "params.yaml"
+    )
     model_details = [
         f"Chemin : `{model.get('path', '-')}`",
-        f"Version SHA-256 : `{model_sha[:16]}…`" if model_sha else "Version : -",
+        f"Source : {model_source}",
+        (
+            f"Empreinte SHA-256 : `{model_sha[:16]}…`"
+            if model_sha
+            else "Empreinte SHA-256 : -"
+        ),
         f"Classes : {', '.join(classes) if classes else 'inconnues'}",
     ]
     if model.get("modified_at"):
         model_details.append(f"Modifié le {model['modified_at']}")
     st.caption(" · ".join(model_details))
+    for warning in model_info.get("warnings") or []:
+        st.warning(str(warning))
     st.caption(
         f"Limites : {max_files} image(s) maximum, "
         f"{format_bytes(max_size_bytes)} par fichier, formats "

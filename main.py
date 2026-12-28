@@ -33,6 +33,11 @@ Exemples ::
     python main.py evaluation run --execute
     python main.py inference plan
     python main.py inference run --execute
+    python main.py models deploy runs/vision/yolo11n_baseline-2/weights/best.pt
+    python main.py models list
+    python main.py models current
+    python main.py models rollback --to v1
+    python main.py metrics show
     python main.py params show
     python main.py params check
     python main.py labels
@@ -62,6 +67,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import unittest
 from collections import Counter
 from dataclasses import dataclass, replace
@@ -77,6 +83,11 @@ from ml.prefect.vision.params import (  # noqa: E402
     PipelineParams,
     format_params,
     load_params,
+)
+from ml.prefect.mlflow_utils.task_metrics import (  # noqa: E402
+    FILENAME as TASK_METRICS_FILENAME,
+    TaskMetricsError,
+    record_task_run,
 )
 
 DEFAULT_PARAMS = ROOT / "params.yaml"
@@ -630,6 +641,45 @@ TOP_LEVEL_COMMAND_LABELS: tuple[CommandLabel, ...] = (
         "inference run",
         ("inference", "execution", "local"),
         "Planifier puis produire les prédictions YOLO avec --execute",
+    ),
+    CommandLabel(
+        "models list",
+        ("modeles", "deploiement", "mlops", "local"),
+        "Lister les versions de modèle déployées, la version active et l'historique",
+    ),
+    CommandLabel(
+        "models current",
+        ("modeles", "deploiement", "mlops", "local"),
+        "Afficher la version de modèle actuellement active dans le registre",
+    ),
+    CommandLabel(
+        "models deploy",
+        ("modeles", "deploiement", "mlops", "local"),
+        "Copier les poids dans le registre local et activer une nouvelle version",
+        ("local", "backend"),
+    ),
+    CommandLabel(
+        "models rollback",
+        ("modeles", "deploiement", "rollback", "mlops", "local"),
+        "Réactiver une version précédente du modèle sans supprimer les autres",
+        ("local", "backend"),
+    ),
+    CommandLabel(
+        "metrics show",
+        ("metriques", "observabilite", "monitoring", "local"),
+        "Afficher le résumé des durées, statuts et taux d'échec des tâches locales",
+    ),
+    CommandLabel(
+        "deployments register",
+        (
+            "deploiements",
+            "orchestration",
+            "prefect",
+            "docker",
+            "local",
+        ),
+        "Enregistrer ou mettre à jour les déploiements Prefect des flux vision",
+        ("prefect-server", "prefect-worker"),
     ),
     CommandLabel(
         "params show",
@@ -1377,6 +1427,166 @@ def cmd_inference_run(args: argparse.Namespace) -> int:
         return 1
     print()
     print(format_inference_report(report))
+    return 0
+
+
+def _models_registry_options(args: argparse.Namespace) -> dict[str, object]:
+    params = _namespace_params(args)
+    return {
+        "root": params.base_dir,
+        "registry_dir": getattr(args, "registry_dir", None),
+    }
+
+
+def cmd_models_list(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.model_registry import (
+        ModelRegistryError,
+        format_registry,
+        load_registry,
+        resolve_registry_dir,
+    )
+
+    options = _models_registry_options(args)
+    try:
+        registry_dir = resolve_registry_dir(**options)
+        registry = load_registry(registry_dir)
+    except (ModelRegistryError, OSError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_registry(registry, registry_dir=registry_dir))
+    return 0
+
+
+def cmd_models_current(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.model_registry import (
+        ModelRegistryError,
+        active_model,
+        format_active_model,
+        resolve_registry_dir,
+    )
+
+    options = _models_registry_options(args)
+    try:
+        registry_dir = resolve_registry_dir(**options)
+        model = active_model(**options)
+    except (ModelRegistryError, OSError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_active_model(model, registry_dir=registry_dir))
+    return 0
+
+
+def cmd_models_deploy(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.model_registry import (
+        ModelRegistryError,
+        deploy_model,
+        format_deploy_result,
+    )
+
+    options = _models_registry_options(args)
+    try:
+        result = deploy_model(
+            args.weights,
+            root=options["root"],
+            registry_dir=options["registry_dir"],
+            name=getattr(args, "name", None),
+            notes=getattr(args, "notes", None),
+        )
+    except (ModelRegistryError, OSError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_deploy_result(result))
+    return 0
+
+
+def cmd_models_rollback(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.model_registry import (
+        ModelRegistryError,
+        format_rollback_result,
+        rollback_model,
+    )
+
+    options = _models_registry_options(args)
+    try:
+        result = rollback_model(
+            root=options["root"],
+            registry_dir=options["registry_dir"],
+            to_version=getattr(args, "to_version", None),
+            dry_run=bool(getattr(args, "dry_run", False)),
+        )
+    except (ModelRegistryError, OSError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_rollback_result(result))
+    return 0
+
+
+def cmd_metrics_show(args: argparse.Namespace) -> int:
+    from ml.prefect.mlflow_utils.task_metrics import (
+        TaskMetricsError,
+        format_task_metrics,
+        read_task_runs,
+        resolve_metrics_dir,
+        summarize_task_runs,
+    )
+
+    params = _namespace_params(args)
+    metrics_dir = getattr(args, "metrics_dir", None)
+    try:
+        directory = resolve_metrics_dir(
+            root=params.base_dir, metrics_dir=metrics_dir
+        )
+        records = read_task_runs(
+            root=params.base_dir, metrics_dir=metrics_dir
+        )
+        limit = max(0, min(100, int(getattr(args, "limit", 10))))
+    except (TaskMetricsError, OSError, TypeError, ValueError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    summary = summarize_task_runs(records)
+    recent = records[-limit:] if limit else []
+    print(
+        format_task_metrics(
+            summary,
+            source=str(directory / TASK_METRICS_FILENAME),
+            recent=recent,
+        )
+    )
+    return 0
+
+
+def cmd_deployments_register(args: argparse.Namespace) -> int:
+    from ml.prefect.deployments import (
+        DEFAULT_WORK_POOL,
+        DeploymentError,
+        deployment_specs,
+        format_deployment_results,
+        format_deployment_specs,
+        register_deployments,
+    )
+
+    params = _namespace_params(args)
+    repo_root = getattr(args, "repo_root", None) or params.base_dir
+    work_pool = getattr(args, "work_pool", None) or DEFAULT_WORK_POOL
+    dry_run = bool(getattr(args, "dry_run", False))
+    try:
+        specs = deployment_specs(repo_root)
+        if dry_run:
+            print(
+                format_deployment_specs(
+                    specs,
+                    work_pool_name=work_pool,
+                    dry_run=True,
+                )
+            )
+            return 0
+        results = register_deployments(
+            repo_root=repo_root, work_pool_name=work_pool
+        )
+    except DeploymentError as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_deployment_results(results))
     return 0
 
 
@@ -2326,6 +2536,13 @@ def build_parser(
             "  python main.py evaluation run --execute\n"
             "  python main.py inference plan\n"
             "  python main.py inference run --execute\n"
+            "  python main.py models deploy runs/vision/yolo11n_baseline-2/weights/best.pt\n"
+            "  python main.py models list\n"
+            "  python main.py models current\n"
+            "  python main.py models rollback --to v1\n"
+            "  python main.py metrics show\n"
+            "  python main.py deployments register --dry-run\n"
+            "  python main.py deployments register\n"
             "  python main.py params show\n"
             "  python main.py params check\n"
             "  python main.py labels\n"
@@ -2685,6 +2902,184 @@ def build_parser(
         handler=cmd_inference_run, execute=False
     )
 
+    # --- registre local des versions de modèle -------------------------
+    models_parser = subparsers.add_parser(
+        "models",
+        help=(
+            "Registre local des versions de modèle YOLO déployées "
+            "(déploiement, liste, retour arrière)"
+        ),
+    )
+    models_sub = models_parser.add_subparsers(
+        dest="models_command", required=True
+    )
+    models_list = models_sub.add_parser(
+        "list",
+        help="Lister les versions déployées, la version active et l'historique",
+    )
+    models_list.add_argument(
+        "--registry-dir",
+        default=None,
+        help=(
+            "Dossier du registre (défaut variable MODEL_REGISTRY_DIR ou "
+            "storage/model_registry sous la racine du workspace)"
+        ),
+    )
+    models_list.set_defaults(handler=cmd_models_list)
+
+    models_current = models_sub.add_parser(
+        "current", help="Afficher la version active et ses détails"
+    )
+    models_current.add_argument(
+        "--registry-dir",
+        default=None,
+        help=(
+            "Dossier du registre (défaut variable MODEL_REGISTRY_DIR ou "
+            "storage/model_registry sous la racine du workspace)"
+        ),
+    )
+    models_current.set_defaults(handler=cmd_models_current)
+
+    models_deploy = models_sub.add_parser(
+        "deploy",
+        help=(
+            "Copier un fichier de poids .pt dans une version immuable du "
+            "registre et l'activer"
+        ),
+    )
+    models_deploy.add_argument(
+        "weights",
+        help=(
+            "Fichier de poids .pt à déployer (chemin relatif à la racine du "
+            "workspace ou absolu)"
+        ),
+    )
+    models_deploy.add_argument(
+        "--name",
+        default=None,
+        help=(
+            "Nom lisible de la version (défaut : <run>/<fichier> ou le nom "
+            "du fichier)"
+        ),
+    )
+    models_deploy.add_argument(
+        "--notes",
+        default=None,
+        help="Notes libres associées à la version déployée",
+    )
+    models_deploy.add_argument(
+        "--registry-dir",
+        default=None,
+        help=(
+            "Dossier du registre (défaut variable MODEL_REGISTRY_DIR ou "
+            "storage/model_registry sous la racine du workspace)"
+        ),
+    )
+    models_deploy.set_defaults(handler=cmd_models_deploy)
+
+    models_rollback = models_sub.add_parser(
+        "rollback",
+        help=(
+            "Réactiver la version précédente ou une version explicite sans "
+            "supprimer les autres versions"
+        ),
+    )
+    models_rollback.add_argument(
+        "--to",
+        dest="to_version",
+        default=None,
+        help=(
+            "Version cible explicite (ex. v1) ; par défaut la version active "
+            "précédente enregistrée dans l'historique"
+        ),
+    )
+    models_rollback.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Afficher la cible sans modifier le registre",
+    )
+    models_rollback.add_argument(
+        "--registry-dir",
+        default=None,
+        help=(
+            "Dossier du registre (défaut variable MODEL_REGISTRY_DIR ou "
+            "storage/model_registry sous la racine du workspace)"
+        ),
+    )
+    models_rollback.set_defaults(handler=cmd_models_rollback)
+
+    # --- métriques locales des tâches ----------------------------------
+    metrics_parser = subparsers.add_parser(
+        "metrics",
+        help=(
+            "Métriques locales des tâches (durée, temps CPU, statuts, "
+            "taux d'échec)"
+        ),
+    )
+    metrics_sub = metrics_parser.add_subparsers(
+        dest="metrics_command", required=True
+    )
+    metrics_show = metrics_sub.add_parser(
+        "show",
+        help=(
+            "Afficher le résumé agrégé des tâches et les derniers "
+            "enregistrements"
+        ),
+    )
+    metrics_show.add_argument(
+        "--metrics-dir",
+        default=None,
+        help=(
+            "Dossier des métriques (défaut variable TASK_METRICS_DIR ou "
+            "storage/observability sous la racine du workspace)"
+        ),
+    )
+    metrics_show.add_argument(
+        "--limit",
+        type=int,
+        default=10,
+        help=(
+            "Nombre de derniers enregistrements détaillés (0 à 100, "
+            "défaut 10)"
+        ),
+    )
+    metrics_show.set_defaults(handler=cmd_metrics_show)
+
+    # --- déploiements Prefect des flux vision --------------------------
+    deployments_parser = subparsers.add_parser(
+        "deployments",
+        help="Enregistrer les déploiements Prefect des flux vision",
+    )
+    deployments_sub = deployments_parser.add_subparsers(
+        dest="deployments_command", required=True
+    )
+    deployments_register = deployments_sub.add_parser(
+        "register",
+        help=(
+            "Créer ou mettre à jour les déploiements sur le serveur Prefect "
+            "(work pool process par défaut)"
+        ),
+    )
+    deployments_register.add_argument(
+        "--work-pool",
+        default="default-agent-pool",
+        help="Nom du work pool Prefect cible (défaut default-agent-pool)",
+    )
+    deployments_register.add_argument(
+        "--repo-root",
+        default=None,
+        help=(
+            "Racine du dépôt montée dans le worker (défaut dossier de "
+            "params.yaml)"
+        ),
+    )
+    deployments_register.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Afficher les déploiements prévus sans contacter Prefect",
+    )
+    deployments_register.set_defaults(handler=cmd_deployments_register)
+
     # --- paramètres ----------------------------------------------------
     params_parser = subparsers.add_parser(
         "params",
@@ -2734,6 +3129,17 @@ def build_parser(
     return parser
 
 
+def _command_task_name(args: argparse.Namespace) -> str:
+    parts = [str(getattr(args, "command", "") or "inconnu")]
+    for key in sorted(vars(args)):
+        if not key.endswith("_command"):
+            continue
+        value = getattr(args, key)
+        if isinstance(value, str) and value.strip():
+            parts.append(value.strip())
+    return "cli:" + " ".join(parts)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     try:
@@ -2755,11 +3161,53 @@ def main(argv: Sequence[str] | None = None) -> int:
     except SystemExit as exc:
         return int(exc.code or 0)
     args._params = params
+    command = str(getattr(args, "command", "") or "")
+    record_metrics = bool(command) and command != "metrics"
+    started = time.perf_counter()
+    cpu_started = time.process_time()
+    status = "ok"
+    exit_code = 0
+    error_text: str | None = None
     try:
-        return int(args.handler(args))
+        result = int(args.handler(args))
+        exit_code = result
+        if result != 0:
+            status = "failed"
+        return result
     except KeyboardInterrupt:
+        status = "failed"
+        exit_code = 130
+        error_text = "KeyboardInterrupt"
         print("\nInterrompu par l'utilisateur.")
         return 130
+    except BaseException as exc:
+        status = "error"
+        exit_code = 1
+        error_text = f"{type(exc).__name__}: {exc}"
+        raise
+    finally:
+        if record_metrics:
+            metadata: dict[str, object] = {}
+            if hasattr(args, "dry_run"):
+                metadata["dry_run"] = bool(getattr(args, "dry_run"))
+            if hasattr(args, "execute"):
+                metadata["execute"] = bool(getattr(args, "execute"))
+            try:
+                record_task_run(
+                    _command_task_name(args),
+                    status,
+                    duration_ms=(time.perf_counter() - started) * 1000,
+                    cpu_ms=(time.process_time() - cpu_started) * 1000,
+                    exit_code=exit_code,
+                    error=error_text,
+                    metadata=metadata,
+                    root=params.base_dir,
+                )
+            except (TaskMetricsError, OSError) as exc:
+                print(
+                    f"AVERTISSEMENT : métriques non enregistrées : {exc}",
+                    file=sys.stderr,
+                )
 
 
 if __name__ == "__main__":

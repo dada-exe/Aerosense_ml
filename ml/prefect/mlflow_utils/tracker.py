@@ -306,21 +306,48 @@ def _resolve_dataset_state(
 ) -> dict[str, Any]:
     data_yaml: Path | None = None
     dataset_dir: Path | None = None
+    candidates: list[Path] = []
     raw_data = args.get("data")
     if isinstance(raw_data, str) and raw_data.strip():
         candidate = Path(raw_data.strip()).expanduser()
         if not candidate.is_absolute():
             candidate = repo_root / candidate
-        if candidate.suffix.lower() in {".yaml", ".yml"}:
-            data_yaml = candidate
-            dataset_dir = candidate.parent
-        else:
-            dataset_dir = candidate
-            data_yaml = candidate / "data.yaml"
-    else:
-        dataset_dir = params.path("paths.dataset")
-        if dataset_dir is not None:
-            data_yaml = dataset_dir / "data.yaml"
+        candidates.append(candidate)
+    params_dataset = params.path("paths.dataset")
+    if params_dataset is not None:
+        candidates.append(Path(params_dataset))
+
+    def _split_candidate(path: Path) -> tuple[Path, Path]:
+        if path.suffix.lower() in {".yaml", ".yml"}:
+            return path.parent, path
+        return path, path / "data.yaml"
+
+    for candidate in candidates:
+        candidate_dir, candidate_yaml = _split_candidate(candidate)
+        if candidate_yaml.is_file():
+            dataset_dir, data_yaml = candidate_dir, candidate_yaml
+            break
+        # Un chemin ``data.yaml`` absent n'est retenu que si son dossier
+        # parent est un vrai dossier dataset (différent de la racine du
+        # dépôt), pour éviter qu'un chemin Windows ``C:\\...`` relu sous
+        # Linux retombe sur la racine du dépôt.
+        if (
+            candidate.suffix.lower() in {".yaml", ".yml"}
+            and candidate_dir.is_dir()
+            and candidate_dir != repo_root
+        ):
+            dataset_dir, data_yaml = candidate_dir, candidate_yaml
+            break
+        if (
+            candidate.suffix.lower() not in {".yaml", ".yml"}
+            and candidate.is_dir()
+        ):
+            dataset_dir, data_yaml = candidate, candidate_yaml
+            break
+    if data_yaml is None and candidates:
+        # Conserve le chemin déclaré même s'il est introuvable (ex. run
+        # entraîné sous Windows puis journalisé depuis un conteneur Linux).
+        dataset_dir, data_yaml = _split_candidate(candidates[0])
 
     state: dict[str, Any] = {
         "dataset": (

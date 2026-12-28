@@ -94,6 +94,7 @@ AEROSENSE_ML/
 ├── ml/
 │   ├── Dockerfile
 │   └── prefect/
+│       ├── deployments.py
 │       ├── flows/
 │       ├── fusion/
 │       ├── mlflow_utils/
@@ -1276,6 +1277,131 @@ python main.py experiments list --tracking-dir runs/vision/experiments
   `unavailable` ou `failed` ; la commande renvoie alors le code 1.
 - `experiments list` lit uniquement les enregistrements JSON locaux et
   affiche le meilleur mAP50-95, le mAP50 final, le commit et le statut MLflow.
+- Lorsqu'un run a été entraîné sous Windows (`args.yaml` contient un chemin
+  `data:` de type `C:\...`) puis journalisé depuis le conteneur Linux, le
+  chemin dataset est résolu via `paths.dataset` de `params.yaml` si le chemin
+  d'origine est introuvable ; `data_yaml_sha256` et la provenance sont alors
+  bien renseignés.
+- Si le paquet `mlflow` n'est pas installé dans l'environnement Python de
+  l'hôte (cas actuel), envoyer un run vers le MLflow conteneurisé depuis le
+  worker (paquet `mlflow==2.17.0` aligné sur le serveur) :
+
+``` powershell
+docker compose exec -T -w /app prefect-worker python main.py experiments log `
+  --run-dir runs/vision/yolo11n_baseline-2 --mlflow-uri http://mlflow:5000
+```
+
+  Depuis l'hôte, après `pip install mlflow==2.17.0`, utiliser
+  `--mlflow-uri http://localhost:5000` (l'URI interne `http://mlflow:5000`
+  du `.env` n'est résolue que dans le réseau Docker).
+
+### Déploiements Prefect et visibilité des interfaces (`deployments register`)
+
+Le serveur Prefect conteneurisé ne connaît un flux qu'après l'enregistrement
+d'un déploiement. Le module `ml/prefect/deployments.py` publie de façon
+idempotente deux déploiements sûrs sur le work pool `process`
+`default-agent-pool` :
+
+- `aerosense-vision-training/vision-training-plan` : planification YOLO sans
+  entraînement (`execute=False`) ;
+- `aerosense-vision-preprocessing/vision-preprocessing-audit` : validation,
+  audit, groupes physiques et manifeste de split sans construction de dataset
+  (`skip_build=True`, `build_dry_run=False`).
+
+``` powershell
+python main.py deployments register --dry-run
+docker compose exec -T -w /app prefect-worker python main.py deployments register --work-pool default-agent-pool
+docker compose exec -T prefect-worker prefect deployment run "aerosense-vision-training/vision-training-plan"
+docker compose exec -T prefect-worker prefect deployment run "aerosense-vision-preprocessing/vision-preprocessing-audit"
+```
+
+- Au démarrage, `prefect-worker` crée le work pool si besoin, exécute
+  `python main.py deployments register --work-pool default-agent-pool` puis
+  démarre `prefect worker start` ; en cas d'échec d'enregistrement, le
+  conteneur s'arrête et redémarre (politique `unless-stopped`).
+- Les déploiements utilisent le code monté dans `/app` (stockage local
+  Prefect, pas de build d'image) ; le worker tourne avec `working_dir: /app`
+  et `PYTHONPATH=/app`.
+- Après enregistrement, l'interface `http://localhost:4200` affiche les flows
+  `aerosense-vision-training` et `aerosense-vision-preprocessing`, leurs deux
+  déploiements et l'historique des exécutions. Le paramètre `execute=true` du
+  déploiement d'entraînement n'est pas exploitable dans l'image worker
+  actuelle (pas d'`ultralytics`/GPU) : l'entraînement réel reste exécuté
+  localement ou sur un worker équipé.
+- La page expérience de MLflow (`http://localhost:5000`, expérience
+  `aerosense-vision`) affiche les runs journalisés avec leurs paramètres,
+  métriques, tags de traçabilité (dataset, `params.yaml`, manifeste) et
+  artefacts (`yolo_run/...`).
+
+### Registre local des modèles (`models list|current|deploy|rollback`)
+
+Le module `ml/prefect/vision/model_registry.py` gère les versions de modèle
+YOLO déployées localement dans `storage/model_registry/` (ou l'emplacement
+indiqué par `--registry-dir` / la variable `MODEL_REGISTRY_DIR`), sans
+modifier les runs sources, `params.yaml` ni le dataset :
+
+``` powershell
+python main.py models deploy runs/vision/yolo11n_baseline-2/weights/best.pt --name baseline-2
+python main.py models deploy runs/vision/yolo11n_baseline-3/weights/best.pt --name baseline-3
+python main.py models list
+python main.py models current
+python main.py models rollback --dry-run
+python main.py models rollback
+python main.py models rollback --to v2
+```
+
+- `models deploy` copie le fichier `.pt` dans une version immuable
+  `versions/vN/model.pt` et l'active. Le registre `registry.json` conserve
+  l'identifiant de version, le nom, la date, le chemin source, le SHA-256, la
+  taille, les classes du `data.yaml`, le chemin/SHA-256 du dataset et les notes
+  éventuelles, ainsi que l'historique des déploiements et retours arrière.
+  Redéployer des poids déjà connus (même SHA-256) réutilise la version
+  existante sans dupliquer le fichier.
+- `models rollback` réactive la version précédente enregistrée dans
+  l'historique (un second rollback revient à la version quittée) ou la version
+  explicite `--to vN` ; `--dry-run` affiche la cible sans écrire. Aucune
+  version n'est supprimée.
+- Le SHA-256 et la taille de la copie gérée sont vérifiés à chaque lecture :
+  des poids absents ou altérés sont refusés. Le déploiement n'écrase jamais un
+  dossier `versions/vN` existant ; en cas d'échec d'écriture du registre, la
+  copie est supprimée.
+- `storage/` est ignoré par Git : le registre est un état d'exécution local,
+  pas un artefact versionné. Aucune intégration au Model Registry MLflow ni
+  authentification ne sont implémentées dans cette étape.
+
+### Métriques locales des tâches (`metrics show`)
+
+Le module `ml/prefect/mlflow_utils/task_metrics.py` enregistre localement
+chaque exécution de commande du lanceur unique (hors `metrics`) et chaque
+tentative de prédiction de l'API dans un fichier JSONL append-only
+`storage/observability/task_runs.jsonl` (ou `--metrics-dir` /
+`TASK_METRICS_DIR`) :
+
+``` powershell
+python main.py metrics show
+python main.py metrics show --limit 20
+```
+
+- Chaque ligne contient `schema_version`, `recorded_at`, `task`
+  (`cli:<commande>` ou `prediction.upload`), `status`
+  (`ok|failed|error|skipped`), `exit_code`, `duration_ms`, `cpu_ms`, `error`
+  et `metadata` non sensibles (options `dry_run`/`execute`, `error_code`,
+  `status_code`, `images_count`, `detections_count`, `model_source`,
+  `model_version`). Aucun nom de fichier téléversé ni contenu d'image n'est
+  journalisé.
+- `metrics show` agrège le nombre d'exécutions, les taux de réussite/échec,
+  les durées moyenne/p50/p95/max, le temps CPU, les erreurs fréquentes et les
+  derniers enregistrements. Les lignes corrompues sont ignorées ; une tâche
+  ne peut jamais faire échouer la commande ou l'API à cause de l'écriture des
+  métriques (avertissement côté CLI, journal côté backend).
+- L'API expose `GET /api/metrics/` (métriques des tâches, volumes de
+  prédictions, confiance moyenne pondérée, classes et versions de modèle
+  utilisées, modèle actif, avertissements). `TASK_METRICS_DIR` est transmis
+  au conteneur backend par Compose (`/workspace/storage/observability`).
+- Limites : ce n'est pas un exporteur Prometheus et aucun tableau de bord
+  Grafana n'est encore alimenté ; la détection de dérive n'est pas
+  implémentée faute de données réelles. Les métriques CPU proviennent de
+  `time.process_time()` du processus appelant, pas d'un monitoring système.
 
 ### Entraînement YOLO paramétré (`training plan|run`)
 
@@ -1435,7 +1561,8 @@ conservée sur disque.
 
 | Méthode | Route | Rôle |
 | --- | --- | --- |
-| `GET` | `/api/models/` | Modèle par défaut (`params.yaml`), classes (`data.yaml`), seuils, présence/taille/SHA-256 du fichier, limites d'upload |
+| `GET` | `/api/models/` | Modèle actif (version du registre local sinon repli `params.yaml`), classes, seuils, présence/taille/SHA-256 du fichier, version déployée, limites d'upload |
+| `GET` | `/api/metrics/` | Métriques agrégées des tâches locales, volumes de prédictions, classes/confiance moyenne et versions de modèle utilisées |
 | `POST` | `/api/predictions/` | Analyse multipart d'une à N images (champ `images` ou `files` répété) ; paramètres optionnels `conf`, `iou`, `imgsz`, `max_det`, `device` ; réponse `201` avec le rapport complet |
 | `GET` | `/api/predictions/history/` | Résumés des analyses persistées (`?limit=20` par défaut, 100 maximum) |
 | `GET` | `/api/predictions/history/<analysis_id>/` | Rapport JSON complet d'une analyse |
@@ -1459,18 +1586,28 @@ curl.exe -s "http://localhost:8000/api/predictions/history/?limit=10"
   (`400` validation, `404` analyse inconnue, `405` méthode, `413` taille ou
   nombre de fichiers, `415` type MIME, `500` inférence en échec,
   `503` modèle absent ou `ultralytics` non installé).
+- Le modèle utilisé est la version active du registre local
+  (`MODEL_REGISTRY_DIR`, par défaut `storage/model_registry/` sous
+  `AEROSENSE_ROOT`), avec repli sur `inference.model` de `params.yaml` si le
+  registre est absent, illisible ou si les poids gérés sont altérés. Le repli
+  ajoute un avertissement dans `warnings` et `GET /api/models/` indique
+  `model.source` (`registry` ou `params`), `model.version` (`vN` ou `null`),
+  `model.name`, `model.file_name`, ainsi que `deployment` (détails de la
+  version active ou `null`).
 - Le rapport contient `analysis_id`, `created_at`, modèle (nom, chemin,
-  SHA-256), configuration effective (`imgsz`, `conf`, `iou`, `max_det`,
-  `device`), statistiques globales (`images_count`, `detections_count`,
-  `mean_confidence`, `max_confidence`, `class_counts`) et le détail par
-  image (`filename`, dimensions, format, taille, `processing_ms`,
-  détections `class_id`/`class_name`/`confidence`/`bbox_xyxy`).
+  SHA-256, source, version), configuration effective (`imgsz`, `conf`, `iou`,
+  `max_det`, `device`), statistiques globales (`images_count`,
+  `detections_count`, `mean_confidence`, `max_confidence`, `class_counts`) et
+  le détail par image (`filename`, dimensions, format, taille,
+  `processing_ms`, détections
+  `class_id`/`class_name`/`confidence`/`bbox_xyxy`). Les résumés d'historique
+  exposent `model_version` et `model_source` en plus du nom et du SHA-256.
 - Configuration : `AEROSENSE_ROOT` (racine du dépôt ou `/workspace` en
   Docker), `PREDICTION_DEVICE` (`cpu` par défaut ; `0` pour un GPU CUDA),
-  `PREDICTION_HISTORY_DIR`, `PREDICTION_MAX_FILES`,
-  `PREDICTION_MAX_FILE_SIZE` ; les seuils par défaut viennent de
-  `params.yaml` (`inference`). Le modèle par défaut est vérifié à chaque
-  requête (pas de chemins absolus codés en dur).
+  `PREDICTION_HISTORY_DIR`, `MODEL_REGISTRY_DIR`, `TASK_METRICS_DIR`,
+  `PREDICTION_MAX_FILES`, `PREDICTION_MAX_FILE_SIZE` ; les seuils par défaut
+  viennent de `params.yaml` (`inference`). Le modèle actif est vérifié à
+  chaque requête (pas de chemins absolus codés en dur).
 - Limites actuelles : API synchrone sans file asynchrone, sans
   authentification, isolation multi-utilisateur, limitation de débit ni
   OpenAPI/Swagger ; les analyses temporelles et la fusion ne sont pas
@@ -1556,6 +1693,7 @@ Ordre de démarrage effectif :
    --noinput` puis `runserver` ; healthcheck Django `/healthz/` ;
 4. `prefect-worker` après `prefect-server`, `mlflow` et `backend` sains :
    création idempotente du work pool `default-agent-pool` si absent puis
+   `python main.py deployments register --work-pool default-agent-pool` puis
    `prefect worker start --pool default-agent-pool` ;
 5. `frontend` après `backend`, `mlflow` et `prefect-server` sains :
    healthcheck Streamlit `/_stcore/health`.
@@ -1568,7 +1706,9 @@ Points d'implémentation :
   `.env.example` utilise `DB_HOST=db` pour le réseau Compose.
 - Le worker Prefect monte `./ml`, `./data`, `./runs`, `./aerosence_workspace`,
   `./params.yaml` et `./main.py` (lecture seule pour la configuration et le
-  workspace) afin de voir le dépôt comme en local.
+  workspace) afin de voir le dépôt comme en local. Son image épingle
+  `prefect==3.9.9` et `mlflow==2.17.0`, alignés sur le serveur Prefect
+  (`prefecthq/prefect:3.9.9-python3.11`) et le serveur MLflow (`v2.17.0`).
 - Le frontend monte `./frontend` sur `/app` et le workspace (`data`,
   `runs`, `params.yaml`) sous `/workspace` en lecture seule
   (`AEROSENSE_ROOT=/workspace`), évitant de créer des fichiers vides dans le
@@ -1591,10 +1731,19 @@ Points d'implémentation :
   `storage/api_predictions/` sans image persistée ; la page Nouvelle
   prédiction du conteneur frontend a réalisé le même parcours de bout en
   bout via `AppTest`.
-- Limites : `prefect-worker` n'a pas de healthcheck propre ; un
-  avertissement de version Prefect subsiste entre le serveur (3.9.6) et le
-  worker (3.9.9+) ; le backend reste en
-  `runserver`/`DEBUG` de développement (pas de reverse proxy, HTTPS ni
+- Vérifié réellement pour la visibilité des interfaces : après reconstruction
+  du worker et mise à jour du serveur Prefect, `GET /api/flows/filter` et
+  `GET /api/deployments/filter` retournent les deux flows et les deux
+  déploiements ; le déploiement plan d'entraînement et le déploiement audit
+  préprocessing ont été lancés via `prefect deployment run` et exécutés par
+  le worker (`COMPLETED`). Les runs YOLO `yolo11n_baseline` et
+  `yolo11n_baseline-2` ont été journalisés dans l'expérience MLflow
+  `aerosense-vision` (`GET /api/2.0/mlflow/runs/search` confirme 2 runs
+  actifs avec paramètres, métriques, tags et artefacts `yolo_run/...`).
+- Limites : `prefect-worker` n'a pas de healthcheck propre ; le backend reste
+  en `runserver`/`DEBUG` de développement (pas de reverse proxy, HTTPS ni
   configuration production) ; aucun entraînement GPU conteneurisé n'a été
-  exécuté dans cette étape ; l'image backend embarque Torch CPU (inférence
-  CPU uniquement par défaut, pas de CUDA).
+  exécuté dans cette étape (le déploiement d'entraînement reste en mode plan
+  par défaut) ; l'image backend embarque Torch CPU (inférence CPU uniquement
+  par défaut, pas de CUDA). Les métriques/artefacts MLflow sont enregistrés
+  par le worker ou par l'hôte avec le paquet `mlflow` installé.

@@ -322,6 +322,38 @@ class TrackerTests(unittest.TestCase):
             self.assertIsNone(parsed["final"]["map50_95"])
             self.assertAlmostEqual(parsed["final"]["map50"], 0.2)
 
+    def test_dataset_state_falls_back_to_params_when_run_path_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            dataset, manifest = _dataset(tmp_path)
+            params_path = _write_params(
+                tmp_path / "config" / "params.yaml",
+                dataset,
+                manifest,
+                tracking_dir=tmp_path / "tracking",
+            )
+            run = _make_yolo_run(tmp_path)
+            args_path = run / "args.yaml"
+            args = yaml.safe_load(args_path.read_text(encoding="utf-8"))
+            args["data"] = r"C:\ancien\chemin\dataset\data.yaml"
+            args_path.write_text(
+                yaml.safe_dump(args, sort_keys=False), encoding="utf-8"
+            )
+            with mock.patch.dict(os.environ, {"MLFLOW_TRACKING_URI": ""}):
+                record = log_experiment(
+                    run,
+                    params_path=params_path,
+                    disable_mlflow=True,
+                    repo_root=tmp_path,
+                )
+            state = record["dataset"]
+            self.assertEqual(state["dataset"], "dataset")
+            self.assertEqual(state["data_yaml"], "dataset/data.yaml")
+            self.assertEqual(
+                state["data_yaml_sha256"],
+                hashlib.sha256((dataset / "data.yaml").read_bytes()).hexdigest(),
+            )
+
     def test_experiment_logs_locally_and_to_fake_mlflow(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)

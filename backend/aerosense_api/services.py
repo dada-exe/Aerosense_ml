@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import logging
 import os
 import re
 import sys
@@ -42,7 +43,21 @@ from ml.prefect.vision.inference import (  # noqa: E402
     InferenceUnavailableError,
     predict_single_image,
 )
+from ml.prefect.vision.model_registry import (  # noqa: E402
+    ModelRegistryError,
+    active_model,
+    resolve_registry_dir,
+)
+from ml.prefect.mlflow_utils.task_metrics import (  # noqa: E402
+    FILENAME as TASK_METRICS_FILENAME,
+    TaskMetricsError,
+    read_task_runs,
+    record_task_run,
+    resolve_metrics_dir,
+    summarize_task_runs,
+)
 
+LOGGER = logging.getLogger(__name__)
 ALLOWED_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png", ".webp", ".bmp"})
 ALLOWED_IMAGE_FORMATS = frozenset({"JPEG", "PNG", "WEBP", "BMP"})
 ALLOWED_CONTENT_TYPES = frozenset(
@@ -154,7 +169,15 @@ def _read_params(root: Path) -> dict[str, Any]:
     return dict(content) if isinstance(content, Mapping) else {}
 
 
-def _load_settings(root: Path) -> tuple[dict[str, Any], Path, Path | None]:
+def _load_settings(
+    root: Path, *, registry_dir: str | Path | None = None
+) -> tuple[
+    dict[str, Any],
+    Path,
+    Path | None,
+    dict[str, Any] | None,
+    list[str],
+]:
     raw = _read_params(root)
     defaults = dict(DEFAULT_INFERENCE)
     inference_section = raw.get("inference")
@@ -163,10 +186,32 @@ def _load_settings(root: Path) -> tuple[dict[str, Any], Path, Path | None]:
             if key in inference_section and inference_section[key] is not None:
                 defaults[key] = inference_section[key]
 
-    model_path = Path(str(defaults["model"])).expanduser()
-    if not model_path.is_absolute():
-        model_path = root / model_path
-    model_path = model_path.resolve()
+    configured_model = Path(str(defaults["model"])).expanduser()
+    if not configured_model.is_absolute():
+        configured_model = root / configured_model
+    model_path = configured_model.resolve()
+    deployment: dict[str, Any] | None = None
+    warnings: list[str] = []
+    try:
+        active = active_model(root=root, registry_dir=registry_dir)
+    except (ModelRegistryError, OSError) as exc:
+        active = None
+        warnings.append(
+            "Version déployée du registre ignorée, repli sur params.yaml : "
+            f"{exc}"
+        )
+    if active is not None:
+        model_path = Path(active["file_path"]).resolve()
+        deployment = {
+            "source": "registry",
+            "version": str(active["version"]),
+            "name": str(active.get("name") or model_path.stem),
+            "label": str(active.get("name") or ""),
+            "notes": str(active.get("notes") or ""),
+            "created_at": str(active.get("created_at") or ""),
+            "classes": [str(item) for item in (active.get("classes") or [])],
+            "registry_dir": str(active.get("registry_dir") or ""),
+        }
 
     data_yaml: Path | None = None
     evaluation = raw.get("evaluation")
@@ -178,7 +223,17 @@ def _load_settings(root: Path) -> tuple[dict[str, Any], Path, Path | None]:
                 candidate = root / candidate
             if candidate.is_file():
                 data_yaml = candidate.resolve()
-    return defaults, model_path, data_yaml
+    return defaults, model_path, data_yaml, deployment, warnings
+
+
+def _model_classes(
+    data_yaml: Path | None, deployment: Mapping[str, Any] | None
+) -> list[str]:
+    if deployment is not None:
+        deployed_classes = deployment.get("classes") or []
+        if isinstance(deployed_classes, list) and deployed_classes:
+            return [str(item) for item in deployed_classes]
+    return _class_names(data_yaml)
 
 
 def _class_names(data_yaml: Path | None) -> list[str]:
@@ -213,6 +268,10 @@ def _configured_history_dir(root: Path) -> Path:
     if configured:
         return Path(configured).expanduser().resolve()
     return root / "storage" / "api_predictions"
+
+
+def _configured_metrics_dir(root: Path) -> Path:
+    return resolve_metrics_dir(root=root)
 
 
 def _limits(
@@ -484,15 +543,28 @@ def get_model_info(
     *,
     max_files: int | None = None,
     max_file_size: int | None = None,
+    registry_dir: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Décrit le modèle par défaut, ses seuils et les limites d'upload."""
+    """Décrit le modèle actif, ses seuils et les limites d'upload.
+
+    La version active du registre local est prioritaire ; si le registre est
+    absent ou invalide, le modèle ``inference.model`` de ``params.yaml`` sert
+    de repli.
+    """
     base = workspace_root(root)
-    inference, model_path, data_yaml = _load_settings(base)
+    inference, model_path, data_yaml, deployment, warnings = _load_settings(
+        base, registry_dir=registry_dir
+    )
     exists = model_path.is_file()
     files_limit, size_limit = _limits(max_files, max_file_size)
     return {
         "model": {
-            "name": model_path.name,
+            "name": (
+                str(deployment.get("name") or model_path.name)
+                if deployment
+                else model_path.name
+            ),
+            "file_name": model_path.name,
             "path": _relative_path(model_path, base),
             "exists": exists,
             "size_bytes": model_path.stat().st_size if exists else None,
@@ -506,8 +578,11 @@ def get_model_info(
                 if exists
                 else None
             ),
+            "source": "registry" if deployment else "params",
+            "version": deployment.get("version") if deployment else None,
         },
-        "classes": _class_names(data_yaml),
+        "deployment": deployment,
+        "classes": _model_classes(data_yaml, deployment),
         "inference": {
             "imgsz": int(inference["imgsz"]),
             "conf": float(inference["conf"]),
@@ -521,6 +596,7 @@ def get_model_info(
             "allowed_extensions": sorted(ALLOWED_EXTENSIONS),
             "max_image_pixels": MAX_IMAGE_PIXELS,
         },
+        "warnings": warnings,
     }
 
 
@@ -535,6 +611,7 @@ def run_upload_prediction(
     predictor: Any = None,
     root: str | Path | None = None,
     history_dir: str | Path | None = None,
+    registry_dir: str | Path | None = None,
     max_files: int | None = None,
     max_file_size: int | None = None,
     persist: bool = True,
@@ -557,7 +634,9 @@ def run_upload_prediction(
             details={"count": len(upload_list), "max_files": files_limit},
         )
 
-    inference, model_path, _ = _load_settings(base)
+    inference, model_path, _, deployment, warnings = _load_settings(
+        base, registry_dir=registry_dir
+    )
     effective = {
         "imgsz": _parse_int_parameter(
             "imgsz", imgsz, int(inference["imgsz"]), 32, 4096
@@ -660,10 +739,17 @@ def run_upload_prediction(
         ),
         "created_at": _isoformat(created_at),
         "model": {
-            "name": model_path.name,
+            "name": (
+                str(deployment.get("name") or model_path.name)
+                if deployment
+                else model_path.name
+            ),
+            "file_name": model_path.name,
             "path": _relative_path(model_path, base),
             "sha256": model_sha256,
             "size_bytes": model_path.stat().st_size,
+            "source": "registry" if deployment else "params",
+            "version": deployment.get("version") if deployment else None,
         },
         "config": effective,
         "images_count": len(images),
@@ -678,7 +764,7 @@ def run_upload_prediction(
             sorted(class_counts.items(), key=lambda pair: (-pair[1], pair[0]))
         ),
         "images": images,
-        "warnings": [],
+        "warnings": list(warnings),
     }
 
     if persist:
@@ -709,14 +795,7 @@ def _resolve_history_dir(
     return _configured_history_dir(base)
 
 
-def list_prediction_history(
-    *,
-    limit: int = 20,
-    root: str | Path | None = None,
-    history_dir: str | Path | None = None,
-) -> list[dict[str, Any]]:
-    """Liste les analyses persistées, de la plus récente à la plus ancienne."""
-    directory = _resolve_history_dir(root, history_dir)
+def _load_history_entries(directory: Path) -> list[dict[str, Any]]:
     if not directory.is_dir():
         return []
     try:
@@ -745,6 +824,8 @@ def list_prediction_history(
                 "created_at": str(data.get("created_at", "")),
                 "model_name": str(model.get("name") or ""),
                 "model_sha256": str(model.get("sha256") or ""),
+                "model_version": str(model.get("version") or ""),
+                "model_source": str(model.get("source") or ""),
                 "images_count": int(data.get("images_count") or 0),
                 "detections_count": int(data.get("detections_count") or 0),
                 "mean_confidence": data.get("mean_confidence"),
@@ -758,11 +839,145 @@ def list_prediction_history(
         key=lambda item: (item["created_at"], item["analysis_id"]),
         reverse=True,
     )
+    return entries
+
+
+def list_prediction_history(
+    *,
+    limit: int = 20,
+    root: str | Path | None = None,
+    history_dir: str | Path | None = None,
+) -> list[dict[str, Any]]:
+    """Liste les analyses persistées, de la plus récente à la plus ancienne."""
+    directory = _resolve_history_dir(root, history_dir)
+    entries = _load_history_entries(directory)
     try:
         parsed_limit = max(1, min(100, int(limit)))
     except (TypeError, ValueError):
         parsed_limit = 20
     return entries[:parsed_limit]
+
+
+def record_prediction_metric(
+    status: str,
+    *,
+    duration_ms: float,
+    cpu_ms: float | None = None,
+    exit_code: int = 0,
+    error: str | None = None,
+    metadata: Mapping[str, Any] | None = None,
+    root: str | Path | None = None,
+    metrics_dir: str | Path | None = None,
+) -> dict[str, Any] | None:
+    """Enregistre une tentative de prédiction sans jamais faire échouer l'API."""
+    base = workspace_root(root)
+    try:
+        return record_task_run(
+            "prediction.upload",
+            status,
+            duration_ms=duration_ms,
+            cpu_ms=cpu_ms,
+            exit_code=exit_code,
+            error=error,
+            metadata=metadata,
+            root=base,
+            metrics_dir=metrics_dir,
+        )
+    except (TaskMetricsError, OSError) as exc:
+        LOGGER.warning("Métrique de prédiction non enregistrée : %s", exc)
+        return None
+
+
+def get_observability_metrics(
+    *,
+    root: str | Path | None = None,
+    history_dir: str | Path | None = None,
+    registry_dir: str | Path | None = None,
+    metrics_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Agrège métriques de tâches, historique de prédictions et modèle actif."""
+    base = workspace_root(root)
+    warnings: list[str] = []
+    try:
+        records = read_task_runs(root=base, metrics_dir=metrics_dir)
+    except (TaskMetricsError, OSError) as exc:
+        records = []
+        warnings.append(f"Métriques de tâches illisibles : {exc}")
+    summary = summarize_task_runs(records)
+    entries = _load_history_entries(_resolve_history_dir(base, history_dir))
+
+    images_total = sum(int(item["images_count"]) for item in entries)
+    detections_total = sum(int(item["detections_count"]) for item in entries)
+    class_counts: dict[str, int] = {}
+    model_versions: dict[str, int] = {}
+    weighted_confidence = 0.0
+    weighted_count = 0
+    for item in entries:
+        counts = item.get("class_counts")
+        if isinstance(counts, Mapping):
+            for label, count in counts.items():
+                try:
+                    class_counts[str(label)] = class_counts.get(
+                        str(label), 0
+                    ) + int(count)
+                except (TypeError, ValueError):
+                    continue
+        key = str(item.get("model_source") or "params")
+        version = str(item.get("model_version") or "").strip()
+        model_key = f"{key}:{version}" if version else key
+        model_versions[model_key] = model_versions.get(model_key, 0) + 1
+        mean_conf = item.get("mean_confidence")
+        detections_count = int(item.get("detections_count") or 0)
+        if (
+            isinstance(mean_conf, (int, float))
+            and not isinstance(mean_conf, bool)
+            and detections_count > 0
+        ):
+            weighted_confidence += float(mean_conf) * detections_count
+            weighted_count += detections_count
+
+    model_info = get_model_info(base, registry_dir=registry_dir)
+    metrics_path = _configured_metrics_dir(base)
+    if metrics_dir is not None and str(metrics_dir).strip():
+        metrics_path = Path(metrics_dir).expanduser()
+        if not metrics_path.is_absolute():
+            metrics_path = base / metrics_path
+        metrics_path = metrics_path.resolve()
+    warnings.extend(model_info.get("warnings") or [])
+    return {
+        "generated_at": _isoformat(_utc_now()),
+        "model": model_info["model"],
+        "deployment": model_info["deployment"],
+        "predictions": {
+            "analyses": len(entries),
+            "images": images_total,
+            "detections": detections_total,
+            "mean_confidence": (
+                round(weighted_confidence / weighted_count, 6)
+                if weighted_count
+                else None
+            ),
+            "class_counts": dict(
+                sorted(
+                    class_counts.items(),
+                    key=lambda pair: (-pair[1], pair[0]),
+                )
+            ),
+            "model_versions": dict(sorted(model_versions.items())),
+            "latest_at": entries[0]["created_at"] if entries else None,
+            "history_path": _relative_path(
+                _resolve_history_dir(base, history_dir), base
+            ),
+        },
+        "tasks": summary,
+        "task_metrics": {
+            "path": _relative_path(
+                metrics_path / TASK_METRICS_FILENAME, base
+            ),
+            "records": len(records),
+        },
+        "warnings": warnings,
+    }
 
 
 def get_prediction_history(
@@ -806,8 +1021,10 @@ __all__ = [
     "PredictionServiceError",
     "PredictionValidationError",
     "get_model_info",
+    "get_observability_metrics",
     "get_prediction_history",
     "list_prediction_history",
+    "record_prediction_metric",
     "run_upload_prediction",
     "workspace_root",
 ]

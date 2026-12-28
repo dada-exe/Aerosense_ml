@@ -62,7 +62,7 @@ services:
       start_period: 20s
 
   prefect-server:
-    image: prefecthq/prefect:3-python3.11
+    image: prefecthq/prefect:3.9.9-python3.11
     container_name: aerosense_prefect_server
     restart: unless-stopped
     labels:
@@ -105,10 +105,12 @@ services:
         condition: service_healthy
       backend:
         condition: service_healthy
+    working_dir: /app
     environment:
       PREFECT_API_URL: ${PREFECT_API_URL}
       MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI}
       BACKEND_API_URL: ${BACKEND_API_URL}
+      PYTHONPATH: /app
       PYTHONDONTWRITEBYTECODE: "1"
     volumes:
       - ./ml:/app/ml
@@ -120,6 +122,7 @@ services:
       - mlflow_artifacts:/mlflow/artifacts
     command: >
       sh -c "prefect work-pool create --type process default-agent-pool >/dev/null 2>&1 || true;
+             python main.py deployments register --work-pool default-agent-pool &&
              exec prefect worker start --pool default-agent-pool"
 
   backend:
@@ -150,6 +153,8 @@ services:
       AEROSENSE_ROOT: /workspace
       PREDICTION_DEVICE: ${PREDICTION_DEVICE:-cpu}
       PREDICTION_HISTORY_DIR: /workspace/storage/api_predictions
+      MODEL_REGISTRY_DIR: ${MODEL_REGISTRY_DIR:-/workspace/storage/model_registry}
+      TASK_METRICS_DIR: ${TASK_METRICS_DIR:-/workspace/storage/observability}
       PREDICTION_MAX_FILES: ${PREDICTION_MAX_FILES:-8}
       PREDICTION_MAX_FILE_SIZE: ${PREDICTION_MAX_FILE_SIZE:-10485760}
       PYTHONDONTWRITEBYTECODE: "1"

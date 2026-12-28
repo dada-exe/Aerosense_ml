@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import time
 
 from django.conf import settings
 from django.http import JsonResponse
@@ -63,6 +64,16 @@ def _history_dir() -> str | None:
     return str(value) if value else None
 
 
+def _registry_dir() -> str | None:
+    value = getattr(settings, "MODEL_REGISTRY_DIR", None)
+    return str(value) if value else None
+
+
+def _metrics_dir() -> str | None:
+    value = getattr(settings, "TASK_METRICS_DIR", None)
+    return str(value) if value else None
+
+
 def _limits() -> tuple[int, int]:
     max_files = int(getattr(settings, "PREDICTION_MAX_FILES", 8))
     max_file_size = int(
@@ -84,6 +95,7 @@ def models_view(request):
     try:
         payload = services.get_model_info(
             root=_root() or None,
+            registry_dir=_registry_dir(),
             max_files=max_files,
             max_file_size=max_file_size,
         )
@@ -101,10 +113,14 @@ def predictions_view(request):
     """POST /api/predictions/ : upload multipart et inférence YOLO."""
     if request.method != "POST":
         return _method_not_allowed("POST")
+    started = time.perf_counter()
+    cpu_started = time.process_time()
     uploads = list(request.FILES.getlist("images"))
     if not uploads:
         uploads = list(request.FILES.getlist("files"))
     max_files, max_file_size = _limits()
+    root = _root() or None
+    metrics_dir = _metrics_dir()
     try:
         record = services.run_upload_prediction(
             uploads,
@@ -113,8 +129,9 @@ def predictions_view(request):
             imgsz=request.POST.get("imgsz"),
             max_det=request.POST.get("max_det"),
             device=request.POST.get("device") or _device_default(),
-            root=_root() or None,
+            root=root,
             history_dir=_history_dir(),
+            registry_dir=_registry_dir(),
             max_files=max_files,
             max_file_size=max_file_size,
         )
@@ -125,10 +142,54 @@ def predictions_view(request):
             exc.status_code,
             exc.message,
         )
+        services.record_prediction_metric(
+            "failed",
+            duration_ms=(time.perf_counter() - started) * 1000,
+            cpu_ms=(time.process_time() - cpu_started) * 1000,
+            exit_code=1,
+            error=exc.code,
+            metadata={
+                "error_code": exc.code,
+                "status_code": exc.status_code,
+                "images_received": len(uploads),
+            },
+            root=root,
+            metrics_dir=metrics_dir,
+        )
         return _error_response(exc)
     except Exception:  # pragma: no cover - garde-fou serveur
         LOGGER.exception("Erreur interne pendant la prédiction")
+        services.record_prediction_metric(
+            "error",
+            duration_ms=(time.perf_counter() - started) * 1000,
+            cpu_ms=(time.process_time() - cpu_started) * 1000,
+            exit_code=1,
+            error="internal_error",
+            metadata={
+                "error_code": "internal_error",
+                "status_code": 500,
+                "images_received": len(uploads),
+            },
+            root=root,
+            metrics_dir=metrics_dir,
+        )
         return _internal_error()
+    model = record.get("model") if isinstance(record.get("model"), dict) else {}
+    services.record_prediction_metric(
+        "ok",
+        duration_ms=(time.perf_counter() - started) * 1000,
+        cpu_ms=(time.process_time() - cpu_started) * 1000,
+        exit_code=0,
+        metadata={
+            "analysis_id": record.get("analysis_id"),
+            "images_count": record.get("images_count", 0),
+            "detections_count": record.get("detections_count", 0),
+            "model_source": model.get("source"),
+            "model_version": model.get("version"),
+        },
+        root=root,
+        metrics_dir=metrics_dir,
+    )
     LOGGER.info(
         "Prédiction terminée analysis_id=%s images=%s detections=%s",
         record.get("analysis_id"),
@@ -167,6 +228,26 @@ def history_list_view(request):
         LOGGER.exception("Erreur lors de la lecture de l'historique")
         return _internal_error()
     return JsonResponse({"count": len(items), "items": items})
+
+
+@csrf_exempt
+def metrics_view(request):
+    """GET /api/metrics/ : métriques agrégées des tâches et prédictions."""
+    if request.method != "GET":
+        return _method_not_allowed("GET")
+    try:
+        payload = services.get_observability_metrics(
+            root=_root() or None,
+            history_dir=_history_dir(),
+            registry_dir=_registry_dir(),
+            metrics_dir=_metrics_dir(),
+        )
+    except services.PredictionError as exc:
+        return _error_response(exc)
+    except Exception:  # pragma: no cover - garde-fou serveur
+        LOGGER.exception("Erreur lors de la lecture des métriques")
+        return _internal_error()
+    return JsonResponse(payload)
 
 
 @csrf_exempt

@@ -223,6 +223,12 @@ class MainCliTests(unittest.TestCase):
             "experiments list",
             "training plan",
             "training run",
+            "models list",
+            "models current",
+            "models deploy",
+            "models rollback",
+            "metrics show",
+            "deployments register",
             "params show",
             "params check",
         ):
@@ -244,6 +250,9 @@ class MainCliTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("python main.py experiments log", output)
         self.assertIn("python main.py training run", output)
+        self.assertIn("python main.py models deploy", output)
+        self.assertIn("python main.py metrics show", output)
+        self.assertIn("python main.py deployments register", output)
         self.assertIn("SERVICES", output)
         self.assertIn("UTILISATION", output)
 
@@ -333,6 +342,14 @@ class MainCliTests(unittest.TestCase):
             backend["environment"]["PREDICTION_HISTORY_DIR"],
             "/workspace/storage/api_predictions",
         )
+        self.assertEqual(
+            backend["environment"]["MODEL_REGISTRY_DIR"],
+            "${MODEL_REGISTRY_DIR:-/workspace/storage/model_registry}",
+        )
+        self.assertEqual(
+            backend["environment"]["TASK_METRICS_DIR"],
+            "${TASK_METRICS_DIR:-/workspace/storage/observability}",
+        )
         backend_mounts = backend["volumes"]
         for expected in (
             "./backend:/app",
@@ -361,6 +378,32 @@ class MainCliTests(unittest.TestCase):
             "./main.py:/app/main.py:ro",
         ):
             self.assertIn(expected, worker_mounts)
+
+        self.assertEqual(
+            services["prefect-server"]["image"],
+            "prefecthq/prefect:3.9.9-python3.11",
+        )
+        worker = services["prefect-worker"]
+        self.assertEqual(worker["working_dir"], "/app")
+        self.assertEqual(worker["environment"]["PYTHONPATH"], "/app")
+        worker_command = str(worker["command"])
+        self.assertIn(
+            "python main.py deployments register --work-pool default-agent-pool",
+            worker_command,
+        )
+        self.assertLess(
+            worker_command.index("deployments register"),
+            worker_command.index("prefect worker start"),
+        )
+        self.assertIn(
+            "deployments register --work-pool default-agent-pool &&",
+            worker_command,
+        )
+        prefect_dockerfile = (
+            ROOT / "ml" / "Dockerfile"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"prefect==3.9.9"', prefect_dockerfile)
+        self.assertIn('"mlflow==2.17.0"', prefect_dockerfile)
 
         app_source = (ROOT / "frontend" / "app.py").read_text(encoding="utf-8")
         self.assertIn("import streamlit as st", app_source)

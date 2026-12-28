@@ -19,27 +19,58 @@
         "output": null,
         "version": null
       },
+      "evaluation": {
+        "batch": 8,
+        "conf": 0.001,
+        "data": "/app/data/processed/vision/aircraft_damage_detection_v2/data.yaml",
+        "device": "0",
+        "exist_ok": false,
+        "imgsz": 640,
+        "iou": 0.6,
+        "model": "/app/runs/vision/yolo11n_baseline-2/weights/best.pt",
+        "name": "yolo11n_baseline-2",
+        "output_dir": "/app/runs/vision/evaluation",
+        "plots": true,
+        "save_json": false,
+        "split": "test",
+        "workers": 0
+      },
       "experiments": {
         "mlflow_experiment": "aerosense-vision",
         "mlflow_tracking_uri": null,
-        "tracking_dir": "C:/Users/hp/Desktop/Aerosense_ML/runs/vision/experiments"
+        "tracking_dir": "/app/runs/vision/experiments"
       },
       "grouping": {
         "near_duplicate_max_distance": 2,
         "use_filename_heuristic": true
       },
+      "inference": {
+        "conf": 0.25,
+        "device": "0",
+        "exist_ok": false,
+        "imgsz": 640,
+        "iou": 0.7,
+        "max_det": 300,
+        "model": "/app/runs/vision/yolo11n_baseline-2/weights/best.pt",
+        "name": "yolo11n_baseline-2",
+        "project": "/app/runs/vision/predictions",
+        "save": true,
+        "save_conf": true,
+        "save_txt": false,
+        "source": "/app/data/processed/vision/aircraft_damage_detection_v2/test/images"
+      },
       "paths": {
-        "annotation_corrections": "C:/Users/hp/Desktop/Aerosense_ML/data/metadata/vision/annotation_corrections.csv",
-        "anomaly_csv": "C:/Users/hp/Desktop/Aerosense_ML/runs/vision/anomaly_audit/annotation_anomalies.csv",
-        "audit_reports": "C:/Users/hp/Desktop/Aerosense_ML/runs/vision/dataset_audit",
-        "dataset": "C:/Users/hp/Desktop/Aerosense_ML/data/processed/vision/aircraft_damage_detection_v2",
-        "grouping_decisions": "C:/Users/hp/Desktop/Aerosense_ML/data/metadata/vision/grouping_decisions.csv",
-        "grouping_reports": "C:/Users/hp/Desktop/Aerosense_ML/runs/vision/grouping_audit",
-        "manifest": "C:/Users/hp/Desktop/Aerosense_ML/data/metadata/vision/split_manifest.csv",
-        "near_duplicates": "C:/Users/hp/Desktop/Aerosense_ML/aerosence_workspace/aircraft_image_audit/perceptual_duplicates.csv",
-        "physical_groups": "C:/Users/hp/Desktop/Aerosense_ML/data/metadata/vision/physical_groups.csv",
-        "processed_vision": "C:/Users/hp/Desktop/Aerosense_ML/data/processed/vision",
-        "review_reports": "C:/Users/hp/Desktop/Aerosense_ML/runs/vision/annotation_review",
+        "annotation_corrections": "/app/data/metadata/vision/annotation_corrections.csv",
+        "anomaly_csv": "/app/runs/vision/anomaly_audit/annotation_anomalies.csv",
+        "audit_reports": "/app/runs/vision/dataset_audit",
+        "dataset": "/app/data/processed/vision/aircraft_damage_detection_v2",
+        "grouping_decisions": "/app/data/metadata/vision/grouping_decisions.csv",
+        "grouping_reports": "/app/runs/vision/grouping_audit",
+        "manifest": "/app/data/metadata/vision/split_manifest.csv",
+        "near_duplicates": "/app/aerosence_workspace/aircraft_image_audit/perceptual_duplicates.csv",
+        "physical_groups": "/app/data/metadata/vision/physical_groups.csv",
+        "processed_vision": "/app/data/processed/vision",
+        "review_reports": "/app/runs/vision/annotation_review",
         "summary": null
       },
       "review": {
@@ -60,7 +91,7 @@
         "amp": true,
         "batch": 8,
         "cache": false,
-        "data": "C:/Users/hp/Desktop/Aerosense_ML/data/processed/vision/aircraft_damage_detection_v2/data.yaml",
+        "data": "/app/data/processed/vision/aircraft_damage_detection_v2/data.yaml",
         "deterministic": true,
         "device": "0",
         "epochs": 100,
@@ -72,7 +103,7 @@
         "patience": 20,
         "plots": true,
         "pretrained": true,
-        "project": "C:/Users/hp/Desktop/Aerosense_ML/runs/vision",
+        "project": "/app/runs/vision",
         "resume": false,
         "resume_checkpoint": null,
         "save": true,
@@ -83,7 +114,7 @@
       }
     },
     "file": "params.yaml",
-    "sha256": "2e1f252915eae8ec95e5973669728016ce4e34eadd4dce8822ee07f7d0cde89b"
+    "sha256": "ccc476a3620742d287b7f372d36c2327b939322b83f2d05fff834afcb50a53d4"
   },
   "dataset": {
     "data_yaml": "data/processed/vision/aircraft_damage_detection_v2/data.yaml",
@@ -95,19 +126,19 @@
     "provenance_sha256": null
   },
   "git": {
-    "available": true,
-    "branch": "BranchNouv",
-    "changed_files": 14,
-    "commit": "7dab8e6379edf89881df8212ac226e408034b6ed",
-    "dirty": true
+    "available": false,
+    "branch": null,
+    "changed_files": null,
+    "commit": null,
+    "dirty": null
   },
-  "logged_at": "2026-12-28T17:55:07Z",
+  "logged_at": "2026-12-28T21:06:05Z",
   "mlflow": {
     "error": null,
     "experiment": "aerosense-vision",
-    "run_id": null,
-    "status": "disabled",
-    "tracking_uri": null
+    "run_id": "dde90e51a14540629b6b6836682fb631",
+    "status": "logged",
+    "tracking_uri": "http://mlflow:5000"
   },
   "record_file": "runs/vision/experiments/yolo11n_baseline-2.json",
   "run": {

@@ -161,6 +161,12 @@ AEROSENSE_ROOT = str(
     ).expanduser().resolve()
 )
 PREDICTION_DEVICE = os.environ.get('PREDICTION_DEVICE', 'cpu') or 'cpu'
+# Dossier du registre local des modèles déployés ; vide => résolu sous
+# AEROSENSE_ROOT/storage/model_registry par le service.
+MODEL_REGISTRY_DIR = os.environ.get('MODEL_REGISTRY_DIR', '') or ''
+# Dossier des métriques locales des tâches ; vide => résolu sous
+# AEROSENSE_ROOT/storage/observability par le service.
+TASK_METRICS_DIR = os.environ.get('TASK_METRICS_DIR', '') or ''
 PREDICTION_HISTORY_DIR = str(
     Path(
         os.environ.get('PREDICTION_HISTORY_DIR')

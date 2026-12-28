@@ -466,6 +466,7 @@ class PredictionViewsTests(unittest.TestCase):
             settings_override = override_settings(
                 AEROSENSE_ROOT=str(root),
                 PREDICTION_HISTORY_DIR=str(history_dir),
+                MODEL_REGISTRY_DIR="",
                 PREDICTION_MAX_FILES=4,
                 PREDICTION_MAX_FILE_SIZE=1_000_000,
                 PREDICTION_DEVICE="cpu",
@@ -479,6 +480,10 @@ class PredictionViewsTests(unittest.TestCase):
                 payload = response.json()
                 self.assertTrue(payload["model"]["exists"])
                 self.assertEqual(payload["model"]["name"], "best.pt")
+                self.assertEqual(payload["model"]["source"], "params")
+                self.assertIsNone(payload["model"]["version"])
+                self.assertIsNone(payload["deployment"])
+                self.assertEqual(payload["warnings"], [])
                 self.assertEqual(payload["classes"], ["crack", "dent"])
                 self.assertEqual(payload["inference"]["device"], "cpu")
                 self.assertEqual(payload["limits"]["max_files"], 4)
@@ -544,6 +549,7 @@ class PredictionViewsTests(unittest.TestCase):
             settings_override = override_settings(
                 AEROSENSE_ROOT=str(root),
                 PREDICTION_HISTORY_DIR=str(history_dir),
+                MODEL_REGISTRY_DIR="",
                 PREDICTION_MAX_FILES=1,
                 PREDICTION_MAX_FILE_SIZE=1_000_000,
                 PREDICTION_DEVICE="cpu",
