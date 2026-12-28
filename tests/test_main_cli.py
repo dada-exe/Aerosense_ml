@@ -289,6 +289,69 @@ class MainCliTests(unittest.TestCase):
             services["prefect-worker"]["labels"]["aerosense.labels"],
         )
 
+    def test_docker_compose_orders_startup_with_healthchecks(self) -> None:
+        compose = yaml.safe_load(
+            (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        )
+        services = compose["services"]
+
+        for name, service in services.items():
+            depends_on = service.get("depends_on") or {}
+            for dependency, options in depends_on.items():
+                self.assertEqual(
+                    options.get("condition"),
+                    "service_healthy",
+                    f"{name} -> {dependency}",
+                )
+                self.assertIn(
+                    "healthcheck",
+                    services[dependency],
+                    f"{dependency} doit exposer un healthcheck",
+                )
+
+        self.assertEqual(
+            set(services["frontend"]["depends_on"]),
+            {"backend", "mlflow", "prefect-server"},
+        )
+        self.assertEqual(
+            set(services["backend"]["depends_on"]), {"db", "mlflow"}
+        )
+        self.assertEqual(
+            set(services["prefect-worker"]["depends_on"]),
+            {"backend", "mlflow", "prefect-server"},
+        )
+        self.assertEqual(
+            services["backend"]["environment"]["DB_HOST"], "db"
+        )
+        self.assertEqual(
+            services["frontend"]["environment"]["AEROSENSE_ROOT"],
+            "/workspace",
+        )
+        frontend_mounts = services["frontend"]["volumes"]
+        for expected in (
+            "./frontend:/app",
+            "./data:/workspace/data:ro",
+            "./runs:/workspace/runs:ro",
+            "./params.yaml:/workspace/params.yaml:ro",
+        ):
+            self.assertIn(expected, frontend_mounts)
+        worker_mounts = services["prefect-worker"]["volumes"]
+        for expected in (
+            "./ml:/app/ml",
+            "./data:/app/data",
+            "./runs:/app/runs",
+            "./aerosence_workspace:/app/aerosence_workspace:ro",
+            "./params.yaml:/app/params.yaml:ro",
+            "./main.py:/app/main.py:ro",
+        ):
+            self.assertIn(expected, worker_mounts)
+
+        app_source = (ROOT / "frontend" / "app.py").read_text(encoding="utf-8")
+        self.assertIn("import streamlit as st", app_source)
+        self.assertNotIn("from turtle import st", app_source)
+        self.assertTrue((ROOT / "frontend" / ".streamlit" / "config.toml").is_file())
+        self.assertTrue((ROOT / "frontend" / "app_pages" / "overview.py").is_file())
+
     def test_tests_list_and_unknown_module(self) -> None:
         code, output = _run_cli(["tests", "list"])
         self.assertEqual(code, 0)

@@ -79,3 +79,34 @@ training:
   exist_ok: false
   resume: false
   resume_checkpoint: null  # null => <project>/<name>/weights/last.pt si resume=true
+
+evaluation:
+  data: data/processed/vision/aircraft_damage_detection_v2/data.yaml
+  model: runs/vision/yolo11n_baseline-2/weights/best.pt
+  split: test  # split gelé à évaluer : train, val ou test
+  imgsz: 640
+  batch: 8
+  device: "0"
+  workers: 0
+  conf: 0.001
+  iou: 0.6
+  plots: true
+  save_json: false
+  output_dir: runs/vision/evaluation
+  name: yolo11n_baseline-2
+  exist_ok: false
+
+inference:
+  model: runs/vision/yolo11n_baseline-2/weights/best.pt
+  source: data/processed/vision/aircraft_damage_detection_v2/test/images
+  imgsz: 640
+  conf: 0.25
+  iou: 0.7
+  device: "0"
+  max_det: 300
+  save: true
+  save_txt: false
+  save_conf: true
+  project: runs/vision/predictions
+  name: yolo11n_baseline-2
+  exist_ok: false

@@ -1091,6 +1091,13 @@ python main.py build-split-manifest --seed 123
   `optimizer`, `pretrained`, `plots`, `save`, `save_period`, `verbose`,
   `project`, `name`, `exist_ok`, `resume` et `resume_checkpoint` pour
   l'entraînement YOLO paramétré.
+- `evaluation` : `data`, `model`, `split` (`train`, `val` ou `test`),
+  `imgsz`, `batch`, `device`, `workers`, `conf`, `iou`, `plots`,
+  `save_json`, `output_dir`, `name` et `exist_ok` pour l'évaluation
+  séparée du modèle entraîné sur un split gelé.
+- `inference` : `model`, `source`, `imgsz`, `conf`, `iou`, `device`,
+  `max_det`, `save`, `save_txt`, `save_conf`, `project`, `name` et
+  `exist_ok` pour l'inférence YOLO séparée sur une image ou un dossier.
 - Les chemins relatifs sont résolus depuis le dossier contenant
   `params.yaml`. Les clés inconnues ou manquantes, les types invalides,
   les ratios incohérents et les versions `v1`/`v2` sont refusés (code de
@@ -1122,8 +1129,9 @@ journal de correction (`annotation_review.py`), construction de dataset
 (`dataset_builder.py`), chargement/validation de `params.yaml` (`params.py`),
 orchestration `pipeline run` (`vision_preprocessing_flow.py`), suivi
 d'expériences (`mlflow_utils/tracker.py`), entraînement YOLO paramétré
-(`training.py`), flux d'entraînement (`vision_training_flow.py`) et lanceur
-`main.py`. Les tests créent leurs
+(`training.py`), flux d'entraînement (`vision_training_flow.py`), évaluation
+et inférence YOLO (`evaluation.py`, `inference.py`) et lanceur `main.py`.
+Les tests créent leurs
 propres datasets synthétiques temporaires et n'écrivent jamais dans
 `data/processed/`.
 
@@ -1318,6 +1326,58 @@ python main.py training run --resume-checkpoint runs/vision/yolo11n_baseline-2/w
   localement ; aucun nouvel entraînement GPU réel ni flux Prefect réel n'a
   été lancé dans cette étape.
 
+### Évaluation et inférence YOLO séparées (`evaluation`, `inference`)
+
+L'évaluation et l'inférence sont séparées de l'entraînement : elles chargent
+un modèle déjà entraîné (par défaut
+`runs/vision/yolo11n_baseline-2/weights/best.pt`) sans modifier le dataset,
+les poids ni le dossier du run. Modules dédiés :
+`ml/prefect/vision/evaluation.py` et `ml/prefect/vision/inference.py`.
+
+``` powershell
+python main.py evaluation plan
+python main.py evaluation plan --split test --name baseline_test
+python main.py evaluation run
+python main.py evaluation run --execute --no-plots
+python main.py evaluation run --execute --output-dir runs/vision/evaluation --name baseline_test
+python main.py inference plan
+python main.py inference plan --source data/processed/vision/aircraft_damage_detection_v2/test/images
+python main.py inference run
+python main.py inference run --execute --no-save
+python main.py inference run --execute --source chemin/vers/image.jpg --name essai
+```
+
+- `evaluation plan` vérifie le `data.yaml`, le split gelé demandé
+  (`evaluation.split`, `test` par défaut), le dossier d'images du split et
+  le fichier de poids, calcule son SHA-256 et affiche le plan sans écrire
+  ni lancer Ultralytics.
+- `evaluation run` reste en mode planification par défaut et avec
+  `--dry-run` ; `--execute` lance `YOLO(model).val(...)` et écrit un rapport
+  JSON dans `evaluation.output_dir/<name>.json` (métriques, vitesses,
+  empreintes du modèle et du `data.yaml`, configuration). Sans
+  `exist_ok: true`, un nom déjà présent produit `<name>-2.json`, `-3.json`,
+  etc. ; `exist_ok: true` réutilise explicitement le fichier existant avec
+  un avertissement.
+- `inference plan` vérifie le modèle, la source (image ou dossier) et le
+  dossier projet, calcule le SHA-256 du modèle et affiche le plan sans
+  écrire ni lancer Ultralytics.
+- `inference run` reste en mode planification par défaut et avec
+  `--dry-run` ; `--execute` lance `YOLO(model).predict(...)` et écrit
+  `inference.project/<name>/predictions.json` (liste des images,
+  détections `class_id`/`class_name`/`confidence`/`bbox_xyxy`, seuils,
+  empreinte du modèle). Sans `exist_ok: true`, le dossier de sortie suit la
+  logique `run1`, `run1-2`, ... ; `exist_ok: true` réutilise explicitement
+  le dossier existant avec un avertissement (`predictions.json` peut alors
+  être écrasé).
+- Toutes les options CLI (`--data`, `--model`, `--split`, `--imgsz`,
+  `--conf`, `--iou`, `--source`, `--project`, `--name`, `--no-plots`,
+  `--no-save`, etc.) surchargent `params.yaml` ; les chemins CLI relatifs
+  sont résolus depuis le répertoire courant.
+- Limite : seuls la planification, les tests avec évaluateur/moteur
+  injectés et les tests CLI avec `ultralytics` simulé ont été exécutés ;
+  aucune évaluation ni inférence réelle n'a été lancée sur GPU dans cette
+  étape.
+
 ### Tables de métadonnées versionnées
 
 ``` text
@@ -1360,3 +1420,93 @@ distributions et la file de revue sont générés sans modifier `v2`.
 Le constructeur `build-dataset` a été validé en simulation sur le manifeste
 réel (`--version v3 --dry-run` : 3 173 images, 324 groupes, 3 797 crack,
 3 309 dent, 13 labels vides) ; `v3` n'est pas encore créé.
+
+### Frontend Streamlit (début de la Phase 7)
+
+Le crash de démarrage (`from turtle import st`, corrigé en
+`import streamlit as st`) est résolu. Le frontend est une application
+multi-pages native Streamlit :
+
+``` text
+frontend/
+├── app.py                    # entrée st.navigation + st.Page
+├── app_pages/
+│   ├── overview.py           # vue d'ensemble, santé des services, KPI
+│   ├── dataset.py            # splits, contrôles qualité, galerie annotée
+│   ├── experiments.py        # entraînements, courbes, évaluations, tracker
+│   └── predictions.py        # rapports d'inférence, confiances, galerie
+├── utils/
+│   ├── data.py               # lecture en cache des artefacts (lecture seule)
+│   └── formatting.py         # formatage des nombres, durées, splits
+├── assets/logo.svg
+├── .streamlit/config.toml    # thème clair/sombre et réglages serveur
+└── Dockerfile
+```
+
+- `utils/data.py` lit uniquement `data/`, `runs/vision/` et `params.yaml`
+  (jamais d'écriture) : manifeste de split, `data.yaml`, `results.csv` et
+  `args.yaml` des runs YOLO, rapports JSON d'évaluation et d'inférence,
+  enregistrements du tracker, audits dataset/groupes/revue. Les chemins sont
+  résolus via `AEROSENSE_ROOT` (Docker : `/workspace`) ou la racine du dépôt.
+- Les pages tolèrent les artefacts absents (messages informatifs, tableaux
+  vides) et n'utilisent pas `use_container_width` (`width="stretch"`).
+- La sonde de santé interroge le backend (`/healthz/`), MLflow (`/health`)
+  et Prefect (`/api/health`). Le backend expose maintenant un endpoint
+  `GET /healthz/` (`JsonResponse`).
+- Aucune page n'écrit dans le dataset, les runs ou `params.yaml`. Aucun
+  dépôt d'image ni lancement d'inférence depuis l'interface n'est encore
+  branché sur l'API Django : ces éléments restent à faire en Phase 6/7.
+- Limite : rendu vérifié avec `AppTest` en local et dans le conteneur
+  (4 pages, 0 exception, données réelles du manifeste lues) ; aucun test
+  navigateur de bout en bout ni test avec backend API complet n'a été
+  exécuté. `streamlit requests pandas numpy pyyaml` sont requis côté image
+  frontend (`altair` et `Pillow` proviennent des dépendances Streamlit).
+
+### Orchestration Docker automatique
+
+Une seule commande lance et ordonne la stack (les dépendances attendent
+l'état `healthy` de leurs prérequis) :
+
+``` powershell
+docker compose up -d --build --wait
+docker compose ps
+docker compose logs -f backend frontend
+docker compose down          # sans -v : les volumes persistants sont conservés
+```
+
+Ordre de démarrage effectif :
+
+1. `db` (healthcheck `pg_isready`) ;
+2. `mlflow` (healthcheck `/health`) et `prefect-server` (healthcheck
+   `/api/health`), ainsi que `grafana` (healthcheck `/api/health`) après `db` ;
+3. `backend` après `db` et `mlflow` sains : `python manage.py migrate
+   --noinput` puis `runserver` ; healthcheck Django `/healthz/` ;
+4. `prefect-worker` après `prefect-server`, `mlflow` et `backend` sains :
+   création idempotente du work pool `default-agent-pool` si absent puis
+   `prefect worker start --pool default-agent-pool` ;
+5. `frontend` après `backend`, `mlflow` et `prefect-server` sains :
+   healthcheck Streamlit `/_stcore/health`.
+
+Points d'implémentation :
+
+- `backend/config/settings.py` utilise PostgreSQL dès que `DB_HOST` est
+  défini (Compose force `DB_HOST=db`), sinon SQLite en développement local ;
+  `DEBUG`, `SECRET_KEY` et `ALLOWED_HOSTS` sont lus dans l'environnement.
+  `.env.example` utilise `DB_HOST=db` pour le réseau Compose.
+- Le worker Prefect monte `./ml`, `./data`, `./runs`, `./aerosence_workspace`,
+  `./params.yaml` et `./main.py` (lecture seule pour la configuration et le
+  workspace) afin de voir le dépôt comme en local.
+- Le frontend monte `./frontend` sur `/app` et le workspace (`data`,
+  `runs`, `params.yaml`) sous `/workspace` en lecture seule
+  (`AEROSENSE_ROOT=/workspace`), évitant de créer des fichiers vides dans le
+  dossier `frontend/` par des montages imbriqués.
+- Vérifié réellement : `docker compose up -d --build --wait` a démarré les
+  7 services dans l'ordre attendu, `db`, `mlflow`, `prefect-server`,
+  `backend`, `frontend` et `grafana` sont `healthy`, le worker tourne, les
+  endpoints `/healthz/` et `/_stcore/health` répondent 200 et les 4 pages
+  Streamlit se rendent dans le conteneur sans exception.
+- Limites : `prefect-worker` n'a pas de healthcheck propre ; un
+  avertissement de version Prefect subsiste entre le serveur (3.9.6) et le
+  worker (3.9.9+) ; le backend reste en `runserver`/`DEBUG` de développement
+  (pas de reverse proxy, HTTPS ni configuration production) ; aucun
+  entraînement GPU conteneurisé n'a été exécuté dans cette étape.

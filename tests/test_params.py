@@ -155,6 +155,50 @@ class ParamsTests(unittest.TestCase):
         self.assertIs(params.value("training.exist_ok"), False)
         self.assertIs(params.value("training.resume"), False)
 
+        self.assertEqual(
+            params.path("evaluation.data"),
+            (
+                ROOT
+                / "data/processed/vision/aircraft_damage_detection_v2/data.yaml"
+            ).resolve(),
+        )
+        self.assertEqual(
+            params.path("evaluation.model"),
+            (ROOT / "runs/vision/yolo11n_baseline-2/weights/best.pt").resolve(),
+        )
+        self.assertEqual(
+            params.path("evaluation.output_dir"),
+            (ROOT / "runs/vision/evaluation").resolve(),
+        )
+        self.assertEqual(params.value("evaluation.split"), "test")
+        self.assertEqual(params.value("evaluation.imgsz"), 640)
+        self.assertEqual(params.value("evaluation.batch"), 8)
+        self.assertEqual(params.value("evaluation.conf"), 0.001)
+        self.assertEqual(params.value("evaluation.iou"), 0.6)
+        self.assertEqual(params.value("evaluation.name"), "yolo11n_baseline-2")
+        self.assertIs(params.value("evaluation.exist_ok"), False)
+        self.assertEqual(
+            params.path("inference.model"),
+            (ROOT / "runs/vision/yolo11n_baseline-2/weights/best.pt").resolve(),
+        )
+        self.assertEqual(
+            params.path("inference.source"),
+            (
+                ROOT
+                / "data/processed/vision/aircraft_damage_detection_v2/test/images"
+            ).resolve(),
+        )
+        self.assertEqual(
+            params.path("inference.project"),
+            (ROOT / "runs/vision/predictions").resolve(),
+        )
+        self.assertEqual(params.value("inference.conf"), 0.25)
+        self.assertEqual(params.value("inference.iou"), 0.7)
+        self.assertEqual(params.value("inference.max_det"), 300)
+        self.assertIs(params.value("inference.save"), True)
+        self.assertIs(params.value("inference.save_txt"), False)
+        self.assertIs(params.value("inference.save_conf"), True)
+
         effective = params.effective_data()
         self.assertEqual(
             effective["paths"]["dataset"],
@@ -175,6 +219,30 @@ class ParamsTests(unittest.TestCase):
             params.path("training.project").as_posix(),
         )
         self.assertIsNone(effective["training"]["resume_checkpoint"])
+        self.assertEqual(
+            effective["evaluation"]["data"],
+            params.path("evaluation.data").as_posix(),
+        )
+        self.assertEqual(
+            effective["evaluation"]["model"],
+            params.path("evaluation.model").as_posix(),
+        )
+        self.assertEqual(
+            effective["evaluation"]["output_dir"],
+            params.path("evaluation.output_dir").as_posix(),
+        )
+        self.assertEqual(
+            effective["inference"]["model"],
+            params.path("inference.model").as_posix(),
+        )
+        self.assertEqual(
+            effective["inference"]["source"],
+            params.path("inference.source").as_posix(),
+        )
+        self.assertEqual(
+            effective["inference"]["project"],
+            params.path("inference.project").as_posix(),
+        )
         rendered = format_params(params)
         self.assertIn("paths:", rendered)
         self.assertIn("split:", rendered)
@@ -204,6 +272,12 @@ class ParamsTests(unittest.TestCase):
             data["training"]["project"] = "out/runs"
             data["training"]["resume"] = True
             data["training"]["resume_checkpoint"] = "out/checkpoints/last.pt"
+            data["evaluation"]["data"] = "data/eval/data.yaml"
+            data["evaluation"]["model"] = "out/models/best.pt"
+            data["evaluation"]["output_dir"] = "out/eval"
+            data["inference"]["model"] = "out/models/best.pt"
+            data["inference"]["source"] = "data/images"
+            data["inference"]["project"] = "out/predictions"
             params_path = _write_yaml(config_dir / "params.yaml", data)
 
             params = load_params(params_path)
@@ -250,6 +324,22 @@ class ParamsTests(unittest.TestCase):
             self.assertEqual(
                 params.path("training.resume_checkpoint"),
                 (config_dir / "out/checkpoints/last.pt").resolve(),
+            )
+            self.assertEqual(
+                params.path("evaluation.data"),
+                (config_dir / "data/eval/data.yaml").resolve(),
+            )
+            self.assertEqual(
+                params.path("evaluation.model"),
+                (config_dir / "out/models/best.pt").resolve(),
+            )
+            self.assertEqual(
+                params.path("evaluation.output_dir"),
+                (config_dir / "out/eval").resolve(),
+            )
+            self.assertEqual(
+                params.effective_data()["inference"]["project"],
+                (config_dir / "out/predictions").resolve().as_posix(),
             )
 
             # Un chemin absolu reste inchangé.
@@ -453,6 +543,82 @@ class ParamsTests(unittest.TestCase):
         data["training"]["resume"] = True
         data["training"]["resume_checkpoint"] = 123
         cases.append(("checkpoint non texte", data))
+
+        data = _base_data()
+        data["evaluation"]["inconnu"] = "x"
+        cases.append(("clé evaluation inconnue", data))
+
+        data = _base_data()
+        del data["evaluation"]
+        cases.append(("section evaluation absente", data))
+
+        data = _base_data()
+        data["evaluation"]["model"] = None
+        cases.append(("evaluation.model null", data))
+
+        data = _base_data()
+        data["evaluation"]["split"] = "validation"
+        cases.append(("evaluation.split invalide", data))
+
+        data = _base_data()
+        data["evaluation"]["imgsz"] = 16
+        cases.append(("evaluation.imgsz trop petit", data))
+
+        data = _base_data()
+        data["evaluation"]["batch"] = 0
+        cases.append(("evaluation.batch nul", data))
+
+        data = _base_data()
+        data["evaluation"]["conf"] = 1.2
+        cases.append(("evaluation.conf hors bornes", data))
+
+        data = _base_data()
+        data["evaluation"]["iou"] = 0
+        cases.append(("evaluation.iou nul", data))
+
+        data = _base_data()
+        data["evaluation"]["name"] = "../fuite"
+        cases.append(("evaluation.name chemin", data))
+
+        data = _base_data()
+        data["evaluation"]["plots"] = "oui"
+        cases.append(("evaluation.plots non booléen", data))
+
+        data = _base_data()
+        data["inference"]["inconnu"] = "x"
+        cases.append(("clé inference inconnue", data))
+
+        data = _base_data()
+        del data["inference"]
+        cases.append(("section inference absente", data))
+
+        data = _base_data()
+        data["inference"]["source"] = ""
+        cases.append(("inference.source vide", data))
+
+        data = _base_data()
+        data["inference"]["max_det"] = 0
+        cases.append(("inference.max_det nul", data))
+
+        data = _base_data()
+        data["inference"]["conf"] = -0.1
+        cases.append(("inference.conf négatif", data))
+
+        data = _base_data()
+        data["inference"]["iou"] = 1.5
+        cases.append(("inference.iou hors bornes", data))
+
+        data = _base_data()
+        data["inference"]["device"] = True
+        cases.append(("inference.device booléen", data))
+
+        data = _base_data()
+        data["inference"]["name"] = "a/b"
+        cases.append(("inference.name chemin", data))
+
+        data = _base_data()
+        data["inference"]["save"] = "oui"
+        cases.append(("inference.save non booléen", data))
 
         for label, payload in cases:
             with self.subTest(label=label):

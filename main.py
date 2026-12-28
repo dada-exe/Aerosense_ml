@@ -29,6 +29,10 @@ Exemples ::
     python main.py training plan
     python main.py training run --execute
     python main.py training run --resume --execute
+    python main.py evaluation plan
+    python main.py evaluation run --execute
+    python main.py inference plan
+    python main.py inference run --execute
     python main.py params show
     python main.py params check
     python main.py labels
@@ -608,6 +612,26 @@ TOP_LEVEL_COMMAND_LABELS: tuple[CommandLabel, ...] = (
         ("local", "prefect-server", "prefect-worker", "mlflow"),
     ),
     CommandLabel(
+        "evaluation plan",
+        ("evaluation", "plan", "local"),
+        "Valider le modèle, le split gelé et afficher le plan d'évaluation YOLO",
+    ),
+    CommandLabel(
+        "evaluation run",
+        ("evaluation", "execution", "local"),
+        "Planifier puis évaluer YOLO sur le split gelé avec --execute",
+    ),
+    CommandLabel(
+        "inference plan",
+        ("inference", "plan", "local"),
+        "Valider le modèle, la source et afficher le plan d'inférence YOLO",
+    ),
+    CommandLabel(
+        "inference run",
+        ("inference", "execution", "local"),
+        "Planifier puis produire les prédictions YOLO avec --execute",
+    ),
+    CommandLabel(
         "params show",
         ("configuration", "local"),
         "Afficher les paramètres effectifs résolus depuis params.yaml",
@@ -1143,6 +1167,59 @@ def _training_overrides(args: argparse.Namespace) -> dict[str, object]:
     return overrides
 
 
+EVALUATION_OVERRIDE_KEYS = (
+    "data",
+    "model",
+    "split",
+    "imgsz",
+    "batch",
+    "device",
+    "workers",
+    "conf",
+    "iou",
+    "plots",
+    "save_json",
+    "output_dir",
+    "name",
+    "exist_ok",
+)
+
+INFERENCE_OVERRIDE_KEYS = (
+    "model",
+    "source",
+    "imgsz",
+    "conf",
+    "iou",
+    "device",
+    "max_det",
+    "save",
+    "save_txt",
+    "save_conf",
+    "project",
+    "name",
+    "exist_ok",
+)
+
+
+def _namespace_overrides(
+    args: argparse.Namespace, keys: Sequence[str]
+) -> dict[str, object]:
+    overrides: dict[str, object] = {}
+    for key in keys:
+        value = getattr(args, key, None)
+        if value is not None:
+            overrides[key] = value
+    return overrides
+
+
+def _evaluation_overrides(args: argparse.Namespace) -> dict[str, object]:
+    return _namespace_overrides(args, EVALUATION_OVERRIDE_KEYS)
+
+
+def _inference_overrides(args: argparse.Namespace) -> dict[str, object]:
+    return _namespace_overrides(args, INFERENCE_OVERRIDE_KEYS)
+
+
 def _report_mlflow_warning(record: dict) -> None:
     from ml.prefect.mlflow_utils.tracker import mlflow_tracking_ok
 
@@ -1203,6 +1280,104 @@ def cmd_training_run(args: argparse.Namespace) -> int:
 
     print(format_training_report(report))
     return exit_code
+
+
+def cmd_evaluation_plan(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.evaluation import (
+        EvaluationError,
+        format_evaluation_plan,
+        plan_evaluation,
+    )
+
+    params = _namespace_params(args)
+    try:
+        plan = plan_evaluation(params, overrides=_evaluation_overrides(args))
+    except (EvaluationError, ParamsError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_evaluation_plan(plan))
+    return 0
+
+
+def cmd_evaluation_run(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.evaluation import (
+        EvaluationError,
+        execute_evaluation,
+        format_evaluation_plan,
+        format_evaluation_report,
+        plan_evaluation,
+    )
+
+    params = _namespace_params(args)
+    try:
+        plan = plan_evaluation(params, overrides=_evaluation_overrides(args))
+    except (EvaluationError, ParamsError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_evaluation_plan(plan))
+    if not bool(getattr(args, "execute", False)):
+        print(
+            "\nMode planification : aucune évaluation lancée.\n"
+            "Relancer avec --execute pour évaluer le modèle sur le split gelé."
+        )
+        return 0
+    try:
+        report = execute_evaluation(plan)
+    except (EvaluationError, OSError) as exc:
+        print(f"\nERREUR : {exc}")
+        return 1
+    print()
+    print(format_evaluation_report(report))
+    return 0
+
+
+def cmd_inference_plan(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.inference import (
+        InferenceError,
+        format_inference_plan,
+        plan_inference,
+    )
+
+    params = _namespace_params(args)
+    try:
+        plan = plan_inference(params, overrides=_inference_overrides(args))
+    except (InferenceError, ParamsError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_inference_plan(plan))
+    return 0
+
+
+def cmd_inference_run(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.inference import (
+        InferenceError,
+        execute_inference,
+        format_inference_plan,
+        format_inference_report,
+        plan_inference,
+    )
+
+    params = _namespace_params(args)
+    try:
+        plan = plan_inference(params, overrides=_inference_overrides(args))
+    except (InferenceError, ParamsError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_inference_plan(plan))
+    if not bool(getattr(args, "execute", False)):
+        print(
+            "\nMode planification : aucune inférence lancée.\n"
+            "Relancer avec --execute pour produire les prédictions."
+        )
+        return 0
+    try:
+        report = execute_inference(plan)
+    except (InferenceError, OSError) as exc:
+        print(f"\nERREUR : {exc}")
+        return 1
+    print()
+    print(format_inference_report(report))
+    return 0
 
 
 def _add_dataset_argument(
@@ -1981,6 +2156,139 @@ def _add_training_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _add_evaluation_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--data",
+        default=None,
+        help="Chemin du data.yaml (prioritaire sur evaluation.data)",
+    )
+    parser.add_argument(
+        "--model",
+        default=None,
+        help="Poids entraîné à évaluer (prioritaire sur evaluation.model)",
+    )
+    parser.add_argument(
+        "--split",
+        default=None,
+        help="Split gelé à évaluer : train, val ou test (défaut evaluation.split)",
+    )
+    for option, key in (
+        ("--imgsz", "evaluation.imgsz"),
+        ("--batch", "evaluation.batch"),
+        ("--workers", "evaluation.workers"),
+    ):
+        parser.add_argument(
+            option,
+            type=int,
+            default=None,
+            help=f"Surcharge {key}",
+        )
+    parser.add_argument(
+        "--device",
+        default=None,
+        help="Device Ultralytics (0, cpu, ...) ; surcharge evaluation.device",
+    )
+    parser.add_argument(
+        "--conf",
+        type=float,
+        default=None,
+        help="Seuil de confiance dans [0, 1] ; surcharge evaluation.conf",
+    )
+    parser.add_argument(
+        "--iou",
+        type=float,
+        default=None,
+        help="Seuil IoU dans ]0, 1] ; surcharge evaluation.iou",
+    )
+    parser.add_argument(
+        "--output-dir",
+        default=None,
+        help="Dossier des rapports JSON ; surcharge evaluation.output_dir",
+    )
+    parser.add_argument(
+        "--name",
+        default=None,
+        help="Nom du rapport ; surcharge evaluation.name",
+    )
+    for option, dest in (
+        ("--plots", "plots"),
+        ("--save-json", "save_json"),
+        ("--exist-ok", "exist_ok"),
+    ):
+        parser.add_argument(
+            option,
+            dest=dest,
+            action=argparse.BooleanOptionalAction,
+            default=None,
+            help=f"Surcharge evaluation.{dest}",
+        )
+
+
+def _add_inference_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--model",
+        default=None,
+        help="Poids entraîné (prioritaire sur inference.model)",
+    )
+    parser.add_argument(
+        "--source",
+        default=None,
+        help="Image ou dossier source (prioritaire sur inference.source)",
+    )
+    parser.add_argument(
+        "--imgsz",
+        type=int,
+        default=None,
+        help="Taille d'image ; surcharge inference.imgsz",
+    )
+    parser.add_argument(
+        "--device",
+        default=None,
+        help="Device Ultralytics (0, cpu, ...) ; surcharge inference.device",
+    )
+    parser.add_argument(
+        "--conf",
+        type=float,
+        default=None,
+        help="Seuil de confiance dans [0, 1] ; surcharge inference.conf",
+    )
+    parser.add_argument(
+        "--iou",
+        type=float,
+        default=None,
+        help="Seuil IoU dans ]0, 1] ; surcharge inference.iou",
+    )
+    parser.add_argument(
+        "--max-det",
+        type=int,
+        default=None,
+        help="Nombre maximal de détections ; surcharge inference.max_det",
+    )
+    parser.add_argument(
+        "--project",
+        default=None,
+        help="Dossier projet des prédictions ; surcharge inference.project",
+    )
+    parser.add_argument(
+        "--name",
+        default=None,
+        help="Nom du dossier de sortie ; surcharge inference.name",
+    )
+    for option, dest in (
+        ("--save", "save"),
+        ("--save-txt", "save_txt"),
+        ("--save-conf", "save_conf"),
+        ("--exist-ok", "exist_ok"),
+    ):
+        parser.add_argument(
+            option,
+            dest=dest,
+            action=argparse.BooleanOptionalAction,
+            default=None,
+            help=f"Surcharge inference.{dest}",
+        )
+
+
 # ----------------------------------------------------------------------
 # Construction du parseur
 # ----------------------------------------------------------------------
@@ -1992,7 +2300,7 @@ def build_parser(
         prog="main.py",
         description=(
             "Point d'entrée unique AeroSense_ML : scripts, tests, pipeline "
-            "vision, entraînement YOLO et expériences."
+            "vision, entraînement, évaluation, inférence YOLO et expériences."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
@@ -2014,6 +2322,10 @@ def build_parser(
             "  python main.py training run\n"
             "  python main.py training run --execute\n"
             "  python main.py training run --resume --execute\n"
+            "  python main.py evaluation plan\n"
+            "  python main.py evaluation run --execute\n"
+            "  python main.py inference plan\n"
+            "  python main.py inference run --execute\n"
             "  python main.py params show\n"
             "  python main.py params check\n"
             "  python main.py labels\n"
@@ -2287,6 +2599,90 @@ def build_parser(
     )
     training_run.set_defaults(
         handler=cmd_training_run, execute=False
+    )
+
+    # --- évaluation YOLO sur split gelé -------------------------------
+    evaluation_parser = subparsers.add_parser(
+        "evaluation",
+        help=(
+            "Planifier ou exécuter l'évaluation YOLO sur un split gelé "
+            "(aucune évaluation sans --execute)"
+        ),
+    )
+    evaluation_sub = evaluation_parser.add_subparsers(
+        dest="evaluation_command", required=True
+    )
+    evaluation_plan = evaluation_sub.add_parser(
+        "plan",
+        help="Valider le modèle et le split puis afficher le plan sans évaluer",
+    )
+    _add_evaluation_arguments(evaluation_plan)
+    evaluation_plan.set_defaults(handler=cmd_evaluation_plan)
+    evaluation_run = evaluation_sub.add_parser(
+        "run",
+        help=(
+            "Afficher le plan puis évaluer uniquement avec --execute et "
+            "écrire le rapport JSON"
+        ),
+    )
+    _add_evaluation_arguments(evaluation_run)
+    evaluation_mode = evaluation_run.add_mutually_exclusive_group()
+    evaluation_mode.add_argument(
+        "--dry-run",
+        dest="execute",
+        action="store_false",
+        help="Afficher le plan sans lancer l'évaluation (défaut)",
+    )
+    evaluation_mode.add_argument(
+        "--execute",
+        dest="execute",
+        action="store_true",
+        help="Lancer réellement l'évaluation YOLO et écrire le rapport JSON",
+    )
+    evaluation_run.set_defaults(
+        handler=cmd_evaluation_run, execute=False
+    )
+
+    # --- inférence YOLO ------------------------------------------------
+    inference_parser = subparsers.add_parser(
+        "inference",
+        help=(
+            "Planifier ou exécuter l'inférence YOLO sur une image ou un "
+            "dossier (aucune inférence sans --execute)"
+        ),
+    )
+    inference_sub = inference_parser.add_subparsers(
+        dest="inference_command", required=True
+    )
+    inference_plan = inference_sub.add_parser(
+        "plan",
+        help="Valider le modèle et la source puis afficher le plan sans inférer",
+    )
+    _add_inference_arguments(inference_plan)
+    inference_plan.set_defaults(handler=cmd_inference_plan)
+    inference_run = inference_sub.add_parser(
+        "run",
+        help=(
+            "Afficher le plan puis inférer uniquement avec --execute et "
+            "écrire predictions.json"
+        ),
+    )
+    _add_inference_arguments(inference_run)
+    inference_mode = inference_run.add_mutually_exclusive_group()
+    inference_mode.add_argument(
+        "--dry-run",
+        dest="execute",
+        action="store_false",
+        help="Afficher le plan sans lancer l'inférence (défaut)",
+    )
+    inference_mode.add_argument(
+        "--execute",
+        dest="execute",
+        action="store_true",
+        help="Lancer réellement l'inférence YOLO et écrire predictions.json",
+    )
+    inference_run.set_defaults(
+        handler=cmd_inference_run, execute=False
     )
 
     # --- paramètres ----------------------------------------------------

@@ -38,6 +38,8 @@ TOP_LEVEL_KEYS = (
     "build_dataset",
     "experiments",
     "training",
+    "evaluation",
+    "inference",
 )
 
 PATH_KEYS = (
@@ -115,6 +117,42 @@ TRAINING_BOOL_KEYS = (
     "exist_ok",
     "resume",
 )
+EVALUATION_KEYS = (
+    "data",
+    "model",
+    "split",
+    "imgsz",
+    "batch",
+    "device",
+    "workers",
+    "conf",
+    "iou",
+    "plots",
+    "save_json",
+    "output_dir",
+    "name",
+    "exist_ok",
+)
+EVALUATION_PATH_KEYS = ("data", "model", "output_dir")
+EVALUATION_BOOL_KEYS = ("plots", "save_json", "exist_ok")
+INFERENCE_KEYS = (
+    "model",
+    "source",
+    "imgsz",
+    "conf",
+    "iou",
+    "device",
+    "max_det",
+    "save",
+    "save_txt",
+    "save_conf",
+    "project",
+    "name",
+    "exist_ok",
+)
+INFERENCE_PATH_KEYS = ("model", "source", "project")
+INFERENCE_BOOL_KEYS = ("save", "save_txt", "save_conf", "exist_ok")
+EVALUATION_SPLITS = ("train", "val", "test")
 
 VERSION_PATTERN = re.compile(r"^v(\d+)$")
 
@@ -167,6 +205,13 @@ class PipelineParams:
         for key in TRAINING_PATH_KEYS:
             resolved = self.path(f"training.{key}")
             data["training"][key] = resolved.as_posix() if resolved else None
+        for section, keys in (
+            ("evaluation", EVALUATION_PATH_KEYS),
+            ("inference", INFERENCE_PATH_KEYS),
+        ):
+            for key in keys:
+                resolved = self.path(f"{section}.{key}")
+                data[section][key] = resolved.as_posix() if resolved else None
         return data
 
 
@@ -528,6 +573,142 @@ def validate_params(data: Any) -> list[str]:
                 errors.append(
                     "training.resume_checkpoint exige training.resume=true."
                 )
+
+    evaluation = data.get("evaluation")
+    if evaluation is not None:
+        mapping = _check_mapping(
+            evaluation, EVALUATION_KEYS, "evaluation", errors
+        )
+        if mapping is not None:
+            for key in EVALUATION_PATH_KEYS:
+                if key not in mapping:
+                    continue
+                _check_path_value(
+                    mapping[key],
+                    f"evaluation.{key}",
+                    optional=False,
+                    errors=errors,
+                )
+            if "split" in mapping:
+                split = mapping["split"]
+                if not isinstance(split, str) or split not in EVALUATION_SPLITS:
+                    errors.append(
+                        "evaluation.split doit être l'un de : "
+                        + ", ".join(EVALUATION_SPLITS)
+                        + "."
+                    )
+            if "device" in mapping:
+                device = mapping["device"]
+                if isinstance(device, bool) or not isinstance(
+                    device, (str, int)
+                ):
+                    errors.append(
+                        "evaluation.device doit être un texte ou un entier."
+                    )
+                elif isinstance(device, str) and not device.strip():
+                    errors.append("evaluation.device ne peut pas être vide.")
+                elif isinstance(device, int) and device < -1:
+                    errors.append("evaluation.device doit être >= -1.")
+            for key, minimum in (("imgsz", 32), ("batch", 1), ("workers", 0)):
+                if key not in mapping:
+                    continue
+                value = mapping[key]
+                if not _is_int(value) or value < minimum:
+                    errors.append(
+                        f"evaluation.{key} doit être un entier >= {minimum}."
+                    )
+            if "conf" in mapping:
+                conf = mapping["conf"]
+                if not _is_number(conf) or not (0 <= float(conf) <= 1):
+                    errors.append(
+                        "evaluation.conf doit être un nombre dans [0, 1]."
+                    )
+            if "iou" in mapping:
+                iou = mapping["iou"]
+                if not _is_number(iou) or not (0 < float(iou) <= 1):
+                    errors.append(
+                        "evaluation.iou doit être un nombre dans ]0, 1]."
+                    )
+            if "name" in mapping:
+                name = mapping["name"]
+                if not isinstance(name, str) or not name.strip():
+                    errors.append("evaluation.name doit être un texte non vide.")
+                elif (
+                    "/" in name
+                    or "\\" in name
+                    or name.strip() in {".", ".."}
+                ):
+                    errors.append(
+                        "evaluation.name ne doit pas contenir de séparateur "
+                        "de chemin ni '..'."
+                    )
+            for key in EVALUATION_BOOL_KEYS:
+                if key in mapping and not isinstance(mapping[key], bool):
+                    errors.append(f"evaluation.{key} doit être un booléen.")
+
+    inference = data.get("inference")
+    if inference is not None:
+        mapping = _check_mapping(
+            inference, INFERENCE_KEYS, "inference", errors
+        )
+        if mapping is not None:
+            for key in INFERENCE_PATH_KEYS:
+                if key not in mapping:
+                    continue
+                _check_path_value(
+                    mapping[key],
+                    f"inference.{key}",
+                    optional=False,
+                    errors=errors,
+                )
+            if "device" in mapping:
+                device = mapping["device"]
+                if isinstance(device, bool) or not isinstance(
+                    device, (str, int)
+                ):
+                    errors.append(
+                        "inference.device doit être un texte ou un entier."
+                    )
+                elif isinstance(device, str) and not device.strip():
+                    errors.append("inference.device ne peut pas être vide.")
+                elif isinstance(device, int) and device < -1:
+                    errors.append("inference.device doit être >= -1.")
+            for key, minimum in (("imgsz", 32), ("max_det", 1)):
+                if key not in mapping:
+                    continue
+                value = mapping[key]
+                if not _is_int(value) or value < minimum:
+                    errors.append(
+                        f"inference.{key} doit être un entier >= {minimum}."
+                    )
+            if "conf" in mapping:
+                conf = mapping["conf"]
+                if not _is_number(conf) or not (0 <= float(conf) <= 1):
+                    errors.append(
+                        "inference.conf doit être un nombre dans [0, 1]."
+                    )
+            if "iou" in mapping:
+                iou = mapping["iou"]
+                if not _is_number(iou) or not (0 < float(iou) <= 1):
+                    errors.append(
+                        "inference.iou doit être un nombre dans ]0, 1]."
+                    )
+            if "name" in mapping:
+                name = mapping["name"]
+                if not isinstance(name, str) or not name.strip():
+                    errors.append("inference.name doit être un texte non vide.")
+                elif (
+                    "/" in name
+                    or "\\" in name
+                    or name.strip() in {".", ".."}
+                ):
+                    errors.append(
+                        "inference.name ne doit pas contenir de séparateur "
+                        "de chemin ni '..'."
+                    )
+            for key in INFERENCE_BOOL_KEYS:
+                if key in mapping and not isinstance(mapping[key], bool):
+                    errors.append(f"inference.{key} doit être un booléen.")
     return errors
 
 
