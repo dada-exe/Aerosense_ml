@@ -102,8 +102,20 @@ AEROSENSE_ML/
 │       └── vision/
 ├── mlflow/
 ├── monitoring/
+│   ├── grafana/
+│   │   └── provisioning/
+│   │       ├── dashboards/
+│   │       └── datasources/
+│   └── prometheus/
+│       └── prometheus.yml
 ├── storage/
+├── deploy/
+│   └── caddy/
+│       └── Caddyfile
 ├── docker-compose.yml
+├── docker-compose.prod.yml
+├── .env.example
+├── .env.prod.example
 ├── init-prefect-db.sql
 ├── data.dvc
 ├── train_yolo.py
@@ -998,8 +1010,12 @@ Copier le prompt suivant dans OpenCode depuis la racine du dépôt :
   Fusion multimodale                   À concevoir après audit des correspondances
   API Django de prédiction             À auditer / compléter
   Frontend de démonstration            À auditer / compléter
-  Monitoring                           À développer selon les besoins
-  Docker et déploiement                À auditer / stabiliser
+  Monitoring                           Métriques locales, exporteur Prometheus
+                                       et tableau de bord Grafana provisionnés
+  Docker et déploiement                Compose développement (8 services) et
+                                       surcouche production (gunicorn,
+                                       WhiteNoise, Caddy, limites, secrets
+                                       par environnement)
   Documentation et soutenance          À finaliser
 
 **Principe directeur : fiabiliser les données et le protocole
@@ -1398,10 +1414,59 @@ python main.py metrics show --limit 20
   prédictions, confiance moyenne pondérée, classes et versions de modèle
   utilisées, modèle actif, avertissements). `TASK_METRICS_DIR` est transmis
   au conteneur backend par Compose (`/workspace/storage/observability`).
-- Limites : ce n'est pas un exporteur Prometheus et aucun tableau de bord
-  Grafana n'est encore alimenté ; la détection de dérive n'est pas
-  implémentée faute de données réelles. Les métriques CPU proviennent de
-  `time.process_time()` du processus appelant, pas d'un monitoring système.
+- Limites : la détection de dérive n'est pas implémentée faute de données
+  réelles. Les métriques CPU proviennent de `time.process_time()` du
+  processus appelant, pas d'un monitoring système. L'export Prometheus et le
+  tableau de bord Grafana sont décrits dans la section suivante.
+
+### Observabilité Prometheus et Grafana
+
+Le backend expose `GET /api/metrics/prometheus/` au format texte Prometheus
+(`text/plain; version=0.0.4; charset=utf-8`) à partir du même résumé que
+`GET /api/metrics/` (aucune écriture, aucun nom de fichier téléversé ni
+contenu d'image). Prometheus et Grafana sont provisionnés dans Compose :
+
+``` powershell
+docker compose up -d prometheus grafana
+# Prometheus : http://localhost:9090  (cible aerosense-backend en état up)
+# Grafana    : http://localhost:3000  (dossier AeroSense, tableau de bord
+#              « AeroSense ML — Observabilité »)
+```
+
+- `monitoring/prometheus/prometheus.yml` scrape `backend:8000` sur
+  `/api/metrics/prometheus/` toutes les 15 s (port hôte `PROMETHEUS_PORT`,
+  9090 par défaut ; volume persistant `prometheus_data`).
+- `monitoring/grafana/provisioning/datasources/prometheus.yml` déclare la
+  source `Prometheus AeroSense` (`uid: aerosense-prometheus`,
+  `http://prometheus:9090`, source par défaut). Le dossier
+  `monitoring/grafana/provisioning` est monté en lecture seule dans
+  `/etc/grafana/provisioning`.
+- `monitoring/grafana/provisioning/dashboards/aerosense-observability.json`
+  est chargé par `dashboards.yml` dans le dossier `AeroSense` : 15 panneaux
+  (tâches enregistrées, taux de réussite/échec global et par tâche, durée
+  moyenne/p95, temps CPU p95, échecs/erreurs, analyses/images/détections,
+  confiance moyenne, détections par classe, modèle actif, liens MLflow,
+  Prefect et API).
+- Métriques exportées (toutes en `gauge`, recalculées à chaque scrape depuis
+  `storage/observability/task_runs.jsonl`, `storage/api_predictions/` et le
+  registre/`params.yaml`) : `aerosense_tasks_records`,
+  `aerosense_tasks_status{status}`, `aerosense_tasks_success_rate`,
+  `aerosense_tasks_failure_rate`, `aerosense_task_runs{task,status}`,
+  `aerosense_task_success_rate{task}`, `aerosense_task_failure_rate{task}`,
+  `aerosense_task_duration_milliseconds{task,stat}`,
+  `aerosense_task_cpu_milliseconds{task,stat}`,
+  `aerosense_predictions_analyses`, `aerosense_predictions_images`,
+  `aerosense_predictions_detections`, `aerosense_predictions_mean_confidence`,
+  `aerosense_prediction_class_detections{class}`,
+  `aerosense_predictions_model_versions{model}`,
+  `aerosense_model_active_info{source,version,name,file_name}`,
+  `aerosense_model_file_size_bytes`, `aerosense_observability_warnings`,
+  `aerosense_observability_generated_timestamp_seconds`.
+- Limites : instantanés recalculés toutes les 15 s (pas de compteurs
+  incrémentaux persistants, pas de Pushgateway), aucune règle d'alerte ni
+  notification Grafana, pas de métriques système/GPU/node_exporter, pas de
+  détection de dérive. Les identifiants Grafana restent ceux de
+  `GRAFANA_USER`/`GRAFANA_PASSWORD` (`.env`, non versionné).
 
 ### Entraînement YOLO paramétré (`training plan|run`)
 
@@ -1688,14 +1753,16 @@ Ordre de démarrage effectif :
 
 1. `db` (healthcheck `pg_isready`) ;
 2. `mlflow` (healthcheck `/health`) et `prefect-server` (healthcheck
-   `/api/health`), ainsi que `grafana` (healthcheck `/api/health`) après `db` ;
+   `/api/health`) après `db` ;
 3. `backend` après `db` et `mlflow` sains : `python manage.py migrate
    --noinput` puis `runserver` ; healthcheck Django `/healthz/` ;
-4. `prefect-worker` après `prefect-server`, `mlflow` et `backend` sains :
+4. `prometheus` après `backend` sain, puis `grafana` (healthcheck
+   `/api/health`) après `prometheus` sain ;
+5. `prefect-worker` après `prefect-server`, `mlflow` et `backend` sains :
    création idempotente du work pool `default-agent-pool` si absent puis
    `python main.py deployments register --work-pool default-agent-pool` puis
    `prefect worker start --pool default-agent-pool` ;
-5. `frontend` après `backend`, `mlflow` et `prefect-server` sains :
+6. `frontend` après `backend`, `mlflow` et `prefect-server` sains :
    healthcheck Streamlit `/_stcore/health`.
 
 Points d'implémentation :
@@ -1721,10 +1788,10 @@ Points d'implémentation :
   téléversées ; `PREDICTION_DEVICE=cpu` par défaut et l'historique est écrit
   dans `/workspace/storage/api_predictions` (`./storage` sur l'hôte).
 - Vérifié réellement : `docker compose up -d --build --wait` a démarré les
-  7 services dans l'ordre attendu, `db`, `mlflow`, `prefect-server`,
-  `backend`, `frontend` et `grafana` sont `healthy`, le worker tourne, les
-  endpoints `/healthz/` et `/_stcore/health` répondent 200 et les 5 pages
-  Streamlit se rendent dans le conteneur sans exception. Le backend
+  8 services dans l'ordre attendu, `db`, `mlflow`, `prefect-server`,
+  `backend`, `frontend`, `prometheus` et `grafana` sont `healthy`, le worker
+  tourne, les endpoints `/healthz/` et `/_stcore/health` répondent 200 et les
+  5 pages Streamlit se rendent dans le conteneur sans exception. Le backend
   conteneurisé (Torch/TorchVision CPU 2.16/0.29, Ultralytics 8.4.239,
   OpenCV 5.1.0) a accepté un upload réel d'image du split test : `201` avec
   2 détections `crack`, historique JSON écrit sous
@@ -1740,10 +1807,84 @@ Points d'implémentation :
   `yolo11n_baseline-2` ont été journalisés dans l'expérience MLflow
   `aerosense-vision` (`GET /api/2.0/mlflow/runs/search` confirme 2 runs
   actifs avec paramètres, métriques, tags et artefacts `yolo_run/...`).
-- Limites : `prefect-worker` n'a pas de healthcheck propre ; le backend reste
-  en `runserver`/`DEBUG` de développement (pas de reverse proxy, HTTPS ni
-  configuration production) ; aucun entraînement GPU conteneurisé n'a été
-  exécuté dans cette étape (le déploiement d'entraînement reste en mode plan
-  par défaut) ; l'image backend embarque Torch CPU (inférence CPU uniquement
-  par défaut, pas de CUDA). Les métriques/artefacts MLflow sont enregistrés
-  par le worker ou par l'hôte avec le paquet `mlflow` installé.
+- Vérifié réellement pour Grafana : la cible Prometheus
+  `http://backend:8000/api/metrics/prometheus/` est `up`, 19 familles de
+  métriques `aerosense_*` sont collectées, la source
+  `Prometheus AeroSense` répond `OK` au test de santé Grafana et le tableau
+  de bord `AeroSense ML — Observabilité` (15 panneaux) est chargé dans le
+  dossier `AeroSense`.
+- Limites : `prefect-worker` n'a pas de healthcheck propre ; la stack Compose
+  par défaut reste en mode développement (`runserver`/`DEBUG`, ports publiés,
+  code monté) et la variante production est décrite dans la section suivante.
+  Aucun entraînement GPU conteneurisé n'a été exécuté dans cette étape (le
+  déploiement d'entraînement reste en mode plan par défaut) ; l'image backend
+  embarque Torch CPU (inférence CPU uniquement par défaut, pas de CUDA). Les
+  métriques/artefacts MLflow sont enregistrés par le worker ou par l'hôte avec
+  le paquet `mlflow` installé. Prometheus et Grafana ne surveillent que les
+  agrégats applicatifs locaux (pas de métriques système/GPU ni d'alertes).
+
+### Déploiement production (Phase 9, partielle)
+
+La configuration de développement reste `docker-compose.yml` (`runserver`,
+`DEBUG=True`, ports publiés sur l'hôte, montage du code). La production est une
+surcouche explicite : `docker-compose.prod.yml`, `deploy/caddy/Caddyfile`,
+`backend/config/settings_prod.py` et `.env.prod.example`. Aucun secret réel
+n'est versionné : `.env` et `.env.*` sont ignorés par Git, seuls les exemples
+`.env.example` et `.env.prod.example` (placeholders `CHANGE_ME`) sont suivis.
+
+``` powershell
+Copy-Item .env.prod.example .env.prod
+python -c "import secrets; print(secrets.token_urlsafe(64))"  # à reporter dans SECRET_KEY
+# Remplacer tous les CHANGE_ME dans .env.prod (PostgreSQL, Grafana, etc.)
+docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait
+```
+
+- `backend/config/settings_prod.py` importe les réglages communs puis impose
+  `DEBUG=False` ; refuse un `SECRET_KEY` absent, court (< 32 caractères) ou de
+  démonstration (`django-insecure...`, `CHANGE_ME...`) ainsi qu'un
+  `ALLOWED_HOSTS` contenant `*` ; active par défaut redirection HTTPS, cookies
+  sécurisés, HSTS, `SECURE_PROXY_SSL_HEADER` (`X-Forwarded-Proto`),
+  `X-Frame-Options: DENY`, `nosniff`, politique de référent et
+  `CONN_MAX_AGE`. WhiteNoise est inséré juste après `SecurityMiddleware` et
+  sert les fichiers statiques collectés (`STATIC_ROOT=/app/staticfiles`).
+  Pour une démonstration locale en HTTP derrière Caddy, `.env.prod.example`
+  désactive explicitement `SECURE_SSL_REDIRECT` et `SECURE_HSTS_SECONDS`.
+- `backend/Dockerfile` ajoute `gunicorn==23.0.0` et `whitenoise==6.8.2` ;
+  la commande Compose de production exécute `collectstatic --noinput`,
+  `migrate --noinput` puis `gunicorn config.wsgi:application --workers
+  ${GUNICORN_WORKERS:-2} --timeout ${GUNICORN_TIMEOUT:-120}`. Le code backend
+  et frontend est cuit dans les images (les montages de développement
+  `./backend:/app` et `./frontend:/app` sont retirés) ; seuls `data/`,
+  `runs/`, `params.yaml` (lecture seule) et `storage/` (écriture) restent
+  montés.
+- `docker-compose.prod.yml` redémarre tous les services en `restart: always`
+  avec des noms `aerosense_prod_*` et des limites CPU/mémoire par service
+  (`deploy.resources.limits`, surchargeables via les variables `*_CPUS` /
+  `*_MEMORY`). `db`, `backend`, `frontend` et `prometheus` ne publient plus de
+  port sur l'hôte ; `mlflow`, `prefect-server` et `grafana` sont limités à
+  `127.0.0.1` ; seul le proxy Caddy expose `PROXY_PORT` (8080 par défaut) et
+  `PROXY_HTTPS_PORT` (8443). Les volumes persistants existants sont conservés
+  et `caddy_data`/`caddy_config` sont ajoutés. Le proxy dépend de `backend` et
+  `frontend` sains et possède son propre healthcheck (API d'administration
+  Caddy sur `localhost:2019`).
+- `deploy/caddy/Caddyfile` route `/healthz/*`, `/api/*`, `/admin/*` et
+  `/static/*` vers `backend:8000` (gunicorn) et tout le reste (Streamlit,
+  WebSocket `/_stcore/ws`) vers `frontend:8501`, avec en-têtes de sécurité,
+  compression zstd/gzip et `X-Forwarded-Proto` ajouté par Caddy. En local,
+  `SITE_ADDRESS=:80` sert du HTTP ; pour un domaine public avec TLS
+  automatique, définir `SITE_ADDRESS=aerosense.example.com`,
+  `PROXY_PORT=80`, `PROXY_HTTPS_PORT=443`, `ALLOWED_HOSTS` et
+  `CSRF_TRUSTED_ORIGINS` (HTTPS), puis `SECURE_SSL_REDIRECT=True`.
+- Audit sécurité / limites restantes : l'API `/api/*` reste sans
+  authentification ni limitation de débit (les vues sont `@csrf_exempt`
+  parce que le frontend appelle l'API côté serveur ; aucune API CORS
+  navigateur n'est nécessaire), le panneau Django `/admin/` existe mais aucun
+  superutilisateur n'est créé automatiquement, les images backend/frontend
+  tournent en `root` dans le conteneur et le worker Prefect conserve ses
+  montages de code pour exécuter `main.py`. Aucune procédure automatisée de
+  sauvegarde/restauration chiffrée ni test de charge n'a encore été ajoutée ;
+  sauvegarder les volumes `postgres_data`, `mlflow_artifacts`, `prefect_data`,
+  `prometheus_data`, `grafana_data` et le dossier `storage/` avant une mise à
+  jour. Le retour arrière applicatif se fait par les images/tags précédents et
+  les volumes conservés (pas de suppression automatique).

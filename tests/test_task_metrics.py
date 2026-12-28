@@ -16,6 +16,10 @@ from unittest import mock
 import yaml
 
 import main as cli
+from ml.prefect.mlflow_utils.prometheus import (
+    CONTENT_TYPE as PROMETHEUS_CONTENT_TYPE,
+    format_prometheus_metrics,
+)
 from ml.prefect.mlflow_utils.task_metrics import (
     FILENAME,
     SCHEMA_VERSION,
@@ -401,6 +405,147 @@ class TaskMetricsCoreTests(unittest.TestCase):
         empty_text = format_task_metrics(empty, source="absent")
         self.assertIn("Aucune tâche enregistrée", empty_text)
 
+    def test_prometheus_metrics_format(self) -> None:
+        task_name = 'cli:test "quote"\\slash'
+        payload = {
+            "generated_at": "2026-01-01T10:00:00Z",
+            "tasks": {
+                "total": 3,
+                "status_counts": {
+                    "ok": 2,
+                    "failed": 1,
+                    "error": 0,
+                    "skipped": 0,
+                },
+                "success_rate": 0.6667,
+                "failure_rate": 0.3333,
+                "tasks": {
+                    task_name: {
+                        "runs": 3,
+                        "ok": 2,
+                        "failed": 1,
+                        "error": 0,
+                        "skipped": 0,
+                        "success_rate": 0.6667,
+                        "failure_rate": 0.3333,
+                        "duration_ms": {
+                            "mean": 120.5,
+                            "p50": 100.0,
+                            "p95": 200.0,
+                            "max": 250.0,
+                        },
+                        "cpu_ms": {
+                            "mean": 50.0,
+                            "p50": None,
+                            "p95": 80.0,
+                            "max": 90.0,
+                        },
+                    }
+                },
+            },
+            "task_metrics": {"records": 3},
+            "predictions": {
+                "analyses": 2,
+                "images": 3,
+                "detections": 4,
+                "mean_confidence": 0.75,
+                "class_counts": {"crack": 3, 'd"ent': 1},
+                "model_versions": {"params": 1, "registry:v1": 1},
+            },
+            "model": {
+                "source": "registry",
+                "version": "v1",
+                "name": "baseline-2",
+                "file_name": "model.pt",
+                "size_bytes": 1234,
+            },
+            "warnings": ["avertissement"],
+        }
+        text = format_prometheus_metrics(payload)
+        lines = text.splitlines()
+        self.assertTrue(text.endswith("\n"))
+        self.assertNotIn("None", text)
+        self.assertIn("# TYPE aerosense_tasks_records gauge", lines)
+        self.assertIn("aerosense_tasks_records 3", lines)
+        self.assertIn('aerosense_tasks_status{status="ok"} 2', lines)
+        self.assertIn('aerosense_tasks_status{status="error"} 0', lines)
+        self.assertIn("aerosense_tasks_success_rate 0.6667", lines)
+        self.assertIn("aerosense_tasks_failure_rate 0.3333", lines)
+        self.assertIn(
+            r'aerosense_task_runs{status="ok",task="cli:test \"quote\"\\slash"} 2',
+            lines,
+        )
+        self.assertIn(
+            r'aerosense_task_success_rate{task="cli:test \"quote\"\\slash"} 0.6667',
+            lines,
+        )
+        self.assertIn(
+            r'aerosense_task_duration_milliseconds{stat="p95",task="cli:test \"quote\"\\slash"} 200',
+            lines,
+        )
+        self.assertIn(
+            r'aerosense_task_cpu_milliseconds{stat="mean",task="cli:test \"quote\"\\slash"} 50',
+            lines,
+        )
+        self.assertNotIn(
+            r'aerosense_task_cpu_milliseconds{stat="p50",task="cli:test \"quote\"\\slash"}',
+            text,
+        )
+        self.assertIn("aerosense_predictions_analyses 2", lines)
+        self.assertIn("aerosense_predictions_images 3", lines)
+        self.assertIn("aerosense_predictions_detections 4", lines)
+        self.assertIn("aerosense_predictions_mean_confidence 0.75", lines)
+        self.assertIn(
+            r'aerosense_prediction_class_detections{class="d\"ent"} 1', lines
+        )
+        self.assertIn(
+            'aerosense_predictions_model_versions{model="registry:v1"} 1',
+            lines,
+        )
+        self.assertIn(
+            'aerosense_model_active_info{file_name="model.pt",name="baseline-2",source="registry",version="v1"} 1',
+            lines,
+        )
+        self.assertIn("aerosense_model_file_size_bytes 1234", lines)
+        self.assertIn("aerosense_observability_warnings 1", lines)
+        self.assertIn(
+            "aerosense_observability_generated_timestamp_seconds 1767261600",
+            lines,
+        )
+
+        empty = format_prometheus_metrics({})
+        self.assertTrue(empty.endswith("\n"))
+        self.assertIn("aerosense_tasks_records 0", empty)
+        self.assertIn("aerosense_predictions_analyses 0", empty)
+        self.assertIn("aerosense_task_runs", empty)
+        self.assertNotIn("aerosense_task_runs{", empty)
+        empty_sample_lines = [
+            line
+            for line in empty.splitlines()
+            if line and not line.startswith("#")
+        ]
+        self.assertFalse(
+            any(
+                line.startswith("aerosense_tasks_success_rate ")
+                for line in empty_sample_lines
+            )
+        )
+        self.assertFalse(
+            any(
+                line.startswith("aerosense_predictions_mean_confidence ")
+                for line in empty_sample_lines
+            )
+        )
+        self.assertFalse(
+            any(
+                line.startswith(
+                    "aerosense_observability_generated_timestamp_seconds "
+                )
+                for line in empty_sample_lines
+            )
+        )
+        self.assertTrue(PROMETHEUS_CONTENT_TYPE.startswith("text/plain;"))
+
 
 class TaskMetricsCliTests(unittest.TestCase):
     def test_cli_records_success_failure_and_metrics_show(self) -> None:
@@ -770,6 +915,85 @@ class BackendObservabilityApiTests(unittest.TestCase):
                 self.assertAlmostEqual(payload["tasks"]["failure_rate"], 0.6667)
                 self.assertEqual(payload["task_metrics"]["records"], 3)
                 self.assertEqual(payload["warnings"], [])
+
+    def test_prometheus_metrics_endpoint(self) -> None:
+        assert (
+            services is not None
+            and override_settings is not None
+            and Client is not None
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _make_backend_workspace(root)
+            history_dir = root / "storage" / "api_predictions"
+            metrics_dir = root / "storage" / "observability"
+            _write_history_record(
+                history_dir,
+                analysis_id="20260101T100000Z-aaaaaaaa",
+                created_at="2026-01-01T10:00:00Z",
+                images_count=2,
+                detections_count=2,
+                mean_confidence=0.6,
+                class_counts={"crack": 2},
+                model={
+                    "name": "best.pt",
+                    "source": "params",
+                    "version": None,
+                },
+            )
+            record_task_run(
+                "prediction.upload",
+                "ok",
+                duration_ms=120,
+                cpu_ms=60,
+                metadata={"images_count": 2, "detections_count": 2},
+                root=root,
+                metrics_dir=metrics_dir,
+                recorded_at="2026-01-01T10:00:00Z",
+            )
+            settings_override = override_settings(
+                AEROSENSE_ROOT=str(root),
+                PREDICTION_HISTORY_DIR=str(history_dir),
+                MODEL_REGISTRY_DIR="",
+                TASK_METRICS_DIR=str(metrics_dir),
+                PREDICTION_MAX_FILES=4,
+                PREDICTION_MAX_FILE_SIZE=1_000_000,
+                PREDICTION_DEVICE="cpu",
+                ALLOWED_HOSTS=["testserver", "localhost", "backend"],
+            )
+            with settings_override:
+                client = Client()
+                response = client.get("/api/metrics/prometheus/")
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    response["Content-Type"], PROMETHEUS_CONTENT_TYPE
+                )
+                body = response.content.decode("utf-8")
+                self.assertIn("aerosense_tasks_records 1", body)
+                self.assertIn("aerosense_predictions_analyses 1", body)
+                self.assertIn("aerosense_predictions_images 2", body)
+                self.assertIn("aerosense_predictions_detections 2", body)
+                self.assertIn(
+                    "aerosense_predictions_mean_confidence 0.6", body
+                )
+                self.assertIn(
+                    'aerosense_prediction_class_detections{class="crack"} 2',
+                    body,
+                )
+                self.assertIn(
+                    'aerosense_model_active_info{file_name="best.pt",name="best.pt",source="params",version=""} 1',
+                    body,
+                )
+                self.assertIn(
+                    'aerosense_task_duration_milliseconds{stat="p95",task="prediction.upload"} 120',
+                    body,
+                )
+                self.assertNotIn("20260101T100000Z-aaaaaaaa", body)
+                method = client.post("/api/metrics/prometheus/", data={})
+                self.assertEqual(method.status_code, 405)
+                self.assertEqual(
+                    method.json()["error"]["code"], "method_not_allowed"
+                )
 
 
 if __name__ == "__main__":

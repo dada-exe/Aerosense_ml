@@ -1,7 +1,10 @@
 #on vas ignorer les fichiers de configuration de l'environnement virtuel
 venv/
-#ici on vas ignorer le .env
+#ici on vas ignorer le .env et les environnements locaux
 .env
+.env.*
+!.env.example
+!.env.prod.example
 init-prefect-db.sql
 aerosense_workspace/
 data/

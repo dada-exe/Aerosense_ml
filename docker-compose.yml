@@ -216,6 +216,32 @@ services:
       retries: 5
       start_period: 20s
 
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: aerosense_prometheus
+    restart: unless-stopped
+    labels:
+      aerosense.purpose: "Collecte des metriques AeroSense (exporteur Prometheus du backend)"
+      aerosense.labels: "prometheus,metriques,monitoring,observabilite,docker"
+      aerosense.commands: "python main.py metrics show ; docker compose logs prometheus"
+    depends_on:
+      backend:
+        condition: service_healthy
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:9090/-/healthy || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
   grafana:
     image: grafana/grafana:11.2.0
     container_name: aerosense_grafana
@@ -225,7 +251,7 @@ services:
       aerosense.labels: "grafana,monitoring,observabilite,docker"
       aerosense.commands: "docker compose logs grafana"
     depends_on:
-      db:
+      prometheus:
         condition: service_healthy
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
@@ -235,7 +261,7 @@ services:
       - "${GRAFANA_PORT}:3000"
     volumes:
       - grafana_data:/var/lib/grafana
-      - ./monitoring/grafana:/etc/grafana/provisioning
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://localhost:3000/api/health || exit 1"]
       interval: 15s
@@ -247,4 +273,5 @@ volumes:
   postgres_data:
   mlflow_artifacts:
   prefect_data:
+  prometheus_data:
   grafana_data:

@@ -284,6 +284,7 @@ class MainCliTests(unittest.TestCase):
             "prefect-worker",
             "backend",
             "frontend",
+            "prometheus",
             "grafana",
         ):
             labels = services[name].get("labels") or {}
@@ -419,6 +420,97 @@ class MainCliTests(unittest.TestCase):
         self.assertIn("ultralytics", backend_dockerfile)
         self.assertIn("torch", backend_dockerfile)
         self.assertIn("libgl1", backend_dockerfile)
+
+        self.assertEqual(
+            set(services["prometheus"]["depends_on"]), {"backend"}
+        )
+        self.assertEqual(
+            set(services["grafana"]["depends_on"]), {"prometheus"}
+        )
+        prometheus = services["prometheus"]
+        self.assertTrue(
+            prometheus["image"].startswith("prom/prometheus:"),
+            prometheus["image"],
+        )
+        self.assertIn(
+            "./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro",
+            prometheus["volumes"],
+        )
+        self.assertIn("prometheus_data", compose["volumes"])
+        self.assertIn(
+            "./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro",
+            services["grafana"]["volumes"],
+        )
+        prometheus_config = yaml.safe_load(
+            (
+                ROOT / "monitoring" / "prometheus" / "prometheus.yml"
+            ).read_text(encoding="utf-8")
+        )
+        scrape = prometheus_config["scrape_configs"][0]
+        self.assertEqual(scrape["job_name"], "aerosense-backend")
+        self.assertEqual(
+            scrape["metrics_path"], "/api/metrics/prometheus/"
+        )
+        self.assertEqual(
+            scrape["static_configs"][0]["targets"], ["backend:8000"]
+        )
+        datasource = yaml.safe_load(
+            (
+                ROOT
+                / "monitoring"
+                / "grafana"
+                / "provisioning"
+                / "datasources"
+                / "prometheus.yml"
+            ).read_text(encoding="utf-8")
+        )["datasources"][0]
+        self.assertEqual(datasource["uid"], "aerosense-prometheus")
+        self.assertEqual(datasource["url"], "http://prometheus:9090")
+        self.assertTrue(datasource["isDefault"])
+        dashboards_provider = yaml.safe_load(
+            (
+                ROOT
+                / "monitoring"
+                / "grafana"
+                / "provisioning"
+                / "dashboards"
+                / "dashboards.yml"
+            ).read_text(encoding="utf-8")
+        )["providers"][0]
+        self.assertEqual(
+            dashboards_provider["options"]["path"],
+            "/etc/grafana/provisioning/dashboards",
+        )
+        dashboard = json.loads(
+            (
+                ROOT
+                / "monitoring"
+                / "grafana"
+                / "provisioning"
+                / "dashboards"
+                / "aerosense-observability.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(dashboard["uid"], "aerosense-observability")
+        dashboard_text = json.dumps(dashboard)
+        for metric in (
+            "aerosense_tasks_records",
+            "aerosense_task_runs",
+            "aerosense_task_duration_milliseconds",
+            "aerosense_predictions_detections",
+            "aerosense_prediction_class_detections",
+            "aerosense_model_active_info",
+        ):
+            self.assertIn(metric, dashboard_text)
+        for panel in dashboard["panels"]:
+            if panel.get("datasource"):
+                self.assertEqual(
+                    panel["datasource"]["uid"], "aerosense-prometheus"
+                )
+        self.assertIn(
+            "PROMETHEUS_PORT=9090",
+            (ROOT / ".env.example").read_text(encoding="utf-8"),
+        )
 
     def test_tests_list_and_unknown_module(self) -> None:
         code, output = _run_cli(["tests", "list"])

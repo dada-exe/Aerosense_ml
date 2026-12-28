@@ -48,6 +48,10 @@ from ml.prefect.vision.model_registry import (  # noqa: E402
     active_model,
     resolve_registry_dir,
 )
+from ml.prefect.mlflow_utils.prometheus import (  # noqa: E402
+    CONTENT_TYPE as PROMETHEUS_CONTENT_TYPE,
+    format_prometheus_metrics,
+)
 from ml.prefect.mlflow_utils.task_metrics import (  # noqa: E402
     FILENAME as TASK_METRICS_FILENAME,
     TaskMetricsError,
@@ -980,6 +984,23 @@ def get_observability_metrics(
     }
 
 
+def export_prometheus_metrics(
+    *,
+    root: str | Path | None = None,
+    history_dir: str | Path | None = None,
+    registry_dir: str | Path | None = None,
+    metrics_dir: str | Path | None = None,
+) -> str:
+    """Retourne les métriques d'observabilité au format texte Prometheus."""
+    payload = get_observability_metrics(
+        root=root,
+        history_dir=history_dir,
+        registry_dir=registry_dir,
+        metrics_dir=metrics_dir,
+    )
+    return format_prometheus_metrics(payload)
+
+
 def get_prediction_history(
     analysis_id: str,
     *,
@@ -1016,10 +1037,12 @@ def get_prediction_history(
 
 __all__ = [
     "ALLOWED_EXTENSIONS",
+    "PROMETHEUS_CONTENT_TYPE",
     "PredictionError",
     "PredictionNotFoundError",
     "PredictionServiceError",
     "PredictionValidationError",
+    "export_prometheus_metrics",
     "get_model_info",
     "get_observability_metrics",
     "get_prediction_history",

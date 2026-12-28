@@ -1,5 +1,9 @@
 """Suivi local et MLflow optionnel des expériences AeroSense ML."""
 
+from ml.prefect.mlflow_utils.prometheus import (
+    CONTENT_TYPE as PROMETHEUS_CONTENT_TYPE,
+    format_prometheus_metrics,
+)
 from ml.prefect.mlflow_utils.task_metrics import (
     FILENAME as TASK_METRICS_FILENAME,
     TaskMetricsError,
@@ -23,6 +27,7 @@ from ml.prefect.mlflow_utils.tracker import (
 )
 
 __all__ = [
+    "PROMETHEUS_CONTENT_TYPE",
     "SCHEMA_VERSION",
     "TASK_METRICS_FILENAME",
     "ExperimentError",
@@ -31,6 +36,7 @@ __all__ = [
     "experiment_exit_code",
     "format_experiment_list",
     "format_experiment_record",
+    "format_prometheus_metrics",
     "format_task_metrics",
     "load_experiment_records",
     "log_experiment",

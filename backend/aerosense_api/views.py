@@ -6,7 +6,7 @@ import logging
 import time
 
 from django.conf import settings
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from . import services
@@ -248,6 +248,26 @@ def metrics_view(request):
         LOGGER.exception("Erreur lors de la lecture des métriques")
         return _internal_error()
     return JsonResponse(payload)
+
+
+@csrf_exempt
+def prometheus_metrics_view(request):
+    """GET /api/metrics/prometheus/ : export texte pour Prometheus/Grafana."""
+    if request.method != "GET":
+        return _method_not_allowed("GET")
+    try:
+        body = services.export_prometheus_metrics(
+            root=_root() or None,
+            history_dir=_history_dir(),
+            registry_dir=_registry_dir(),
+            metrics_dir=_metrics_dir(),
+        )
+    except services.PredictionError as exc:
+        return _error_response(exc)
+    except Exception:  # pragma: no cover - garde-fou serveur
+        LOGGER.exception("Erreur lors de l'export des métriques Prometheus")
+        return _internal_error()
+    return HttpResponse(body, content_type=services.PROMETHEUS_CONTENT_TYPE)
 
 
 @csrf_exempt

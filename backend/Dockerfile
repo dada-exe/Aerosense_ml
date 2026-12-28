@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 RUN pip install --no-cache-dir \
     django djangorestframework psycopg2-binary mlflow requests pillow pyyaml \
+    "gunicorn==23.0.0" "whitenoise==6.8.2" \
     && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
     torch torchvision \
     && pip install --no-cache-dir "ultralytics==8.4.239"
