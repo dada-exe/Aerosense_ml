@@ -37,6 +37,7 @@ TOP_LEVEL_KEYS = (
     "review",
     "build_dataset",
     "experiments",
+    "training",
 )
 
 PATH_KEYS = (
@@ -76,6 +77,43 @@ EXPERIMENTS_KEYS = (
     "tracking_dir",
     "mlflow_tracking_uri",
     "mlflow_experiment",
+)
+TRAINING_KEYS = (
+    "data",
+    "model",
+    "epochs",
+    "imgsz",
+    "batch",
+    "device",
+    "workers",
+    "patience",
+    "seed",
+    "deterministic",
+    "amp",
+    "cache",
+    "optimizer",
+    "pretrained",
+    "plots",
+    "save",
+    "save_period",
+    "verbose",
+    "project",
+    "name",
+    "exist_ok",
+    "resume",
+    "resume_checkpoint",
+)
+TRAINING_PATH_KEYS = ("data", "project", "resume_checkpoint")
+TRAINING_BOOL_KEYS = (
+    "deterministic",
+    "amp",
+    "cache",
+    "pretrained",
+    "plots",
+    "save",
+    "verbose",
+    "exist_ok",
+    "resume",
 )
 
 VERSION_PATTERN = re.compile(r"^v(\d+)$")
@@ -126,6 +164,9 @@ class PipelineParams:
         data["experiments"]["tracking_dir"] = (
             tracking_dir.as_posix() if tracking_dir else None
         )
+        for key in TRAINING_PATH_KEYS:
+            resolved = self.path(f"training.{key}")
+            data["training"][key] = resolved.as_posix() if resolved else None
         return data
 
 
@@ -413,6 +454,80 @@ def validate_params(data: Any) -> list[str]:
                     errors.append(
                         "experiments.mlflow_experiment doit être un nom non vide."
                     )
+
+    training = data.get("training")
+    if training is not None:
+        mapping = _check_mapping(training, TRAINING_KEYS, "training", errors)
+        if mapping is not None:
+            for key in TRAINING_PATH_KEYS:
+                if key not in mapping:
+                    continue
+                _check_path_value(
+                    mapping[key],
+                    f"training.{key}",
+                    optional=key == "resume_checkpoint",
+                    errors=errors,
+                )
+            for key in ("model", "optimizer"):
+                if key not in mapping:
+                    continue
+                value = mapping[key]
+                if not isinstance(value, str) or not value.strip():
+                    errors.append(
+                        f"training.{key} doit être un texte non vide."
+                    )
+            if "device" in mapping:
+                device = mapping["device"]
+                if isinstance(device, bool) or not isinstance(
+                    device, (str, int)
+                ):
+                    errors.append(
+                        "training.device doit être un texte ou un entier."
+                    )
+                elif isinstance(device, str) and not device.strip():
+                    errors.append("training.device ne peut pas être vide.")
+                elif isinstance(device, int) and device < -1:
+                    errors.append("training.device doit être >= -1.")
+            for key, minimum in (
+                ("epochs", 1),
+                ("imgsz", 32),
+                ("batch", 1),
+                ("workers", 0),
+                ("patience", 0),
+                ("save_period", -1),
+            ):
+                if key not in mapping:
+                    continue
+                value = mapping[key]
+                if not _is_int(value) or value < minimum:
+                    errors.append(
+                        f"training.{key} doit être un entier >= {minimum}."
+                    )
+            if "seed" in mapping and not _is_int(mapping["seed"]):
+                errors.append("training.seed doit être un entier.")
+            if "name" in mapping:
+                name = mapping["name"]
+                if not isinstance(name, str) or not name.strip():
+                    errors.append("training.name doit être un texte non vide.")
+                elif (
+                    "/" in name
+                    or "\\" in name
+                    or name.strip() in {".", ".."}
+                ):
+                    errors.append(
+                        "training.name ne doit pas contenir de séparateur "
+                        "de chemin ni '..'."
+                    )
+            for key in TRAINING_BOOL_KEYS:
+                if key in mapping and not isinstance(mapping[key], bool):
+                    errors.append(f"training.{key} doit être un booléen.")
+            if (
+                mapping.get("resume_checkpoint") is not None
+                and mapping.get("resume") is False
+            ):
+                errors.append(
+                    "training.resume_checkpoint exige training.resume=true."
+                )
     return errors
 
 

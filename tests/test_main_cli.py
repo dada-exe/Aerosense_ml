@@ -125,18 +125,169 @@ class MainCliTests(unittest.TestCase):
         self.assertIn("[IGNORE:heavy] audit-perceptual-duplicates", output)
         self.assertIn("[A_EXECUTER] build-split-manifest", output)
         self.assertIn("[A_EXECUTER] audit-yolo", output)
+        self.assertIn("[IGNORE:sans cible] build-dataset", output)
+        self.assertNotIn("[A_EXECUTER] build-dataset", output)
 
         code, output = _run_cli(
             ["scripts", "run-all", "--category", "pipeline", "--dry-run"]
         )
         self.assertEqual(code, 0)
         for name in cli.BUILTIN_SPECS:
-            self.assertIn(f"[A_EXECUTER] {name}", output)
+            if name == "build-dataset":
+                self.assertIn("[IGNORE:sans cible] build-dataset", output)
+                self.assertNotIn("[A_EXECUTER] build-dataset", output)
+            else:
+                self.assertIn(f"[A_EXECUTER] {name}", output)
         self.assertNotIn("audit-yolo", output)
+
+        # Une cible explicitement configurée réintègre build-dataset.
+        with tempfile.TemporaryDirectory() as tmp:
+            data = copy.deepcopy(dict(load_params(ROOT / "params.yaml").data))
+            data["build_dataset"]["output"] = str(Path(tmp) / "cible")
+            params_path = Path(tmp) / "params.yaml"
+            params_path.write_text(
+                yaml.safe_dump(data, sort_keys=False, allow_unicode=True),
+                encoding="utf-8",
+            )
+            code, output = _run_cli(
+                [
+                    "scripts",
+                    "run-all",
+                    "--category",
+                    "pipeline",
+                    "--dry-run",
+                    "--params",
+                    str(params_path),
+                ]
+            )
+            self.assertEqual(code, 0)
+            self.assertIn("[A_EXECUTER] build-dataset", output)
+            self.assertNotIn("[IGNORE:sans cible] build-dataset", output)
 
         code, output = _run_cli(["scripts", "run", "inconnu"])
         self.assertEqual(code, 2)
         self.assertIn("script inconnu", output)
+
+    def test_scripts_list_labels_and_label_filter(self) -> None:
+        code, output = _run_cli(["scripts", "list"])
+        self.assertEqual(code, 0)
+        self.assertIn("LABELS", output)
+        self.assertIn("visualisation", output)
+        self.assertIn("mlflow", _run_cli(["labels"])[1])
+
+        code, output = _run_cli(
+            ["scripts", "list", "--label", "visualisation"]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("visualize-aircraft-yolo", output)
+        self.assertNotIn("validate-annotations", output)
+
+        code, output = _run_cli(["scripts", "list", "--service", "local"])
+        self.assertEqual(code, 0)
+        self.assertIn("build-split-manifest", output)
+
+        code, output = _run_cli(["scripts", "list", "--label", "inconnu"])
+        self.assertEqual(code, 0)
+        self.assertIn("Aucun script ne correspond au filtre.", output)
+
+        code, output = _run_cli(
+            ["scripts", "run-all", "--label", "pipeline", "--dry-run"]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("[A_EXECUTER] build-split-manifest", output)
+        self.assertNotIn("audit-yolo", output)
+
+        code, output = _run_cli(
+            ["scripts", "run-all", "--label", "inconnu", "--dry-run"]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("Sélectionnés : 0 | Ignorés : 0", output)
+
+    def test_labels_catalog_and_filters(self) -> None:
+        for spec in cli.SCRIPTS:
+            self.assertTrue(spec.labels, spec.name)
+            self.assertTrue(spec.services, spec.name)
+            self.assertTrue(all(label.strip() for label in spec.labels))
+
+        commands = set(cli.COMMAND_LABELS_BY_COMMAND)
+        for name in (
+            "labels",
+            "scripts list",
+            "scripts run",
+            "scripts run-all",
+            "tests list",
+            "tests run",
+            "tests run-all",
+            "pipeline run",
+            "experiments log",
+            "experiments list",
+            "training plan",
+            "training run",
+            "params show",
+            "params check",
+        ):
+            self.assertIn(name, commands)
+        for builtin in cli.BUILTIN_SPECS:
+            self.assertIn(builtin, commands)
+        for entry in cli.COMMAND_LABELS:
+            self.assertTrue(entry.labels, entry.command)
+            self.assertTrue(entry.services, entry.command)
+            self.assertTrue(entry.purpose.strip(), entry.command)
+
+        training_run = cli.COMMAND_LABELS_BY_COMMAND["training run"]
+        for service in ("local", "mlflow", "prefect-server", "prefect-worker"):
+            self.assertIn(service, training_run.services)
+        experiments_log = cli.COMMAND_LABELS_BY_COMMAND["experiments log"]
+        self.assertIn("mlflow", experiments_log.services)
+
+        code, output = _run_cli(["labels"])
+        self.assertEqual(code, 0)
+        self.assertIn("python main.py experiments log", output)
+        self.assertIn("python main.py training run", output)
+        self.assertIn("SERVICES", output)
+        self.assertIn("UTILISATION", output)
+
+        code, output = _run_cli(["labels", "--service", "mlflow"])
+        self.assertEqual(code, 0)
+        self.assertIn("python main.py experiments log", output)
+        self.assertIn("python main.py training run", output)
+        self.assertNotIn("python main.py params show", output)
+
+        code, output = _run_cli(["labels", "--label", "entrainement"])
+        self.assertEqual(code, 0)
+        self.assertIn("python main.py training plan", output)
+        self.assertIn("python main.py training run", output)
+        self.assertNotIn("python main.py experiments log", output)
+
+        code, output = _run_cli(["labels", "--label", "inconnu"])
+        self.assertEqual(code, 0)
+        self.assertIn("Aucune commande ne correspond au filtre.", output)
+
+    def test_docker_compose_services_have_aerosense_labels(self) -> None:
+        compose = yaml.safe_load(
+            (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        )
+        services = compose["services"]
+        for name in (
+            "db",
+            "mlflow",
+            "prefect-server",
+            "prefect-worker",
+            "backend",
+            "frontend",
+            "grafana",
+        ):
+            labels = services[name].get("labels") or {}
+            self.assertIn("aerosense.purpose", labels, name)
+            self.assertIn("aerosense.labels", labels, name)
+            self.assertIn("aerosense.commands", labels, name)
+        self.assertIn(
+            "mlflow", services["mlflow"]["labels"]["aerosense.labels"]
+        )
+        self.assertIn(
+            "prefect",
+            services["prefect-worker"]["labels"]["aerosense.labels"],
+        )
 
     def test_tests_list_and_unknown_module(self) -> None:
         code, output = _run_cli(["tests", "list"])

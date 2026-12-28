@@ -55,10 +55,35 @@
         },
         "restarts": 8,
         "seed": 42
+      },
+      "training": {
+        "amp": true,
+        "batch": 8,
+        "cache": false,
+        "data": "C:/Users/hp/Desktop/Aerosense_ML/data/processed/vision/aircraft_damage_detection_v2/data.yaml",
+        "deterministic": true,
+        "device": "0",
+        "epochs": 100,
+        "exist_ok": false,
+        "imgsz": 640,
+        "model": "yolo11n.pt",
+        "name": "yolo11n_baseline",
+        "optimizer": "auto",
+        "patience": 20,
+        "plots": true,
+        "pretrained": true,
+        "project": "C:/Users/hp/Desktop/Aerosense_ML/runs/vision",
+        "resume": false,
+        "resume_checkpoint": null,
+        "save": true,
+        "save_period": 10,
+        "seed": 42,
+        "verbose": true,
+        "workers": 0
       }
     },
     "file": "params.yaml",
-    "sha256": "ced7c438dd9f1591175929a4df966b73bcda4790048bcd4f88621f4eb293ae75"
+    "sha256": "2e1f252915eae8ec95e5973669728016ce4e34eadd4dce8822ee07f7d0cde89b"
   },
   "dataset": {
     "data_yaml": "data/processed/vision/aircraft_damage_detection_v2/data.yaml",
@@ -71,12 +96,12 @@
   },
   "git": {
     "available": true,
-    "branch": "NewBranch",
-    "changed_files": 7,
-    "commit": "f396adecf87a01951f1c822c1109aa536a6fbbe2",
+    "branch": "BranchNouv",
+    "changed_files": 14,
+    "commit": "7dab8e6379edf89881df8212ac226e408034b6ed",
     "dirty": true
   },
-  "logged_at": "2026-12-27T20:49:58Z",
+  "logged_at": "2026-12-28T17:55:07Z",
   "mlflow": {
     "error": null,
     "experiment": "aerosense-vision",

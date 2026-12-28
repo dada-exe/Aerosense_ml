@@ -26,9 +26,19 @@ Exemples ::
     python main.py pipeline run --version v3 --dry-run
     python main.py experiments log --run-dir runs/vision/yolo11n_baseline-2
     python main.py experiments list
+    python main.py training plan
+    python main.py training run --execute
+    python main.py training run --resume --execute
     python main.py params show
     python main.py params check
+    python main.py labels
+    python main.py labels --service mlflow
+    python main.py scripts list --label audit
     python main.py --params params.yaml build-split-manifest
+
+Chaque commande possède des labels descriptifs (données, entraînement,
+Prefect, MLflow, etc.) et les services Docker Compose associés, consultables
+avec ``python main.py labels``.
 
 Les paramètres par défaut des commandes du pipeline sont lus dans
 ``params.yaml`` (racine du dépôt, surchargeable avec ``--params``). Les
@@ -50,7 +60,7 @@ import subprocess
 import sys
 import unittest
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable, Sequence
 
@@ -104,6 +114,18 @@ class ScriptSpec:
     cwd: str | None = None
     heavy: bool = False
     protected: bool = False
+    labels: tuple[str, ...] = ()
+    services: tuple[str, ...] = ("local",)
+
+
+@dataclass(frozen=True)
+class CommandLabel:
+    """Label descriptif d'une commande ``main.py`` et service(s) concerné(s)."""
+
+    command: str
+    labels: tuple[str, ...]
+    purpose: str
+    services: tuple[str, ...] = ("local",)
 
 
 def _ws(filename: str) -> str:
@@ -114,7 +136,7 @@ def _ws_script(filename: str) -> str:
     return f"aerosence_workspace/scripts/{filename}"
 
 
-SCRIPTS: tuple[ScriptSpec, ...] = (
+_RAW_SCRIPTS: tuple[ScriptSpec, ...] = (
     # ------------------------------------------------------------------
     # Pipeline vision intégré (modules ml/prefect/vision)
     # ------------------------------------------------------------------
@@ -422,9 +444,203 @@ SCRIPTS: tuple[ScriptSpec, ...] = (
     ),
 )
 
+# Labels par script : indiquent à quoi sert la commande et dans quel contexte
+# elle s'exécute (local, Prefect, MLflow, etc.).
+SCRIPT_LABELS: dict[str, tuple[str, ...]] = {
+    # Pipeline vision intégré
+    "validate-annotations": ("donnees", "validation", "pipeline", "local"),
+    "detect-anomalies": ("donnees", "anomalies", "pipeline", "local"),
+    "build-grouping": ("donnees", "groupes", "pipeline", "local"),
+    "build-split-manifest": ("donnees", "split", "manifeste", "pipeline", "local"),
+    "check-split-manifest": ("donnees", "split", "validation", "pipeline", "local"),
+    "audit-dataset": ("donnees", "audit", "pipeline", "local"),
+    "review-annotations": ("donnees", "revue", "annotations", "pipeline", "local"),
+    "build-dataset": ("donnees", "dataset", "pipeline", "local"),
+    # Scripts historiques racine
+    "audit-yolo": ("donnees", "audit", "brut", "local"),
+    "inspect-yolo-formats": ("donnees", "audit", "formats", "brut", "local"),
+    "validate-yolo-annotations": ("donnees", "validation", "brut", "local"),
+    "legacy-test-annotation-validator": ("tests", "legacy", "validation", "local"),
+    "legacy-test-anomaly-detector": ("tests", "legacy", "anomalies", "local"),
+    "train-yolo": ("entrainement", "legacy", "lourd", "protege", "local"),
+    # Scripts historiques aerosence_workspace/
+    "prepare-aircraft-yolo": ("donnees", "dataset", "legacy", "protege", "local"),
+    "build-yolo-dataset": ("donnees", "dataset", "legacy", "protege", "local"),
+    "prepare-grouped-split": (
+        "donnees", "groupes", "split", "legacy", "protege", "local"
+    ),
+    "optimize-grouped-split": (
+        "donnees", "groupes", "split", "legacy", "protege", "local"
+    ),
+    "audit-perceptual-duplicates": (
+        "donnees", "audit", "doublons", "lourd", "local"
+    ),
+    "audit-aircraft-images": ("donnees", "audit", "images", "local"),
+    "audit-repeated-aircraft-images": (
+        "donnees", "audit", "doublons", "lourd", "local"
+    ),
+    "audit-aircraft-group-classes": (
+        "donnees", "audit", "groupes", "classes", "local"
+    ),
+    "analyze-aircraft-filename-groups": (
+        "donnees", "audit", "groupes", "local"
+    ),
+    "find-exact-duplicates": ("donnees", "audit", "doublons", "local"),
+    "generate-cross-split-sheets": (
+        "donnees", "audit", "split", "visualisation", "local"
+    ),
+    "inspect-aircraft-groups": (
+        "donnees", "audit", "groupes", "visualisation", "local"
+    ),
+    "inspect-aircraft-source-groups": ("donnees", "audit", "groupes", "local"),
+    "inspect-similar-pair-labels": ("donnees", "audit", "annotations", "local"),
+    "inspect-unmatched-aircraft-names": (
+        "donnees", "audit", "groupes", "local"
+    ),
+    "preview-cross-split-pairs": (
+        "donnees", "audit", "split", "visualisation", "local"
+    ),
+    "preview-suspicious-aircraft-pairs": (
+        "donnees", "audit", "visualisation", "local"
+    ),
+    "summarize-perceptual-duplicates": ("donnees", "audit", "doublons", "local"),
+    "verify-cross-split-duplicates": (
+        "donnees", "audit", "split", "doublons", "lourd", "local"
+    ),
+    "visualize-aircraft-yolo": ("donnees", "visualisation", "local"),
+    # Scripts ciblés aerosence_workspace/scripts/
+    "analyze-annotation-overlaps": ("donnees", "annotations", "audit", "local"),
+    "compare-img-2911-annotations": (
+        "donnees", "annotations", "audit", "local"
+    ),
+    "inspect-suspicious-annotations": (
+        "donnees", "annotations", "audit", "visualisation", "local"
+    ),
+    "compare-img-2911-variants": (
+        "donnees", "annotations", "audit", "visualisation", "local"
+    ),
+    "register-img-2911-sift": (
+        "donnees", "annotations", "audit", "recalage", "local"
+    ),
+    "register-img-2911-variants": (
+        "donnees", "annotations", "audit", "recalage", "local"
+    ),
+}
+
+_missing_labels = sorted(
+    spec.name for spec in _RAW_SCRIPTS if not SCRIPT_LABELS.get(spec.name)
+)
+if _missing_labels:
+    raise RuntimeError(
+        f"Scripts sans labels dans main.py : {', '.join(_missing_labels)}"
+    )
+
+SCRIPTS: tuple[ScriptSpec, ...] = tuple(
+    replace(spec, labels=SCRIPT_LABELS[spec.name]) for spec in _RAW_SCRIPTS
+)
 SCRIPTS_BY_NAME = {spec.name: spec for spec in SCRIPTS}
 if len(SCRIPTS_BY_NAME) != len(SCRIPTS):
     raise RuntimeError("Noms de scripts dupliqués dans le registre main.py")
+
+TOP_LEVEL_COMMAND_LABELS: tuple[CommandLabel, ...] = (
+    CommandLabel(
+        "labels",
+        ("labels", "catalogue", "local"),
+        "Lister les labels, rôles et services des commandes main.py",
+    ),
+    CommandLabel(
+        "scripts list",
+        ("scripts", "catalogue", "local"),
+        "Lister les scripts enregistrés, leurs catégories, drapeaux et labels",
+    ),
+    CommandLabel(
+        "scripts run",
+        ("scripts", "execution", "local"),
+        "Exécuter un script précis du registre avec ses arguments",
+    ),
+    CommandLabel(
+        "scripts run-all",
+        ("scripts", "execution", "lot", "local"),
+        "Exécuter en lot les scripts sélectionnés (hors heavy/protected)",
+    ),
+    CommandLabel(
+        "tests list",
+        ("tests", "catalogue", "local"),
+        "Lister les modules de tests unitaires disponibles",
+    ),
+    CommandLabel(
+        "tests run",
+        ("tests", "validation", "local"),
+        "Exécuter tous les tests ou les modules nommés",
+    ),
+    CommandLabel(
+        "tests run-all",
+        ("tests", "validation", "local"),
+        "Exécuter toute la suite de tests unitaires",
+    ),
+    CommandLabel(
+        "pipeline run",
+        ("pipeline", "donnees", "preparation", "prefect", "local"),
+        "Enchaîner validation, groupes, manifeste, audit et revue ; "
+        "matérialiser le dataset seulement si une cible est fournie",
+        ("local", "prefect-server", "prefect-worker"),
+    ),
+    CommandLabel(
+        "experiments log",
+        ("experiences", "mlflow", "suivi", "local"),
+        "Enregistrer un run Ultralytics en JSON local et dans MLflow si configuré",
+        ("local", "mlflow"),
+    ),
+    CommandLabel(
+        "experiments list",
+        ("experiences", "suivi", "local"),
+        "Lister les expériences enregistrées localement",
+    ),
+    CommandLabel(
+        "training plan",
+        ("entrainement", "plan", "local"),
+        "Valider la configuration et afficher le plan YOLO sans entraîner",
+    ),
+    CommandLabel(
+        "training run",
+        ("entrainement", "execution", "prefect", "mlflow", "local"),
+        "Planifier puis entraîner YOLO avec --execute et journaliser l'expérience",
+        ("local", "prefect-server", "prefect-worker", "mlflow"),
+    ),
+    CommandLabel(
+        "params show",
+        ("configuration", "local"),
+        "Afficher les paramètres effectifs résolus depuis params.yaml",
+    ),
+    CommandLabel(
+        "params check",
+        ("configuration", "validation", "local"),
+        "Valider params.yaml et afficher son SHA-256",
+    ),
+)
+
+
+def _build_command_labels() -> tuple[CommandLabel, ...]:
+    entries = list(TOP_LEVEL_COMMAND_LABELS)
+    entries.extend(
+        CommandLabel(
+            spec.builtin,
+            spec.labels,
+            spec.description,
+            spec.services,
+        )
+        for spec in SCRIPTS
+        if spec.builtin is not None
+    )
+    return tuple(entries)
+
+
+COMMAND_LABELS: tuple[CommandLabel, ...] = _build_command_labels()
+COMMAND_LABELS_BY_COMMAND = {
+    entry.command: entry for entry in COMMAND_LABELS
+}
+if len(COMMAND_LABELS_BY_COMMAND) != len(COMMAND_LABELS):
+    raise RuntimeError("Commandes dupliquées dans le catalogue de labels main.py")
 
 
 # ----------------------------------------------------------------------
@@ -843,7 +1059,6 @@ def cmd_experiments_log(args: argparse.Namespace) -> int:
         experiment_exit_code,
         format_experiment_record,
         log_experiment,
-        mlflow_tracking_ok,
     )
 
     params = _namespace_params(args)
@@ -861,15 +1076,7 @@ def cmd_experiments_log(args: argparse.Namespace) -> int:
         return 2
 
     print(format_experiment_record(record))
-    if not mlflow_tracking_ok(record):
-        print(
-            "\nAVERTISSEMENT : enregistrement local effectué, mais MLflow "
-            "n'a pas pu être mis à jour."
-        )
-        print(
-            "Vérifiez l'installation du paquet mlflow et l'URI "
-            f"({record.get('mlflow', {}).get('tracking_uri')})."
-        )
+    _report_mlflow_warning(record)
     return experiment_exit_code(record)
 
 
@@ -897,6 +1104,105 @@ def cmd_experiments_list(args: argparse.Namespace) -> int:
         return 2
     print(format_experiment_list(records, tracking_dir=tracking_dir))
     return 0
+
+
+TRAINING_OVERRIDE_KEYS = (
+    "data",
+    "model",
+    "epochs",
+    "imgsz",
+    "batch",
+    "device",
+    "workers",
+    "patience",
+    "seed",
+    "deterministic",
+    "amp",
+    "cache",
+    "optimizer",
+    "pretrained",
+    "plots",
+    "save",
+    "save_period",
+    "verbose",
+    "project",
+    "name",
+    "exist_ok",
+    "resume",
+    "resume_checkpoint",
+)
+
+
+def _training_overrides(args: argparse.Namespace) -> dict[str, object]:
+    """Ne retient que les options CLI explicitement fournies."""
+    overrides: dict[str, object] = {}
+    for key in TRAINING_OVERRIDE_KEYS:
+        value = getattr(args, key, None)
+        if value is not None:
+            overrides[key] = value
+    return overrides
+
+
+def _report_mlflow_warning(record: dict) -> None:
+    from ml.prefect.mlflow_utils.tracker import mlflow_tracking_ok
+
+    if mlflow_tracking_ok(record):
+        return
+    print(
+        "\nAVERTISSEMENT : enregistrement local effectué, mais MLflow "
+        "n'a pas pu être mis à jour."
+    )
+    print(
+        "Vérifiez l'installation du paquet mlflow et l'URI "
+        f"({record.get('mlflow', {}).get('tracking_uri')})."
+    )
+
+
+def cmd_training_plan(args: argparse.Namespace) -> int:
+    from ml.prefect.vision.training import (
+        TrainingError,
+        format_training_plan,
+        plan_training,
+    )
+
+    params = _namespace_params(args)
+    try:
+        plan = plan_training(params, overrides=_training_overrides(args))
+    except (TrainingError, ParamsError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_training_plan(plan))
+    return 0
+
+
+def cmd_training_run(args: argparse.Namespace) -> int:
+    from ml.prefect.flows.vision_training_flow import (
+        TrainingFlowError,
+        format_training_report,
+        vision_training_flow,
+    )
+
+    params = _namespace_params(args)
+    try:
+        report = vision_training_flow(
+            params_path=str(params.source_path),
+            execute=bool(getattr(args, "execute", False)),
+            overrides=_training_overrides(args),
+            tracking_dir=getattr(args, "tracking_dir", None),
+            mlflow_tracking_uri=getattr(args, "mlflow_uri", None),
+            mlflow_experiment=getattr(args, "mlflow_experiment", None),
+            disable_mlflow=bool(getattr(args, "no_mlflow", False)),
+        )
+        exit_code = 0
+    except TrainingFlowError as exc:
+        report = exc.report
+        exit_code = int(report.get("exit_code", 1)) or 1
+    except (ParamsError, OSError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+
+    print(format_training_report(report))
+    return exit_code
 
 
 def _add_dataset_argument(
@@ -1253,14 +1559,53 @@ def _launch_spec(
     return completed.returncode
 
 
+def _filter_specs(
+    specs: Sequence[ScriptSpec],
+    *,
+    category: str | None = None,
+    label: str | None = None,
+    service: str | None = None,
+) -> list[ScriptSpec]:
+    selected = list(specs)
+    if category:
+        selected = [spec for spec in selected if spec.category == category]
+    if label:
+        wanted = label.strip().lower()
+        selected = [spec for spec in selected if wanted in spec.labels]
+    if service:
+        wanted = service.strip().lower()
+        selected = [spec for spec in selected if wanted in spec.services]
+    return selected
+
+
+def _filter_command_labels(
+    entries: Sequence[CommandLabel],
+    *,
+    label: str | None = None,
+    service: str | None = None,
+) -> list[CommandLabel]:
+    selected = list(entries)
+    if label:
+        wanted = label.strip().lower()
+        selected = [entry for entry in selected if wanted in entry.labels]
+    if service:
+        wanted = service.strip().lower()
+        selected = [entry for entry in selected if wanted in entry.services]
+    return selected
+
+
 def _print_scripts(specs: Sequence[ScriptSpec]) -> None:
     if not specs:
         print("Aucun script ne correspond au filtre.")
         return
     width = max(len(spec.name) for spec in specs)
     cat_width = max(len(spec.category) for spec in specs)
-    print(f"{'NOM':<{width}}  {'CATEGORIE':<{cat_width}}  DRAPEAUX    DESCRIPTION")
-    print("-" * (width + cat_width + 60))
+    label_width = max(len(",".join(spec.labels)) for spec in specs)
+    print(
+        f"{'NOM':<{width}}  {'CATEGORIE':<{cat_width}}  "
+        f"{'LABELS':<{label_width}}  DRAPEAUX    DESCRIPTION"
+    )
+    print("-" * (width + cat_width + label_width + 74))
     for spec in specs:
         flags = []
         if spec.heavy:
@@ -1268,21 +1613,65 @@ def _print_scripts(specs: Sequence[ScriptSpec]) -> None:
         if spec.protected:
             flags.append("protected")
         flag_text = ",".join(flags) if flags else "-"
+        labels_text = ",".join(spec.labels) if spec.labels else "-"
         print(
             f"{spec.name:<{width}}  {spec.category:<{cat_width}}  "
-            f"{flag_text:<10}  {spec.description}"
+            f"{labels_text:<{label_width}}  {flag_text:<10}  "
+            f"{spec.description}"
         )
 
 
 def cmd_scripts_list(args: argparse.Namespace) -> int:
-    specs = SCRIPTS
-    if args.category:
-        specs = [s for s in specs if s.category == args.category]
+    specs = _filter_specs(
+        SCRIPTS,
+        category=getattr(args, "category", None),
+        label=getattr(args, "label", None),
+        service=getattr(args, "service", None),
+    )
     _print_scripts(specs)
     print(
         "\nNote : les scripts 'heavy' et 'protected' ne sont pas lancés par "
         "defaut avec 'scripts run-all'. Utilisez --include-heavy / "
-        "--include-protected pour les inclure."
+        "--include-protected pour les inclure. Filtres : --category, "
+        "--label, --service."
+    )
+    return 0
+
+
+def _print_command_labels(entries: Sequence[CommandLabel]) -> None:
+    if not entries:
+        print("Aucune commande ne correspond au filtre.")
+        return
+    commands = [f"python main.py {entry.command}" for entry in entries]
+    labels = [",".join(entry.labels) for entry in entries]
+    services = [",".join(entry.services) for entry in entries]
+    cmd_width = max(len(value) for value in commands)
+    label_width = max(len(value) for value in labels)
+    service_width = max(len(value) for value in services)
+    print(
+        f"{'COMMANDE':<{cmd_width}}  {'LABELS':<{label_width}}  "
+        f"{'SERVICES':<{service_width}}  UTILISATION"
+    )
+    print("-" * (cmd_width + label_width + service_width + 62))
+    for command, label_text, service_text, entry in zip(
+        commands, labels, services, entries
+    ):
+        print(
+            f"{command:<{cmd_width}}  {label_text:<{label_width}}  "
+            f"{service_text:<{service_width}}  {entry.purpose}"
+        )
+
+
+def cmd_labels(args: argparse.Namespace) -> int:
+    entries = _filter_command_labels(
+        COMMAND_LABELS,
+        label=getattr(args, "label", None),
+        service=getattr(args, "service", None),
+    )
+    _print_command_labels(entries)
+    print(
+        "\nNote : les scripts du registre sont listés avec leurs labels par "
+        "'python main.py scripts list' (filtres --label / --service)."
     )
     return 0
 
@@ -1299,11 +1688,20 @@ def cmd_scripts_run(args: argparse.Namespace) -> int:
     return _launch_spec(spec, extra, _namespace_params(args))
 
 
+def _build_dataset_requested(params: PipelineParams) -> bool:
+    if params.value("build_dataset.version") is not None:
+        return True
+    return params.path("build_dataset.output") is not None
+
+
 def cmd_scripts_run_all(args: argparse.Namespace) -> int:
     params = _namespace_params(args)
-    specs = SCRIPTS
-    if args.category:
-        specs = [s for s in specs if s.category == args.category]
+    specs = _filter_specs(
+        SCRIPTS,
+        category=getattr(args, "category", None),
+        label=getattr(args, "label", None),
+        service=getattr(args, "service", None),
+    )
 
     selected: list[ScriptSpec] = []
     skipped: list[tuple[ScriptSpec, str]] = []
@@ -1313,6 +1711,10 @@ def cmd_scripts_run_all(args: argparse.Namespace) -> int:
             reasons.append("heavy")
         if spec.protected and not args.include_protected:
             reasons.append("protected")
+        if spec.builtin == "build-dataset" and not _build_dataset_requested(
+            params
+        ):
+            reasons.append("sans cible")
         if reasons:
             skipped.append((spec, ",".join(reasons)))
         else:
@@ -1479,6 +1881,106 @@ def _extract_params_option(argv: Sequence[str]) -> tuple[str | None, list[str]]:
     return selected, cleaned
 
 
+def _add_training_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--data",
+        default=None,
+        help="Chemin du data.yaml (prioritaire sur training.data)",
+    )
+    parser.add_argument(
+        "--model",
+        default=None,
+        help="Poids ou modèle de départ (prioritaire sur training.model)",
+    )
+    for option, key in (
+        ("--epochs", "training.epochs"),
+        ("--imgsz", "training.imgsz"),
+        ("--batch", "training.batch"),
+        ("--workers", "training.workers"),
+        ("--patience", "training.patience"),
+        ("--seed", "training.seed"),
+        ("--save-period", "training.save_period"),
+    ):
+        parser.add_argument(
+            option,
+            type=int,
+            default=None,
+            help=f"Surcharge {key}",
+        )
+    parser.add_argument(
+        "--device",
+        default=None,
+        help="Device Ultralytics (0, cpu, ...) ; surcharge training.device",
+    )
+    parser.add_argument(
+        "--optimizer",
+        default=None,
+        help="Optimiseur (auto, AdamW, SGD, ...) ; surcharge training.optimizer",
+    )
+    parser.add_argument(
+        "--project",
+        default=None,
+        help="Dossier projet des runs (prioritaire sur training.project)",
+    )
+    parser.add_argument(
+        "--name",
+        default=None,
+        help="Nom du run (prioritaire sur training.name)",
+    )
+    parser.add_argument(
+        "--resume-checkpoint",
+        default=None,
+        help=(
+            "Checkpoint de reprise (ex. .../weights/last.pt) ; utilisé avec "
+            "--resume"
+        ),
+    )
+    for option, dest in (
+        ("--deterministic", "deterministic"),
+        ("--amp", "amp"),
+        ("--cache", "cache"),
+        ("--pretrained", "pretrained"),
+        ("--plots", "plots"),
+        ("--save", "save"),
+        ("--verbose", "verbose"),
+        ("--resume", "resume"),
+        ("--exist-ok", "exist_ok"),
+    ):
+        parser.add_argument(
+            option,
+            dest=dest,
+            action=argparse.BooleanOptionalAction,
+            default=None,
+            help=f"Surcharge training.{dest}",
+        )
+    parser.add_argument(
+        "--tracking-dir",
+        default=None,
+        help=(
+            "Dossier des enregistrements JSON locaux après --execute "
+            "(défaut params.yaml experiments.tracking_dir)"
+        ),
+    )
+    parser.add_argument(
+        "--mlflow-uri",
+        default=None,
+        help=(
+            "URI MLflow pour l'enregistrement après --execute (prioritaire "
+            "sur experiments.mlflow_tracking_uri et MLFLOW_TRACKING_URI)"
+        ),
+    )
+    parser.add_argument(
+        "--mlflow-experiment",
+        default=None,
+        help="Nom de l'expérience MLflow (défaut experiments.mlflow_experiment)",
+    )
+    parser.add_argument(
+        "--no-mlflow",
+        action="store_true",
+        help="Écrire uniquement le JSON local après --execute, sans MLflow",
+    )
+
+
 # ----------------------------------------------------------------------
 # Construction du parseur
 # ----------------------------------------------------------------------
@@ -1490,7 +1992,7 @@ def build_parser(
         prog="main.py",
         description=(
             "Point d'entrée unique AeroSense_ML : scripts, tests, pipeline "
-            "vision et expériences."
+            "vision, entraînement YOLO et expériences."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
@@ -1508,8 +2010,15 @@ def build_parser(
             "  python main.py pipeline run --version v3 --dry-run\n"
             "  python main.py experiments log --run-dir runs/vision/yolo11n_baseline-2\n"
             "  python main.py experiments list\n"
+            "  python main.py training plan\n"
+            "  python main.py training run\n"
+            "  python main.py training run --execute\n"
+            "  python main.py training run --resume --execute\n"
             "  python main.py params show\n"
             "  python main.py params check\n"
+            "  python main.py labels\n"
+            "  python main.py labels --service mlflow\n"
+            "  python main.py scripts list --label audit\n"
             "  python main.py --params params.yaml build-split-manifest\n"
         ),
     )
@@ -1534,9 +2043,19 @@ def build_parser(
     )
 
     scripts_list = scripts_sub.add_parser(
-        "list", help="Lister les scripts enregistrés"
+        "list", help="Lister les scripts enregistrés avec leurs labels"
     )
     scripts_list.add_argument("--category", default=None)
+    scripts_list.add_argument(
+        "--label",
+        default=None,
+        help="Filtrer par label (ex. pipeline, audit, visualisation, local)",
+    )
+    scripts_list.add_argument(
+        "--service",
+        default=None,
+        help="Filtrer par service Docker Compose ou 'local'",
+    )
     scripts_list.set_defaults(handler=cmd_scripts_list)
 
     scripts_run = scripts_sub.add_parser(
@@ -1555,6 +2074,16 @@ def build_parser(
         help="Exécuter tous les scripts non protégés (hors heavy/protected par défaut)",
     )
     scripts_run_all.add_argument("--category", default=None)
+    scripts_run_all.add_argument(
+        "--label",
+        default=None,
+        help="Limiter aux scripts portant ce label (ex. pipeline, audit)",
+    )
+    scripts_run_all.add_argument(
+        "--service",
+        default=None,
+        help="Limiter aux scripts associés à ce service (ex. local)",
+    )
     scripts_run_all.add_argument(
         "--include-heavy",
         action="store_true",
@@ -1714,6 +2243,52 @@ def build_parser(
     )
     experiments_list.set_defaults(handler=cmd_experiments_list)
 
+    # --- entraînement YOLO paramétré (plan / run) ----------------------
+    training_parser = subparsers.add_parser(
+        "training",
+        help=(
+            "Planifier ou lancer l'entraînement YOLO depuis params.yaml "
+            "(aucun lancement sans --execute)"
+        ),
+    )
+    training_sub = training_parser.add_subparsers(
+        dest="training_command", required=True
+    )
+    training_plan = training_sub.add_parser(
+        "plan",
+        help="Valider les paramètres et afficher le plan sans entraîner",
+    )
+    _add_training_arguments(training_plan)
+    training_plan.set_defaults(handler=cmd_training_plan)
+
+    training_run = training_sub.add_parser(
+        "run",
+        help=(
+            "Afficher le plan puis entraîner uniquement avec --execute ; "
+            "l'expérience est journalisée automatiquement"
+        ),
+    )
+    _add_training_arguments(training_run)
+    training_mode = training_run.add_mutually_exclusive_group()
+    training_mode.add_argument(
+        "--dry-run",
+        dest="execute",
+        action="store_false",
+        help="Afficher le plan sans lancer l'entraînement (défaut)",
+    )
+    training_mode.add_argument(
+        "--execute",
+        dest="execute",
+        action="store_true",
+        help=(
+            "Lancer réellement l'entraînement YOLO (GPU/CPU) puis "
+            "enregistrer l'expérience"
+        ),
+    )
+    training_run.set_defaults(
+        handler=cmd_training_run, execute=False
+    )
+
     # --- paramètres ----------------------------------------------------
     params_parser = subparsers.add_parser(
         "params",
@@ -1730,6 +2305,29 @@ def build_parser(
         "check", help="Valider le fichier de paramètres"
     )
     params_check.set_defaults(handler=cmd_params_check)
+
+    # --- catalogue des labels de commandes ----------------------------
+    labels_parser = subparsers.add_parser(
+        "labels",
+        help=(
+            "Lister les labels, rôles et services Docker Compose des "
+            "commandes main.py"
+        ),
+    )
+    labels_parser.add_argument(
+        "--label",
+        default=None,
+        help="Filtrer par label (ex. entrainement, mlflow, pipeline)",
+    )
+    labels_parser.add_argument(
+        "--service",
+        default=None,
+        help=(
+            "Filtrer par service Docker Compose (ex. mlflow, prefect-server, "
+            "prefect-worker, local)"
+        ),
+    )
+    labels_parser.set_defaults(handler=cmd_labels)
 
     # --- commandes pipeline directement accessibles -------------------
     for name, (description, add_arguments, handler) in BUILTIN_SPECS.items():

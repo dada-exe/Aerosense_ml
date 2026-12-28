@@ -3,6 +3,10 @@ services:
     image: postgres:16-alpine
     container_name: aerosense_db
     restart: unless-stopped
+    labels:
+      aerosense.purpose: "Base de donnees PostgreSQL (MLflow, Prefect, backend)"
+      aerosense.labels: "db,postgres,donnees,docker"
+      aerosense.commands: "backend,migrate,mlflow,prefect-server"
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -24,6 +28,10 @@ services:
       dockerfile: Dockerfile
     container_name: aerosense_mlflow
     restart: unless-stopped
+    labels:
+      aerosense.purpose: "Suivi des experiences MLflow (metriques, artefacts, modeles)"
+      aerosense.labels: "mlflow,experiences,suivi,docker"
+      aerosense.commands: "python main.py experiments log ; python main.py experiments list ; python main.py training run --execute"
     depends_on:
       db:
         condition: service_healthy
@@ -49,6 +57,10 @@ services:
     image: prefecthq/prefect:3-python3.11
     container_name: aerosense_prefect_server
     restart: unless-stopped
+    labels:
+      aerosense.purpose: "Serveur d'orchestration Prefect (API et UI)"
+      aerosense.labels: "prefect,orchestration,serveur,docker"
+      aerosense.commands: "python main.py pipeline run ; python main.py training run --execute"
     depends_on:
       db:
         condition: service_healthy
@@ -73,6 +85,10 @@ services:
       dockerfile: Dockerfile
     container_name: aerosense_prefect_worker
     restart: unless-stopped
+    labels:
+      aerosense.purpose: "Worker Prefect execulant les flux vision (preparation, entrainement)"
+      aerosense.labels: "prefect,worker,execution,docker"
+      aerosense.commands: "python main.py pipeline run ; python main.py training run --execute"
     depends_on:
       prefect-server:
         condition: service_healthy
@@ -94,6 +110,10 @@ services:
       dockerfile: Dockerfile
     container_name: aerosense_backend
     restart: unless-stopped
+    labels:
+      aerosense.purpose: "API Django AeroSense (donnees, predictions, taches)"
+      aerosense.labels: "backend,django,api,docker"
+      aerosense.commands: "python manage.py migrate ; python manage.py runserver"
     depends_on:
       db:
         condition: service_healthy
@@ -125,6 +145,10 @@ services:
       dockerfile: Dockerfile
     container_name: aerosense_frontend
     restart: unless-stopped
+    labels:
+      aerosense.purpose: "Interface Streamlit AeroSense"
+      aerosense.labels: "frontend,streamlit,ui,docker"
+      aerosense.commands: "streamlit run app.py"
     depends_on:
       backend:
         condition: service_started
@@ -141,6 +165,10 @@ services:
     image: grafana/grafana:11.2.0
     container_name: aerosense_grafana
     restart: unless-stopped
+    labels:
+      aerosense.purpose: "Tableaux de bord Grafana (monitoring)"
+      aerosense.labels: "grafana,monitoring,observabilite,docker"
+      aerosense.commands: "docker compose logs grafana"
     depends_on:
       db:
         condition: service_healthy

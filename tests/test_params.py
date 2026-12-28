@@ -122,6 +122,38 @@ class ParamsTests(unittest.TestCase):
             params.value("experiments.mlflow_experiment"),
             "aerosense-vision",
         )
+        self.assertEqual(
+            params.path("training.data"),
+            (
+                ROOT
+                / "data/processed/vision/aircraft_damage_detection_v2/data.yaml"
+            ).resolve(),
+        )
+        self.assertEqual(
+            params.path("training.project"),
+            (ROOT / "runs/vision").resolve(),
+        )
+        self.assertIsNone(params.path("training.resume_checkpoint"))
+        self.assertEqual(params.value("training.model"), "yolo11n.pt")
+        self.assertEqual(params.value("training.epochs"), 100)
+        self.assertEqual(params.value("training.imgsz"), 640)
+        self.assertEqual(params.value("training.batch"), 8)
+        self.assertEqual(params.value("training.device"), "0")
+        self.assertEqual(params.value("training.workers"), 0)
+        self.assertEqual(params.value("training.patience"), 20)
+        self.assertEqual(params.value("training.seed"), 42)
+        self.assertIs(params.value("training.deterministic"), True)
+        self.assertIs(params.value("training.amp"), True)
+        self.assertIs(params.value("training.cache"), False)
+        self.assertEqual(params.value("training.optimizer"), "auto")
+        self.assertIs(params.value("training.pretrained"), True)
+        self.assertIs(params.value("training.plots"), True)
+        self.assertIs(params.value("training.save"), True)
+        self.assertEqual(params.value("training.save_period"), 10)
+        self.assertIs(params.value("training.verbose"), True)
+        self.assertEqual(params.value("training.name"), "yolo11n_baseline")
+        self.assertIs(params.value("training.exist_ok"), False)
+        self.assertIs(params.value("training.resume"), False)
 
         effective = params.effective_data()
         self.assertEqual(
@@ -134,6 +166,15 @@ class ParamsTests(unittest.TestCase):
             effective["experiments"]["tracking_dir"],
             params.path("experiments.tracking_dir").as_posix(),
         )
+        self.assertEqual(
+            effective["training"]["data"],
+            params.path("training.data").as_posix(),
+        )
+        self.assertEqual(
+            effective["training"]["project"],
+            params.path("training.project").as_posix(),
+        )
+        self.assertIsNone(effective["training"]["resume_checkpoint"])
         rendered = format_params(params)
         self.assertIn("paths:", rendered)
         self.assertIn("split:", rendered)
@@ -159,6 +200,10 @@ class ParamsTests(unittest.TestCase):
             data["paths"]["review_reports"] = "out/review"
             data["build_dataset"]["output"] = "out/custom_v3"
             data["experiments"]["tracking_dir"] = "runs/tracking"
+            data["training"]["data"] = "data/ds/data.yaml"
+            data["training"]["project"] = "out/runs"
+            data["training"]["resume"] = True
+            data["training"]["resume_checkpoint"] = "out/checkpoints/last.pt"
             params_path = _write_yaml(config_dir / "params.yaml", data)
 
             params = load_params(params_path)
@@ -193,6 +238,18 @@ class ParamsTests(unittest.TestCase):
             self.assertEqual(
                 params.effective_data()["experiments"]["tracking_dir"],
                 (config_dir / "runs/tracking").resolve().as_posix(),
+            )
+            self.assertEqual(
+                params.path("training.data"),
+                (config_dir / "data/ds/data.yaml").resolve(),
+            )
+            self.assertEqual(
+                params.path("training.project"),
+                (config_dir / "out/runs").resolve(),
+            )
+            self.assertEqual(
+                params.path("training.resume_checkpoint"),
+                (config_dir / "out/checkpoints/last.pt").resolve(),
             )
 
             # Un chemin absolu reste inchangé.
@@ -319,6 +376,83 @@ class ParamsTests(unittest.TestCase):
         data = _base_data()
         data["experiments"]["inconnu"] = "x"
         cases.append(("clé experiments inconnue", data))
+
+        data = _base_data()
+        data["training"]["inconnu"] = "x"
+        cases.append(("clé training inconnue", data))
+
+        data = _base_data()
+        del data["training"]
+        cases.append(("section training absente", data))
+
+        data = _base_data()
+        data["training"]["data"] = None
+        cases.append(("training.data null", data))
+
+        data = _base_data()
+        data["training"]["model"] = "  "
+        cases.append(("training.model vide", data))
+
+        data = _base_data()
+        data["training"]["epochs"] = 0
+        cases.append(("training.epochs nul", data))
+
+        data = _base_data()
+        data["training"]["epochs"] = "100"
+        cases.append(("training.epochs texte", data))
+
+        data = _base_data()
+        data["training"]["imgsz"] = 31
+        cases.append(("training.imgsz trop petit", data))
+
+        data = _base_data()
+        data["training"]["batch"] = 0
+        cases.append(("training.batch nul", data))
+
+        data = _base_data()
+        data["training"]["workers"] = -1
+        cases.append(("training.workers négatif", data))
+
+        data = _base_data()
+        data["training"]["patience"] = -1
+        cases.append(("training.patience négatif", data))
+
+        data = _base_data()
+        data["training"]["save_period"] = -2
+        cases.append(("training.save_period invalide", data))
+
+        data = _base_data()
+        data["training"]["seed"] = 42.5
+        cases.append(("training.seed flottant", data))
+
+        data = _base_data()
+        data["training"]["device"] = True
+        cases.append(("training.device booléen", data))
+
+        data = _base_data()
+        data["training"]["device"] = -2
+        cases.append(("training.device invalide", data))
+
+        data = _base_data()
+        data["training"]["optimizer"] = ""
+        cases.append(("training.optimizer vide", data))
+
+        data = _base_data()
+        data["training"]["name"] = "../evasion"
+        cases.append(("training.name chemin", data))
+
+        data = _base_data()
+        data["training"]["deterministic"] = "oui"
+        cases.append(("training.deterministic non booléen", data))
+
+        data = _base_data()
+        data["training"]["resume_checkpoint"] = "last.pt"
+        cases.append(("checkpoint sans resume", data))
+
+        data = _base_data()
+        data["training"]["resume"] = True
+        data["training"]["resume_checkpoint"] = 123
+        cases.append(("checkpoint non texte", data))
 
         for label, payload in cases:
             with self.subTest(label=label):
