@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'aerosense_api',
 ]
 
 MIDDLEWARE = [
@@ -144,3 +145,32 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+
+# API de prédiction par upload d'images (voir aerosense_api)
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+
+
+AEROSENSE_ROOT = str(
+    Path(
+        os.environ.get('AEROSENSE_ROOT') or BASE_DIR.parent
+    ).expanduser().resolve()
+)
+PREDICTION_DEVICE = os.environ.get('PREDICTION_DEVICE', 'cpu') or 'cpu'
+PREDICTION_HISTORY_DIR = str(
+    Path(
+        os.environ.get('PREDICTION_HISTORY_DIR')
+        or (Path(AEROSENSE_ROOT) / 'storage' / 'api_predictions')
+    ).expanduser().resolve()
+)
+PREDICTION_MAX_FILES = _env_int('PREDICTION_MAX_FILES', 8)
+PREDICTION_MAX_FILE_SIZE = _env_int(
+    'PREDICTION_MAX_FILE_SIZE', 10 * 1024 * 1024
+)
+# Les images peuvent dépasser la limite mémoire par défaut de Django.
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024 * 1024

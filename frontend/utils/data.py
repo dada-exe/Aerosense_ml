@@ -17,7 +17,7 @@ import json
 import os
 from io import BytesIO
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, Sequence
 
 import pandas as pd
 import requests
@@ -481,6 +481,86 @@ def annotated_image_bytes(
             font=font,
         )
 
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def render_detections(
+    image_bytes: bytes,
+    detections: Sequence[Mapping[str, Any]],
+    *,
+    max_size: int = 1100,
+) -> bytes | None:
+    """Dessine les boîtes de détection sur une image et retourne un PNG."""
+    try:
+        from PIL import Image, ImageDraw, ImageOps
+    except ImportError:  # pragma: no cover - dépend de l'environnement
+        return None
+    try:
+        with Image.open(BytesIO(image_bytes)) as source:
+            image = ImageOps.exif_transpose(source).convert("RGB")
+    except (OSError, ValueError):
+        return None
+    original_width, original_height = image.size
+    if original_width < 1 or original_height < 1:
+        return None
+    image.thumbnail((max_size, max_size))
+    draw = ImageDraw.Draw(image)
+    width_px, height_px = image.size
+    scale_x = width_px / original_width
+    scale_y = height_px / original_height
+    stroke = max(2, int(min(width_px, height_px) / 260))
+    font = _load_font(max(12, int(min(width_px, height_px) / 38)))
+    for detection in detections:
+        if not isinstance(detection, Mapping):
+            continue
+        bbox = detection.get("bbox_xyxy")
+        if not isinstance(bbox, Sequence) or isinstance(bbox, (str, bytes)):
+            continue
+        if len(bbox) < 4:
+            continue
+        try:
+            x1, y1, x2, y2 = (float(value) for value in bbox[:4])
+        except (TypeError, ValueError):
+            continue
+        x1 = min(x2, x1)
+        y1 = min(y2, y1)
+        x2 = max(x2, x1)
+        y2 = max(y2, y1)
+        px1 = max(0, min(width_px - 1, int(round(x1 * scale_x))))
+        py1 = max(0, min(height_px - 1, int(round(y1 * scale_y))))
+        px2 = max(0, min(width_px - 1, int(round(x2 * scale_x))))
+        py2 = max(0, min(height_px - 1, int(round(y2 * scale_y))))
+        if px2 <= px1 or py2 <= py1:
+            continue
+        class_name = str(detection.get("class_name") or "inconnu")
+        confidence = detection.get("confidence")
+        try:
+            confidence_value = float(confidence) if confidence is not None else None
+        except (TypeError, ValueError):
+            confidence_value = None
+        color = CLASS_COLORS.get(class_name.lower(), CLASS_COLORS["default"])
+        draw.rectangle([px1, py1, px2, py2], outline=color, width=stroke)
+        text = (
+            f"{class_name} {confidence_value:.2f}"
+            if confidence_value is not None
+            else class_name
+        )
+        text_box = draw.textbbox((0, 0), text, font=font)
+        text_w = text_box[2] - text_box[0]
+        text_h = text_box[3] - text_box[1]
+        label_y = py1 - text_h - 6 if py1 - text_h - 6 >= 0 else py1 + 2
+        draw.rectangle(
+            [px1, label_y, px1 + text_w + 10, label_y + text_h + 6],
+            fill=color,
+        )
+        draw.text(
+            (px1 + 5, label_y + 2),
+            text,
+            fill="white",
+            font=font,
+        )
     buffer = BytesIO()
     image.save(buffer, format="PNG")
     return buffer.getvalue()

@@ -2,14 +2,25 @@
 
 from __future__ import annotations
 
+import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import yaml
 
 from tests.helpers import create_yolo_dataset, write_csv
+
+try:
+    from PIL import Image
+
+    HAS_PIL = True
+except ImportError:  # pragma: no cover - dépend de l'environnement
+    Image = None  # type: ignore[assignment]
+    HAS_PIL = False
 
 try:
     from frontend.utils import data as frontend_data
@@ -35,6 +46,10 @@ class FrontendFormattingTests(unittest.TestCase):
         self.assertEqual(fmt.format_duration(45), "45 s")
         self.assertEqual(fmt.format_duration(125), "2.1 min")
         self.assertEqual(fmt.format_duration(3720), "1 h 02 min")
+        self.assertEqual(fmt.format_bytes(512), "512 o")
+        self.assertEqual(fmt.format_bytes(2048), "2.0 Ko")
+        self.assertEqual(fmt.format_bytes(2 * 1024 * 1024), "2.0 Mo")
+        self.assertEqual(fmt.format_bytes(None), "—")
         self.assertEqual(fmt.split_label("valid"), "Validation")
         self.assertEqual(fmt.split_label("autre"), "autre")
 
@@ -327,6 +342,45 @@ class FrontendDataTests(unittest.TestCase):
             self.assertEqual(quality["grouping"]["review_items"], 3)
             self.assertEqual(quality["anomalies_count"], 1)
 
+    @unittest.skipUnless(HAS_PIL, "Pillow absent")
+    def test_render_detections_draws_boxes_on_png(self) -> None:
+        assert Image is not None
+        assert frontend_data is not None
+        buffer = io.BytesIO()
+        Image.new("RGB", (160, 120), (240, 240, 240)).save(
+            buffer, format="PNG"
+        )
+        source = buffer.getvalue()
+        with_box = frontend_data.render_detections(
+            source,
+            [
+                {
+                    "class_name": "crack",
+                    "confidence": 0.87,
+                    "bbox_xyxy": [20, 20, 120, 90],
+                },
+                {
+                    "class_name": "dent",
+                    "confidence": 0.42,
+                    "bbox_xyxy": [5, 5, 50, 40],
+                },
+            ],
+            max_size=200,
+        )
+        self.assertIsNotNone(with_box)
+        assert with_box is not None
+        self.assertTrue(with_box.startswith(b"\x89PNG"))
+        self.assertNotEqual(with_box, source)
+        with Image.open(io.BytesIO(with_box)) as rendered:
+            self.assertEqual(rendered.size, (160, 120))
+
+        empty = frontend_data.render_detections(source, [], max_size=100)
+        self.assertIsNotNone(empty)
+        assert empty is not None
+        with Image.open(io.BytesIO(empty)) as resized:
+            self.assertEqual(resized.size, (100, 75))
+        self.assertIsNone(frontend_data.render_detections(b"pas une image", []))
+
     def test_missing_workspace_returns_empty_structures(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -339,6 +393,173 @@ class FrontendDataTests(unittest.TestCase):
             self.assertEqual(frontend_data.experiment_records(root=str(root)), [])
             quality = frontend_data.quality_summary(root=str(root))
             self.assertIsNone(quality["audit"])
+
+
+@unittest.skipUnless(
+    HAS_FRONTEND_DEPS and HAS_PIL, "dépendances frontend ou Pillow absentes"
+)
+class FrontendUploadPageTests(unittest.TestCase):
+    def test_upload_prediction_flow_with_mocked_backend(self) -> None:
+        from streamlit.testing.v1 import AppTest
+
+        class FakeResponse:
+            def __init__(self, payload: dict, status: int = 200) -> None:
+                self._payload = payload
+                self.status_code = status
+                self.ok = status < 400
+
+            def json(self) -> dict:
+                return self._payload
+
+        buffer = io.BytesIO()
+        Image.new("RGB", (96, 64), (90, 110, 130)).save(
+            buffer, format="PNG"
+        )
+        png = buffer.getvalue()
+        record = {
+            "schema_version": "1.0",
+            "type": "upload_prediction",
+            "analysis_id": "20261228T000000Z-abcd1234",
+            "created_at": "2026-12-28T00:00:00Z",
+            "model": {"name": "best.pt", "path": "runs/model.pt", "sha256": "abc"},
+            "config": {
+                "imgsz": 640,
+                "conf": 0.25,
+                "iou": 0.7,
+                "max_det": 300,
+                "device": "cpu",
+            },
+            "images_count": 1,
+            "detections_count": 1,
+            "mean_confidence": 0.9,
+            "max_confidence": 0.9,
+            "class_counts": {"crack": 1},
+            "images": [
+                {
+                    "filename": "photo.png",
+                    "width": 96,
+                    "height": 64,
+                    "size_bytes": len(png),
+                    "processing_ms": 12.5,
+                    "detections_count": 1,
+                    "max_confidence": 0.9,
+                    "detections": [
+                        {
+                            "class_id": 0,
+                            "class_name": "crack",
+                            "confidence": 0.9,
+                            "bbox_xyxy": [10, 10, 50, 40],
+                        }
+                    ],
+                }
+            ],
+            "warnings": [],
+        }
+        calls: list[tuple[str, str, dict]] = []
+
+        def fake_request(method: str, url: str, **kwargs) -> FakeResponse:
+            calls.append((method, url, kwargs))
+            if url.endswith("/api/models/"):
+                return FakeResponse(
+                    {
+                        "model": {
+                            "name": "best.pt",
+                            "path": "runs/vision/model/weights/best.pt",
+                            "exists": True,
+                            "size_bytes": 5512403,
+                            "sha256": "abcdef1234567890",
+                            "modified_at": "2026-12-28T00:00:00Z",
+                        },
+                        "classes": ["crack", "dent"],
+                        "inference": {
+                            "imgsz": 640,
+                            "conf": 0.25,
+                            "iou": 0.7,
+                            "max_det": 300,
+                            "device": "cpu",
+                        },
+                        "limits": {
+                            "max_files": 8,
+                            "max_file_size_bytes": 10485760,
+                            "allowed_extensions": [
+                                ".bmp",
+                                ".jpeg",
+                                ".jpg",
+                                ".png",
+                                ".webp",
+                            ],
+                            "max_image_pixels": 40000000,
+                        },
+                    }
+                )
+            if url.endswith("/api/predictions/history/"):
+                return FakeResponse({"count": 0, "items": []})
+            if method == "POST" and url.endswith("/api/predictions/"):
+                return FakeResponse(record, status=201)
+            raise AssertionError(f"Requête inattendue : {method} {url}")
+
+        from streamlit import cache_data
+
+        cache_data.clear()
+        with mock.patch(
+            "requests.request", side_effect=fake_request
+        ), mock.patch.dict(
+            os.environ,
+            {"BACKEND_API_URL": "http://backend.test"},
+            clear=False,
+        ):
+            at = AppTest.from_file(
+                str(Path(__file__).resolve().parents[1] / "frontend" / "app.py"),
+                default_timeout=30,
+            )
+            at.run()
+            self.assertEqual(list(at.exception), [])
+            at.switch_page("app_pages/new_prediction.py")
+            at.run()
+            self.assertEqual(list(at.exception), [])
+            self.assertTrue(
+                any(
+                    header.value == "Modèle déployé"
+                    for header in at.subheader
+                )
+            )
+            at.file_uploader[0].set_value(
+                ("photo.png", png, "image/png")
+            )
+            at.run()
+            at.button(key="upload_submit").click().run()
+            self.assertEqual(list(at.exception), [])
+            self.assertTrue(
+                any("terminée" in item.value for item in at.success)
+            )
+            self.assertTrue(
+                any(
+                    header.value == "Résultat de l'analyse"
+                    for header in at.subheader
+                )
+            )
+            metrics = {metric.label: metric.value for metric in at.metric}
+            self.assertEqual(metrics["Images analysées"], "1")
+            self.assertEqual(metrics["Détections"], "1")
+            self.assertEqual(metrics["Confiance moyenne"], "0.900")
+            self.assertGreaterEqual(len(at.image), 1)
+            self.assertTrue(
+                any(
+                    button.label == "Télécharger le rapport JSON"
+                    for button in at.download_button
+                )
+            )
+            post_calls = [
+                call
+                for call in calls
+                if call[0] == "POST"
+                and call[1] == "http://backend.test/api/predictions/"
+            ]
+            self.assertEqual(len(post_calls), 1)
+            self.assertEqual(
+                post_calls[0][2]["files"][0][1][0], "photo.png"
+            )
+        cache_data.clear()
 
 
 if __name__ == "__main__":

@@ -57,6 +57,19 @@ def format_duration(seconds: Any) -> str:
     return f"{hours} h {minutes:02d} min"
 
 
+def format_bytes(size: Any) -> str:
+    """Formate une taille en octets de façon lisible."""
+    try:
+        number = float(size)
+    except (TypeError, ValueError):
+        return "—"
+    if number < 1024:
+        return f"{int(number)} o"
+    if number < 1024 * 1024:
+        return f"{number / 1024:.1f} Ko"
+    return f"{number / (1024 * 1024):.1f} Mo"
+
+
 def split_label(split: str) -> str:
     """Retourne le libellé français d'un split."""
     return SPLIT_LABELS.get(str(split), str(split))

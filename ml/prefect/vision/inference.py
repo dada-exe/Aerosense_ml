@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
@@ -31,6 +33,10 @@ PATH_KEYS = INFERENCE_PATH_KEYS
 
 class InferenceError(RuntimeError):
     """Erreur de configuration, de planification ou d'inférence YOLO."""
+
+
+class InferenceUnavailableError(InferenceError):
+    """Le moteur d'inférence (Ultralytics) n'est pas installé."""
 
 
 @dataclass(frozen=True)
@@ -314,18 +320,36 @@ def _to_float(value: Any) -> float | None:
         return None
 
 
+_YOLO_LOCK = threading.Lock()
+
+
+@lru_cache(maxsize=2)
+def _cached_yolo(model_path: str, mtime_ns: int, size: int) -> Any:
+    """Charge un modèle YOLO une fois par fichier (clé : chemin + mtime)."""
+    from ultralytics import YOLO
+
+    return YOLO(model_path)
+
+
+def _load_yolo_model(model_path: Path) -> Any:
+    resolved = model_path.resolve()
+    stat = resolved.stat()
+    return _cached_yolo(str(resolved), stat.st_mtime_ns, stat.st_size)
+
+
 def predict_with_ultralytics(
     model_path: Path, kwargs: dict[str, Any]
 ) -> Mapping[str, Any]:
     try:
-        from ultralytics import YOLO
+        from ultralytics import YOLO  # noqa: F401
     except Exception as exc:  # pragma: no cover - dépend de l'environnement
-        raise InferenceError(
+        raise InferenceUnavailableError(
             f"Le paquet ultralytics est requis pour l'inférence : {exc}"
         ) from exc
     try:
-        model = YOLO(str(model_path))
-        results = model.predict(**kwargs)
+        with _YOLO_LOCK:
+            model = _load_yolo_model(Path(model_path))
+            results = list(model.predict(**kwargs))
     except Exception as exc:
         raise InferenceError(
             f"Échec de l'inférence YOLO : {type(exc).__name__}: {exc}"
@@ -377,6 +401,82 @@ def predict_with_ultralytics(
             }
         )
     return {"predictions": predictions, "save_dir": save_dir}
+
+
+def predict_single_image(
+    model_path: Path,
+    image_path: Path,
+    *,
+    imgsz: int = 640,
+    conf: float = 0.25,
+    iou: float = 0.7,
+    device: str | int = "cpu",
+    max_det: int = 300,
+    predictor: Callable[[Path, dict[str, Any]], Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Infère sur une seule image et retourne la liste de ses détections.
+
+    Fonction réutilisable par l'API Django : aucun fichier de sortie n'est
+    écrit (``save=False``), aucun dossier de run n'est créé. Un moteur
+    injectable permet les tests sans GPU ni Ultralytics.
+    """
+    model = Path(model_path)
+    source = Path(image_path)
+    if not model.is_file():
+        raise InferenceError(f"Modèle entraîné introuvable : {model}")
+    if not source.is_file():
+        raise InferenceError(f"Image d'entrée introuvable : {source}")
+    if isinstance(imgsz, bool) or not isinstance(imgsz, int) or imgsz < 32:
+        raise InferenceError("imgsz doit être un entier >= 32.")
+    if isinstance(max_det, bool) or not isinstance(max_det, int) or max_det < 1:
+        raise InferenceError("max_det doit être un entier >= 1.")
+    if (
+        isinstance(conf, bool)
+        or not isinstance(conf, (int, float))
+        or not 0.0 <= float(conf) <= 1.0
+    ):
+        raise InferenceError("conf doit être un nombre dans [0, 1].")
+    if (
+        isinstance(iou, bool)
+        or not isinstance(iou, (int, float))
+        or not 0.0 < float(iou) <= 1.0
+    ):
+        raise InferenceError("iou doit être un nombre dans ]0, 1].")
+    kwargs: dict[str, Any] = {
+        "source": str(source),
+        "imgsz": imgsz,
+        "conf": float(conf),
+        "iou": float(iou),
+        "device": device,
+        "max_det": max_det,
+        "save": False,
+        "save_txt": False,
+        "save_conf": False,
+    }
+    try:
+        raw = (
+            predictor(model, kwargs)
+            if predictor is not None
+            else predict_with_ultralytics(model, kwargs)
+        )
+    except InferenceError:
+        raise
+    except Exception as exc:
+        raise InferenceError(
+            f"Échec de l'inférence : {type(exc).__name__}: {exc}"
+        ) from exc
+    predictions, _ = _normalize_predictions(raw)
+    detections: list[dict[str, Any]] = []
+    for item in predictions:
+        raw_detections = item.get("detections")
+        if not isinstance(raw_detections, Sequence) or isinstance(
+            raw_detections, (str, bytes)
+        ):
+            continue
+        for detection in raw_detections:
+            if isinstance(detection, Mapping):
+                detections.append(_jsonable(dict(detection)))
+    return detections
 
 
 def inference_config_dict(config: InferenceConfig) -> dict[str, Any]:
@@ -541,6 +641,7 @@ __all__ = [
     "InferenceConfig",
     "InferenceError",
     "InferencePlan",
+    "InferenceUnavailableError",
     "build_predict_kwargs",
     "execute_inference",
     "format_inference_plan",
@@ -548,6 +649,7 @@ __all__ = [
     "inference_config_dict",
     "inference_config_from_params",
     "plan_inference",
+    "predict_single_image",
     "predict_with_ultralytics",
     "validate_inference_config",
 ]

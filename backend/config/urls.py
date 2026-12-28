@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.http import JsonResponse
-from django.urls import path
+from django.urls import include, path
 
 
 def healthz(request):
@@ -26,5 +26,6 @@ def healthz(request):
 
 urlpatterns = [
     path('healthz/', healthz, name='healthz'),
+    path('api/', include('aerosense_api.urls')),
     path('admin/', admin.site.urls),
 ]

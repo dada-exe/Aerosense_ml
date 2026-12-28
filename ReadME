@@ -1421,6 +1421,64 @@ Le constructeur `build-dataset` a été validé en simulation sur le manifeste
 réel (`--version v3 --dry-run` : 3 173 images, 324 groupes, 3 797 crack,
 3 309 dent, 13 labels vides) ; `v3` n'est pas encore créé.
 
+### API de prédiction par téléversement (Phase 6, partielle)
+
+L'application Django `backend/aerosense_api/` expose une API JSON synchrone
+pour analyser des images téléversées avec le modèle YOLO entraîné, sans
+déplacer l'inférence dans Django : les vues délèguent à
+`ml.prefect.vision.inference.predict_single_image` (chargement du modèle
+mis en cache par processus, aucune écriture dans `runs/` ni dans le
+dataset). Les images reçues restent en mémoire ; seul le rapport JSON
+d'analyse est historisé sous `PREDICTION_HISTORY_DIR` (par défaut
+`storage/api_predictions/`, ignoré par Git). Aucune image téléversée n'est
+conservée sur disque.
+
+| Méthode | Route | Rôle |
+| --- | --- | --- |
+| `GET` | `/api/models/` | Modèle par défaut (`params.yaml`), classes (`data.yaml`), seuils, présence/taille/SHA-256 du fichier, limites d'upload |
+| `POST` | `/api/predictions/` | Analyse multipart d'une à N images (champ `images` ou `files` répété) ; paramètres optionnels `conf`, `iou`, `imgsz`, `max_det`, `device` ; réponse `201` avec le rapport complet |
+| `GET` | `/api/predictions/history/` | Résumés des analyses persistées (`?limit=20` par défaut, 100 maximum) |
+| `GET` | `/api/predictions/history/<analysis_id>/` | Rapport JSON complet d'une analyse |
+
+Exemple PowerShell :
+
+``` powershell
+$img = Get-Item data/processed/vision/aircraft_damage_detection_v2/test/images/*.jpg | Select-Object -First 1
+curl.exe -s http://localhost:8000/api/models/
+curl.exe -s -X POST http://localhost:8000/api/predictions/ `
+  -F "images=@$($img.FullName);type=image/jpeg" `
+  -F "conf=0.25" -F "iou=0.7" -F "imgsz=640"
+curl.exe -s "http://localhost:8000/api/predictions/history/?limit=10"
+```
+
+- Validation : 1 à `PREDICTION_MAX_FILES` images (8 par défaut), taille
+  `PREDICTION_MAX_FILE_SIZE` par fichier (10 Mio par défaut), extensions
+  `.jpg .jpeg .png .webp .bmp`, en-tête MIME image, décodage Pillow effectif
+  et limite de 40 M pixels. Les erreurs utilisent toujours l'enveloppe
+  `{"error": {"code", "message", "details"}}` avec un code HTTP cohérent
+  (`400` validation, `404` analyse inconnue, `405` méthode, `413` taille ou
+  nombre de fichiers, `415` type MIME, `500` inférence en échec,
+  `503` modèle absent ou `ultralytics` non installé).
+- Le rapport contient `analysis_id`, `created_at`, modèle (nom, chemin,
+  SHA-256), configuration effective (`imgsz`, `conf`, `iou`, `max_det`,
+  `device`), statistiques globales (`images_count`, `detections_count`,
+  `mean_confidence`, `max_confidence`, `class_counts`) et le détail par
+  image (`filename`, dimensions, format, taille, `processing_ms`,
+  détections `class_id`/`class_name`/`confidence`/`bbox_xyxy`).
+- Configuration : `AEROSENSE_ROOT` (racine du dépôt ou `/workspace` en
+  Docker), `PREDICTION_DEVICE` (`cpu` par défaut ; `0` pour un GPU CUDA),
+  `PREDICTION_HISTORY_DIR`, `PREDICTION_MAX_FILES`,
+  `PREDICTION_MAX_FILE_SIZE` ; les seuils par défaut viennent de
+  `params.yaml` (`inference`). Le modèle par défaut est vérifié à chaque
+  requête (pas de chemins absolus codés en dur).
+- Limites actuelles : API synchrone sans file asynchrone, sans
+  authentification, isolation multi-utilisateur, limitation de débit ni
+  OpenAPI/Swagger ; les analyses temporelles et la fusion ne sont pas
+  exposées car leurs pipelines ne sont pas prêts. Tests automatisés avec
+  prédicteur simulé et client Django (`tests/test_prediction_api.py`), plus
+  un essai local réel sur CPU (2 images, 4 détections, ~7,3 s au premier
+  appel dont chargement du modèle).
+
 ### Frontend Streamlit (début de la Phase 7)
 
 Le crash de démarrage (`from turtle import st`, corrigé en
@@ -1434,10 +1492,12 @@ frontend/
 │   ├── overview.py           # vue d'ensemble, santé des services, KPI
 │   ├── dataset.py            # splits, contrôles qualité, galerie annotée
 │   ├── experiments.py        # entraînements, courbes, évaluations, tracker
+│   ├── new_prediction.py     # téléversement d'images et analyse via l'API
 │   └── predictions.py        # rapports d'inférence, confiances, galerie
 ├── utils/
+│   ├── api.py                # client HTTP du backend (upload, modèle, historique)
 │   ├── data.py               # lecture en cache des artefacts (lecture seule)
-│   └── formatting.py         # formatage des nombres, durées, splits
+│   └── formatting.py         # formatage des nombres, durées, tailles, splits
 ├── assets/logo.svg
 ├── .streamlit/config.toml    # thème clair/sombre et réglages serveur
 └── Dockerfile
@@ -1448,19 +1508,32 @@ frontend/
   `args.yaml` des runs YOLO, rapports JSON d'évaluation et d'inférence,
   enregistrements du tracker, audits dataset/groupes/revue. Les chemins sont
   résolus via `AEROSENSE_ROOT` (Docker : `/workspace`) ou la racine du dépôt.
+  `render_detections` dessine les boîtes et classes (Pillow) sur les images
+  téléversées, uniquement en mémoire.
 - Les pages tolèrent les artefacts absents (messages informatifs, tableaux
   vides) et n'utilisent pas `use_container_width` (`width="stretch"`).
+- La page **Nouvelle prédiction** (`new_prediction.py`) interroge l'API via
+  `BACKEND_API_URL` (Docker : `http://backend:8000`, local :
+  `http://localhost:8000`) : elle affiche le modèle déployé (nom, version
+  SHA-256, classes, seuils, limites), permet de téléverser jusqu'à la limite
+  configurée, de régler `conf`/`iou`/`imgsz` dans un expander, lance
+  l'analyse sur clic (« Lancer l'analyse »), montre les métriques, le
+  graphique par classe, les images annotées, les détections détaillées et un
+  export JSON. L'historique backend est listé et consultable (sans image,
+  puisque l'API ne conserve pas les fichiers). Les erreurs API (service
+  arrêté, modèle absent, fichier invalide) sont affichées explicitement.
 - La sonde de santé interroge le backend (`/healthz/`), MLflow (`/health`)
   et Prefect (`/api/health`). Le backend expose maintenant un endpoint
   `GET /healthz/` (`JsonResponse`).
-- Aucune page n'écrit dans le dataset, les runs ou `params.yaml`. Aucun
-  dépôt d'image ni lancement d'inférence depuis l'interface n'est encore
-  branché sur l'API Django : ces éléments restent à faire en Phase 6/7.
+- Aucune page n'écrit dans le dataset, les runs ou `params.yaml`. Seule la
+  page Nouvelle prédiction appelle l'API d'inférence ; le backend seul écrit
+  l'historique JSON sous `storage/`.
 - Limite : rendu vérifié avec `AppTest` en local et dans le conteneur
-  (4 pages, 0 exception, données réelles du manifeste lues) ; aucun test
-  navigateur de bout en bout ni test avec backend API complet n'a été
-  exécuté. `streamlit requests pandas numpy pyyaml` sont requis côté image
-  frontend (`altair` et `Pillow` proviennent des dépendances Streamlit).
+  (`frontend` → `backend`, 5 pages, 0 exception) avec un téléversement réel
+  d'image analysé par le modèle YOLO CPU du backend ; aucun test navigateur
+  réel (Playwright/Selenium) n'a été exécuté. `streamlit requests pandas
+  numpy pyyaml` sont requis côté image frontend (`altair` et `Pillow`
+  proviennent des dépendances Streamlit).
 
 ### Orchestration Docker automatique
 
@@ -1500,13 +1573,28 @@ Points d'implémentation :
   `runs`, `params.yaml`) sous `/workspace` en lecture seule
   (`AEROSENSE_ROOT=/workspace`), évitant de créer des fichiers vides dans le
   dossier `frontend/` par des montages imbriqués.
+- Le backend monte `./backend` sur `/app`, `./ml` sur `/workspace/ml` et le
+  workspace (`data`, `runs`, `params.yaml` en lecture seule, `storage` en
+  écriture) sous `/workspace` (`AEROSENSE_ROOT=/workspace`). Son image
+  installe `libgl1`/`libglib2.0-0`, Pillow, PyYAML, Torch/TorchVision CPU
+  et `ultralytics==8.4.239` pour exécuter l'inférence réelle des images
+  téléversées ; `PREDICTION_DEVICE=cpu` par défaut et l'historique est écrit
+  dans `/workspace/storage/api_predictions` (`./storage` sur l'hôte).
 - Vérifié réellement : `docker compose up -d --build --wait` a démarré les
   7 services dans l'ordre attendu, `db`, `mlflow`, `prefect-server`,
   `backend`, `frontend` et `grafana` sont `healthy`, le worker tourne, les
-  endpoints `/healthz/` et `/_stcore/health` répondent 200 et les 4 pages
-  Streamlit se rendent dans le conteneur sans exception.
+  endpoints `/healthz/` et `/_stcore/health` répondent 200 et les 5 pages
+  Streamlit se rendent dans le conteneur sans exception. Le backend
+  conteneurisé (Torch/TorchVision CPU 2.16/0.29, Ultralytics 8.4.239,
+  OpenCV 5.1.0) a accepté un upload réel d'image du split test : `201` avec
+  2 détections `crack`, historique JSON écrit sous
+  `storage/api_predictions/` sans image persistée ; la page Nouvelle
+  prédiction du conteneur frontend a réalisé le même parcours de bout en
+  bout via `AppTest`.
 - Limites : `prefect-worker` n'a pas de healthcheck propre ; un
   avertissement de version Prefect subsiste entre le serveur (3.9.6) et le
-  worker (3.9.9+) ; le backend reste en `runserver`/`DEBUG` de développement
-  (pas de reverse proxy, HTTPS ni configuration production) ; aucun
-  entraînement GPU conteneurisé n'a été exécuté dans cette étape.
+  worker (3.9.9+) ; le backend reste en
+  `runserver`/`DEBUG` de développement (pas de reverse proxy, HTTPS ni
+  configuration production) ; aucun entraînement GPU conteneurisé n'a été
+  exécuté dans cette étape ; l'image backend embarque Torch CPU (inférence
+  CPU uniquement par défaut, pas de CUDA).

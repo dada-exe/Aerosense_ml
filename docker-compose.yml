@@ -147,12 +147,21 @@ services:
       DB_HOST: db
       DB_PORT: "5432"
       MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI}
+      AEROSENSE_ROOT: /workspace
+      PREDICTION_DEVICE: ${PREDICTION_DEVICE:-cpu}
+      PREDICTION_HISTORY_DIR: /workspace/storage/api_predictions
+      PREDICTION_MAX_FILES: ${PREDICTION_MAX_FILES:-8}
+      PREDICTION_MAX_FILE_SIZE: ${PREDICTION_MAX_FILE_SIZE:-10485760}
       PYTHONDONTWRITEBYTECODE: "1"
     ports:
       - "${BACKEND_PORT}:8000"
     volumes:
       - ./backend:/app
-      - ./data:/app/data
+      - ./ml:/workspace/ml:ro
+      - ./data:/workspace/data:ro
+      - ./runs:/workspace/runs:ro
+      - ./params.yaml:/workspace/params.yaml:ro
+      - ./storage:/workspace/storage
       - mlflow_artifacts:/mlflow/artifacts
     command: >
       sh -c "python manage.py migrate --noinput &&
@@ -183,7 +192,7 @@ services:
         condition: service_healthy
     environment:
       AEROSENSE_ROOT: /workspace
-      BACKEND_API_URL: ${BACKEND_API_URL}
+      BACKEND_API_URL: ${BACKEND_API_URL:-http://backend:8000}
       MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI}
       PREFECT_API_URL: ${PREFECT_API_URL}
       PYTHONDONTWRITEBYTECODE: "1"

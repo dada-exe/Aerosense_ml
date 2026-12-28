@@ -35,9 +35,13 @@ PAGE_SUBTITLES = {
         "Comparer les entraînements YOLO, analyser les courbes et consulter "
         "les évaluations sur split de test."
     ),
-    "Prédictions": (
-        "Parcourir les détections produites par le modèle et contrôler les "
-        "confiances par classe."
+    "Nouvelle prédiction": (
+        "Téléverser des images et visualiser les lésions détectées avec "
+        "leurs classes, scores de confiance et boîtes englobantes."
+    ),
+    "Rapports d'inférence": (
+        "Parcourir les rapports d'inférence produits sur le dataset et "
+        "contrôler les confiances par classe."
     ),
 }
 
@@ -60,8 +64,13 @@ navigation = st.navigation(
             icon=":material/query_stats:",
         ),
         st.Page(
+            APP_DIR / "app_pages" / "new_prediction.py",
+            title="Nouvelle prédiction",
+            icon=":material/upload_file:",
+        ),
+        st.Page(
             APP_DIR / "app_pages" / "predictions.py",
-            title="Prédictions",
+            title="Rapports d'inférence",
             icon=":material/photo_library:",
         ),
     ],

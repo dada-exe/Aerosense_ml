@@ -327,6 +327,22 @@ class MainCliTests(unittest.TestCase):
             services["frontend"]["environment"]["AEROSENSE_ROOT"],
             "/workspace",
         )
+        backend = services["backend"]
+        self.assertEqual(backend["environment"]["AEROSENSE_ROOT"], "/workspace")
+        self.assertEqual(
+            backend["environment"]["PREDICTION_HISTORY_DIR"],
+            "/workspace/storage/api_predictions",
+        )
+        backend_mounts = backend["volumes"]
+        for expected in (
+            "./backend:/app",
+            "./ml:/workspace/ml:ro",
+            "./data:/workspace/data:ro",
+            "./runs:/workspace/runs:ro",
+            "./params.yaml:/workspace/params.yaml:ro",
+            "./storage:/workspace/storage",
+        ):
+            self.assertIn(expected, backend_mounts)
         frontend_mounts = services["frontend"]["volumes"]
         for expected in (
             "./frontend:/app",
@@ -351,6 +367,15 @@ class MainCliTests(unittest.TestCase):
         self.assertNotIn("from turtle import st", app_source)
         self.assertTrue((ROOT / "frontend" / ".streamlit" / "config.toml").is_file())
         self.assertTrue((ROOT / "frontend" / "app_pages" / "overview.py").is_file())
+        self.assertTrue(
+            (ROOT / "frontend" / "app_pages" / "new_prediction.py").is_file()
+        )
+        backend_dockerfile = (
+            ROOT / "backend" / "Dockerfile"
+        ).read_text(encoding="utf-8")
+        self.assertIn("ultralytics", backend_dockerfile)
+        self.assertIn("torch", backend_dockerfile)
+        self.assertIn("libgl1", backend_dockerfile)
 
     def test_tests_list_and_unknown_module(self) -> None:
         code, output = _run_cli(["tests", "list"])
