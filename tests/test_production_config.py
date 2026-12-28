@@ -224,6 +224,8 @@ class ProductionDeploymentFilesTests(unittest.TestCase):
         ignore = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
         for expected in (".env", ".env.*", "!.env.example", "!.env.prod.example"):
             self.assertIn(expected, ignore)
+        self.assertNotIn("init-prefect-db.sql", ignore)
+        self.assertTrue((ROOT / "init-prefect-db.sql").is_file())
 
     def test_prod_env_example_uses_placeholders_only(self) -> None:
         example = (ROOT / ".env.prod.example").read_text(encoding="utf-8")
@@ -357,6 +359,7 @@ class ProductionDeploymentFilesTests(unittest.TestCase):
         for dep, config in proxy["depends_on"].items():
             self.assertEqual(config["condition"], "service_healthy")
         self.assertIn("healthcheck", proxy)
+        self.assertIn("127.0.0.1:2019", str(proxy["healthcheck"]["test"]))
         self.assertIn(
             "./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro",
             proxy["volumes"],
@@ -402,6 +405,13 @@ class ProductionDeploymentFilesTests(unittest.TestCase):
         dockerfile = (ROOT / "backend" / "Dockerfile").read_text(encoding="utf-8")
         self.assertIn('"gunicorn==23.0.0"', dockerfile)
         self.assertIn('"whitenoise==6.8.2"', dockerfile)
+
+    def test_prefect_database_init_uses_configured_postgres_user(self) -> None:
+        init_sql = (ROOT / "init-prefect-db.sql").read_text(encoding="utf-8")
+        self.assertIn("CREATE DATABASE prefect_db", init_sql)
+        self.assertNotIn("aerosense_user_super", init_sql)
+        self.assertNotIn("OWNER", init_sql)
+        self.assertNotIn("CHANGE_ME", init_sql)
 
 
 if __name__ == "__main__":

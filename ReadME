@@ -768,12 +768,12 @@ disponible.
 -   [ ] Tests frontend ↔ API.
 -   [ ] Tests de bout en bout du scénario de démonstration.
 -   [ ] Mesures de performance et limites matérielles.
--   [ ] Documentation d'installation Windows et Docker.
--   [ ] Documentation des datasets, licences et protocoles d'évaluation.
--   [ ] Diagrammes d'architecture et de flux de données.
--   [ ] Rapport scientifique : méthodologie, expériences, résultats,
+-   [x] Documentation d'installation Windows et Docker.
+-   [x] Documentation des datasets, licences et protocoles d'évaluation.
+-   [x] Diagrammes d'architecture et de flux de données.
+-   [x] Rapport scientifique : méthodologie, expériences, résultats,
     limites.
--   [ ] Préparer un scénario de démonstration stable.
+-   [x] Préparer un scénario de démonstration stable.
 -   [ ] Préparer les slides et la soutenance.
 
 **Livrable final :** prototype fonctionnel, reproductible, documenté et
@@ -1876,6 +1876,27 @@ docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod
   automatique, définir `SITE_ADDRESS=aerosense.example.com`,
   `PROXY_PORT=80`, `PROXY_HTTPS_PORT=443`, `ALLOWED_HOSTS` et
   `CSRF_TRUSTED_ORIGINS` (HTTPS), puis `SECURE_SSL_REDIRECT=True`.
+- `init-prefect-db.sql` crée `prefect_db` avec l'utilisateur PostgreSQL
+  configuré (`POSTGRES_USER`) au lieu d'un nom codé en dur : indispensable
+  pour que la base Prefect soit créée avec un utilisateur de production
+  différent de celui de développement.
+- Vérifié réellement sur une stack isolée (`-p aerosense_prod_test`,
+  volumes et ports dédiés, supprimée ensuite sans toucher à la stack de
+  développement) : images backend/frontend/worker construites, 9 services
+  démarrés (8 `healthy` dont le proxy, worker `Up`), migrations appliquées,
+  `gunicorn config.wsgi:application` en PID 1, `DJANGO_SETTINGS_MODULE=
+  config.settings_prod`, `DEBUG=False`, WhiteNoise actif et
+  `collectstatic` effectué. Via Caddy : `/healthz/`, `/api/models/`,
+  `/api/metrics/`, `/api/metrics/prometheus/`, `/admin/login/`,
+  `/static/admin/css/base.css`, `/` et `/_stcore/health` répondent `200` ;
+  un `/api/introuvable/` renvoie bien le 404 Django (pas Streamlit) ; les
+  en-têtes `X-Content-Type-Options: nosniff`, `Referrer-Policy` et
+  `X-Frame-Options: DENY` sont présents et `Server` est masqué. La cible
+  Prometheus `backend:8000` est `up`, le worker Prefect enregistre ses 2
+  déploiements, et MLflow/Prefect/Grafana répondent `200` sur `127.0.0.1`.
+  Deux défauts ont été corrigés pendant cet essai : propriétaire codé en dur
+  dans `init-prefect-db.sql` et healthcheck Caddy utilisant `localhost`
+  (résolu en IPv6 alors que l'API d'administration écoute sur `127.0.0.1`).
 - Audit sécurité / limites restantes : l'API `/api/*` reste sans
   authentification ni limitation de débit (les vues sont `@csrf_exempt`
   parce que le frontend appelle l'API côté serveur ; aucune API CORS
@@ -1887,4 +1908,34 @@ docker compose --env-file .env.prod -f docker-compose.yml -f docker-compose.prod
   sauvegarder les volumes `postgres_data`, `mlflow_artifacts`, `prefect_data`,
   `prometheus_data`, `grafana_data` et le dossier `storage/` avant une mise à
   jour. Le retour arrière applicatif se fait par les images/tags précédents et
-  les volumes conservés (pas de suppression automatique).
+  les volumes conservés (pas de suppression automatique). Les tests unitaires
+  dédiés couvrent les réglages de production, les rejets de secrets faibles,
+  le Compose de production, le Caddyfile et `init-prefect-db.sql`
+  (`tests/test_production_config.py`).
+
+### Documentation Phase 10 (partielle)
+
+La documentation détaillée est centralisée dans `docs/` et complète ce
+`ReadME` :
+
+- [`docs/installation.md`](docs/installation.md) : installation locale
+  Windows, stack Docker de développement (8 services), surcouche production,
+  vérifications et dépannage ;
+- [`docs/datasets_licences_protocole.md`](docs/datasets_licences_protocole.md) :
+  datasets et licences connues (CC BY 4.0 pour Aircraft Damage Detection ;
+  licences des jeux CFRP/capteurs à documenter), tables de métadonnées,
+  protocole de split sans fuite et d'évaluation sur test gelé ;
+- [`docs/architecture.md`](docs/architecture.md) : composants, responsabilités,
+  diagrammes Mermaid d'architecture et de flux de données, stockage ;
+- [`docs/scenario_demo.md`](docs/scenario_demo.md) : scénario de démonstration
+  en 10 à 15 minutes, commandes attendues, résultats de référence et replis ;
+- [`docs/rapport_scientifique.md`](docs/rapport_scientifique.md) : méthodologie,
+  données, résultats mesurés de la baseline YOLO11n, limites et perspectives ;
+- [`docs/README.md`](docs/README.md) : index de la documentation.
+
+La cohérence documentaire est vérifiée par `tests/test_documentation.py`
+(présence des documents, liens relatifs, absence de chemins absolus machine,
+diagrammes Mermaid, valeurs clés alignées sur `params.yaml` et l'artefact
+d'évaluation local). Les tests d'intégration API ↔ ML, frontend ↔ API, le
+scénario de bout en bout automatisé, les mesures de performance
+complémentaires et les slides restent à réaliser.
