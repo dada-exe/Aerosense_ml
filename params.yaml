@@ -1,4 +1,4 @@
-# Paramètres par défaut des commandes du pipeline vision AeroSense ML.
+# Paramètres par défaut des commandes des pipelines vision et capteurs AeroSense ML.
 # Chargé par main.py ; les options de ligne de commande ont toujours priorité.
 # Les chemins relatifs sont résolus depuis le dossier de ce fichier.
 schema_version: 1
@@ -49,3 +49,103 @@ review:
 build_dataset:
   version: null  # ex. v3 ; null exige --version ou --output (pas de v3 implicite)
   output: null   # chemin explicite alternatif à --version
+
+experiments:
+  tracking_dir: runs/vision/experiments
+  mlflow_tracking_uri: null  # ex. http://localhost:5000 ; null = local JSON (+ MLFLOW_TRACKING_URI env)
+  mlflow_experiment: aerosense-vision
+
+training:
+  data: data/processed/vision/aircraft_damage_detection_v2/data.yaml
+  model: yolo11n.pt
+  epochs: 100
+  imgsz: 640
+  batch: 8
+  device: "0"
+  workers: 0
+  patience: 20
+  seed: 42
+  deterministic: true
+  amp: true
+  cache: false
+  optimizer: auto
+  pretrained: true
+  plots: true
+  save: true
+  save_period: 10
+  verbose: true
+  project: runs/vision
+  name: yolo11n_baseline
+  exist_ok: false
+  resume: false
+  resume_checkpoint: null  # null => <project>/<name>/weights/last.pt si resume=true
+
+evaluation:
+  data: data/processed/vision/aircraft_damage_detection_v2/data.yaml
+  model: runs/vision/yolo11n_baseline-2/weights/best.pt
+  split: test  # split gelé à évaluer : train, val ou test
+  imgsz: 640
+  batch: 8
+  device: "0"
+  workers: 0
+  conf: 0.001
+  iou: 0.6
+  plots: true
+  save_json: false
+  output_dir: runs/vision/evaluation
+  name: yolo11n_baseline-2
+  exist_ok: false
+
+inference:
+  model: runs/vision/yolo11n_baseline-2/weights/best.pt
+  source: data/processed/vision/aircraft_damage_detection_v2/test/images
+  imgsz: 640
+  conf: 0.25
+  iou: 0.7
+  device: "0"
+  max_det: 300
+  save: true
+  save_txt: false
+  save_conf: true
+  project: runs/vision/predictions
+  name: yolo11n_baseline-2
+  exist_ok: false
+
+sensors:
+  ae_features_dir: "data/raw/sensors/Acoustic emission dataset of single-stiffener composite panels subjected to impact and run-to-failure fatigue loading/AE-Features (statistical features)"
+  ae_signals_dir: "data/raw/sensors/Acoustic emission dataset of single-stiffener composite panels subjected to impact and run-to-failure fatigue loading/AE-Signals (low-level features)"
+  shm_file: data/raw/sensors/vibration_shm/SHM_XB2.mat
+  processed_dir: data/processed/sensors
+  reports_dir: runs/sensors
+  tracking_dir: runs/sensors/experiments
+  mlflow_tracking_uri: null  # ex. http://localhost:5000 ; null = local JSON (+ MLFLOW_TRACKING_URI env)
+  mlflow_experiment: aerosense-sensors
+  split:
+    ratios:
+      train: 0.67
+      valid: 0.16
+      test: 0.17
+    seed: 42
+  baseline:
+    name: ae_phase_logreg
+    early_fraction: 0.2
+    late_fraction: 0.2
+    max_iter: 1000
+  sequence:
+    name: ae_phase_cnn1d
+    architecture: cnn1d  # cnn1d ou gru
+    sequence_length: 8
+    stride: 8
+    hidden_size: 32
+    epochs: 30
+    batch_size: 32
+    learning_rate: 0.001
+    weight_decay: 0.0001
+    feature_clip: 10.0
+    grad_clip: 1.0
+    early_stopping_patience: 5
+    seed: 42
+    device: cpu  # cpu, auto ou cuda
+  shm:
+    window_seconds: 2.0
+    overlap: 0.5

@@ -2916,7 +2916,6 @@ train,Minor-Dents-Repair_jpg.rf.ihewA6PoXOsgESTLKkjm.jpg,416,416,True,1,unique
 train,Nozzle-weld-failure-in-a-heat-exchanger-during-operation_png_jpg.rf.TYdYLaszovMX7981lHxK.jpg,416,416,True,2,unique
 train,Previousdamage_jpg.rf.cF6FiluOUwrvFZU6Eck5.jpg,416,416,True,3,unique
 train,Previousdamage_jpg.rf.o1p4O6tURwD0eSTPgnrq.jpg,416,416,True,3,unique
-train,Previousdamage_jpg.rf.RmmlZ4zrWfF6nHSstEMi.jpg,416,416,True,3,DOUBLON avec train/Previousdamage_jpg.rf.o1p4O6tURwD0eSTPgnrq.jpg
 train,quench-crack-sami1stcracked_jpg.rf.0NNoOSH5zPbm1w7Y2cg4.jpg,416,416,False,1,unique
 train,quench-crack-sami1stcracked_jpg.rf.cGNOZU5s9jyzs6JHfJvE.jpg,416,416,False,1,unique
 train,quench-crack-sami1stcracked_jpg.rf.IJQctq5X83K28wM2Ku2u.jpg,416,416,False,1,unique

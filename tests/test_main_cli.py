@@ -125,18 +125,398 @@ class MainCliTests(unittest.TestCase):
         self.assertIn("[IGNORE:heavy] audit-perceptual-duplicates", output)
         self.assertIn("[A_EXECUTER] build-split-manifest", output)
         self.assertIn("[A_EXECUTER] audit-yolo", output)
+        self.assertIn("[IGNORE:sans cible] build-dataset", output)
+        self.assertNotIn("[A_EXECUTER] build-dataset", output)
 
         code, output = _run_cli(
             ["scripts", "run-all", "--category", "pipeline", "--dry-run"]
         )
         self.assertEqual(code, 0)
         for name in cli.BUILTIN_SPECS:
-            self.assertIn(f"[A_EXECUTER] {name}", output)
+            if name == "build-dataset":
+                self.assertIn("[IGNORE:sans cible] build-dataset", output)
+                self.assertNotIn("[A_EXECUTER] build-dataset", output)
+            else:
+                self.assertIn(f"[A_EXECUTER] {name}", output)
         self.assertNotIn("audit-yolo", output)
+
+        # Une cible explicitement configurée réintègre build-dataset.
+        with tempfile.TemporaryDirectory() as tmp:
+            data = copy.deepcopy(dict(load_params(ROOT / "params.yaml").data))
+            data["build_dataset"]["output"] = str(Path(tmp) / "cible")
+            params_path = Path(tmp) / "params.yaml"
+            params_path.write_text(
+                yaml.safe_dump(data, sort_keys=False, allow_unicode=True),
+                encoding="utf-8",
+            )
+            code, output = _run_cli(
+                [
+                    "scripts",
+                    "run-all",
+                    "--category",
+                    "pipeline",
+                    "--dry-run",
+                    "--params",
+                    str(params_path),
+                ]
+            )
+            self.assertEqual(code, 0)
+            self.assertIn("[A_EXECUTER] build-dataset", output)
+            self.assertNotIn("[IGNORE:sans cible] build-dataset", output)
 
         code, output = _run_cli(["scripts", "run", "inconnu"])
         self.assertEqual(code, 2)
         self.assertIn("script inconnu", output)
+
+    def test_scripts_list_labels_and_label_filter(self) -> None:
+        code, output = _run_cli(["scripts", "list"])
+        self.assertEqual(code, 0)
+        self.assertIn("LABELS", output)
+        self.assertIn("visualisation", output)
+        self.assertIn("mlflow", _run_cli(["labels"])[1])
+
+        code, output = _run_cli(
+            ["scripts", "list", "--label", "visualisation"]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("visualize-aircraft-yolo", output)
+        self.assertNotIn("validate-annotations", output)
+
+        code, output = _run_cli(["scripts", "list", "--service", "local"])
+        self.assertEqual(code, 0)
+        self.assertIn("build-split-manifest", output)
+
+        code, output = _run_cli(["scripts", "list", "--label", "inconnu"])
+        self.assertEqual(code, 0)
+        self.assertIn("Aucun script ne correspond au filtre.", output)
+
+        code, output = _run_cli(
+            ["scripts", "run-all", "--label", "pipeline", "--dry-run"]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("[A_EXECUTER] build-split-manifest", output)
+        self.assertNotIn("audit-yolo", output)
+
+        code, output = _run_cli(
+            ["scripts", "run-all", "--label", "inconnu", "--dry-run"]
+        )
+        self.assertEqual(code, 0)
+        self.assertIn("Sélectionnés : 0 | Ignorés : 0", output)
+
+    def test_labels_catalog_and_filters(self) -> None:
+        for spec in cli.SCRIPTS:
+            self.assertTrue(spec.labels, spec.name)
+            self.assertTrue(spec.services, spec.name)
+            self.assertTrue(all(label.strip() for label in spec.labels))
+
+        commands = set(cli.COMMAND_LABELS_BY_COMMAND)
+        for name in (
+            "labels",
+            "scripts list",
+            "scripts run",
+            "scripts run-all",
+            "tests list",
+            "tests run",
+            "tests run-all",
+            "pipeline run",
+            "experiments log",
+            "experiments list",
+            "training plan",
+            "training run",
+            "models list",
+            "models current",
+            "models deploy",
+            "models rollback",
+            "metrics show",
+            "deployments register",
+            "params show",
+            "params check",
+            "sensors prepare",
+            "sensors explore",
+            "sensors baseline plan",
+            "sensors baseline run",
+            "sensors sequence plan",
+            "sensors sequence run",
+        ):
+            self.assertIn(name, commands)
+        for builtin in cli.BUILTIN_SPECS:
+            self.assertIn(builtin, commands)
+        for entry in cli.COMMAND_LABELS:
+            self.assertTrue(entry.labels, entry.command)
+            self.assertTrue(entry.services, entry.command)
+            self.assertTrue(entry.purpose.strip(), entry.command)
+
+        training_run = cli.COMMAND_LABELS_BY_COMMAND["training run"]
+        for service in ("local", "mlflow", "prefect-server", "prefect-worker"):
+            self.assertIn(service, training_run.services)
+        experiments_log = cli.COMMAND_LABELS_BY_COMMAND["experiments log"]
+        self.assertIn("mlflow", experiments_log.services)
+
+        code, output = _run_cli(["labels"])
+        self.assertEqual(code, 0)
+        self.assertIn("python main.py experiments log", output)
+        self.assertIn("python main.py training run", output)
+        self.assertIn("python main.py models deploy", output)
+        self.assertIn("python main.py metrics show", output)
+        self.assertIn("python main.py deployments register", output)
+        self.assertIn("SERVICES", output)
+        self.assertIn("UTILISATION", output)
+
+        code, output = _run_cli(["labels", "--service", "mlflow"])
+        self.assertEqual(code, 0)
+        self.assertIn("python main.py experiments log", output)
+        self.assertIn("python main.py training run", output)
+        self.assertNotIn("python main.py params show", output)
+
+        code, output = _run_cli(["labels", "--label", "entrainement"])
+        self.assertEqual(code, 0)
+        self.assertIn("python main.py training plan", output)
+        self.assertIn("python main.py training run", output)
+        self.assertNotIn("python main.py experiments log", output)
+
+        code, output = _run_cli(["labels", "--label", "inconnu"])
+        self.assertEqual(code, 0)
+        self.assertIn("Aucune commande ne correspond au filtre.", output)
+
+    def test_docker_compose_services_have_aerosense_labels(self) -> None:
+        compose = yaml.safe_load(
+            (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        )
+        services = compose["services"]
+        for name in (
+            "db",
+            "mlflow",
+            "prefect-server",
+            "prefect-worker",
+            "backend",
+            "frontend",
+            "prometheus",
+            "grafana",
+        ):
+            labels = services[name].get("labels") or {}
+            self.assertIn("aerosense.purpose", labels, name)
+            self.assertIn("aerosense.labels", labels, name)
+            self.assertIn("aerosense.commands", labels, name)
+        self.assertIn(
+            "mlflow", services["mlflow"]["labels"]["aerosense.labels"]
+        )
+        self.assertIn(
+            "prefect",
+            services["prefect-worker"]["labels"]["aerosense.labels"],
+        )
+
+    def test_docker_compose_orders_startup_with_healthchecks(self) -> None:
+        compose = yaml.safe_load(
+            (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
+        )
+        services = compose["services"]
+
+        for name, service in services.items():
+            depends_on = service.get("depends_on") or {}
+            for dependency, options in depends_on.items():
+                self.assertEqual(
+                    options.get("condition"),
+                    "service_healthy",
+                    f"{name} -> {dependency}",
+                )
+                self.assertIn(
+                    "healthcheck",
+                    services[dependency],
+                    f"{dependency} doit exposer un healthcheck",
+                )
+
+        self.assertEqual(
+            set(services["frontend"]["depends_on"]),
+            {"backend", "mlflow", "prefect-server"},
+        )
+        self.assertEqual(
+            set(services["backend"]["depends_on"]), {"db", "mlflow"}
+        )
+        self.assertEqual(
+            set(services["prefect-worker"]["depends_on"]),
+            {"backend", "mlflow", "prefect-server"},
+        )
+        self.assertEqual(
+            services["backend"]["environment"]["DB_HOST"], "db"
+        )
+        self.assertEqual(
+            services["frontend"]["environment"]["AEROSENSE_ROOT"],
+            "/workspace",
+        )
+        backend = services["backend"]
+        self.assertEqual(backend["environment"]["AEROSENSE_ROOT"], "/workspace")
+        self.assertEqual(
+            backend["environment"]["PREDICTION_HISTORY_DIR"],
+            "/workspace/storage/api_predictions",
+        )
+        self.assertEqual(
+            backend["environment"]["MODEL_REGISTRY_DIR"],
+            "${MODEL_REGISTRY_DIR:-/workspace/storage/model_registry}",
+        )
+        self.assertEqual(
+            backend["environment"]["TASK_METRICS_DIR"],
+            "${TASK_METRICS_DIR:-/workspace/storage/observability}",
+        )
+        backend_mounts = backend["volumes"]
+        for expected in (
+            "./backend:/app",
+            "./ml:/workspace/ml:ro",
+            "./data:/workspace/data:ro",
+            "./runs:/workspace/runs:ro",
+            "./params.yaml:/workspace/params.yaml:ro",
+            "./storage:/workspace/storage",
+        ):
+            self.assertIn(expected, backend_mounts)
+        frontend_mounts = services["frontend"]["volumes"]
+        for expected in (
+            "./frontend:/app",
+            "./data:/workspace/data:ro",
+            "./runs:/workspace/runs:ro",
+            "./params.yaml:/workspace/params.yaml:ro",
+        ):
+            self.assertIn(expected, frontend_mounts)
+        worker_mounts = services["prefect-worker"]["volumes"]
+        for expected in (
+            "./ml:/app/ml",
+            "./data:/app/data",
+            "./runs:/app/runs",
+            "./aerosence_workspace:/app/aerosence_workspace:ro",
+            "./params.yaml:/app/params.yaml:ro",
+            "./main.py:/app/main.py:ro",
+        ):
+            self.assertIn(expected, worker_mounts)
+
+        self.assertEqual(
+            services["prefect-server"]["image"],
+            "prefecthq/prefect:3.9.9-python3.11",
+        )
+        worker = services["prefect-worker"]
+        self.assertEqual(worker["working_dir"], "/app")
+        self.assertEqual(worker["environment"]["PYTHONPATH"], "/app")
+        worker_command = str(worker["command"])
+        self.assertIn(
+            "python main.py deployments register --work-pool default-agent-pool",
+            worker_command,
+        )
+        self.assertLess(
+            worker_command.index("deployments register"),
+            worker_command.index("prefect worker start"),
+        )
+        self.assertIn(
+            "deployments register --work-pool default-agent-pool &&",
+            worker_command,
+        )
+        prefect_dockerfile = (
+            ROOT / "ml" / "Dockerfile"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"prefect==3.9.9"', prefect_dockerfile)
+        self.assertIn('"mlflow==2.17.0"', prefect_dockerfile)
+
+        app_source = (ROOT / "frontend" / "app.py").read_text(encoding="utf-8")
+        self.assertIn("import streamlit as st", app_source)
+        self.assertNotIn("from turtle import st", app_source)
+        self.assertTrue((ROOT / "frontend" / ".streamlit" / "config.toml").is_file())
+        self.assertTrue((ROOT / "frontend" / "app_pages" / "overview.py").is_file())
+        self.assertTrue(
+            (ROOT / "frontend" / "app_pages" / "new_prediction.py").is_file()
+        )
+        backend_dockerfile = (
+            ROOT / "backend" / "Dockerfile"
+        ).read_text(encoding="utf-8")
+        self.assertIn("ultralytics", backend_dockerfile)
+        self.assertIn("torch", backend_dockerfile)
+        self.assertIn("libgl1", backend_dockerfile)
+
+        self.assertEqual(
+            set(services["prometheus"]["depends_on"]), {"backend"}
+        )
+        self.assertEqual(
+            set(services["grafana"]["depends_on"]), {"prometheus"}
+        )
+        prometheus = services["prometheus"]
+        self.assertTrue(
+            prometheus["image"].startswith("prom/prometheus:"),
+            prometheus["image"],
+        )
+        self.assertIn(
+            "./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro",
+            prometheus["volumes"],
+        )
+        self.assertIn("prometheus_data", compose["volumes"])
+        self.assertIn(
+            "./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro",
+            services["grafana"]["volumes"],
+        )
+        prometheus_config = yaml.safe_load(
+            (
+                ROOT / "monitoring" / "prometheus" / "prometheus.yml"
+            ).read_text(encoding="utf-8")
+        )
+        scrape = prometheus_config["scrape_configs"][0]
+        self.assertEqual(scrape["job_name"], "aerosense-backend")
+        self.assertEqual(
+            scrape["metrics_path"], "/api/metrics/prometheus/"
+        )
+        self.assertEqual(
+            scrape["static_configs"][0]["targets"], ["backend:8000"]
+        )
+        datasource = yaml.safe_load(
+            (
+                ROOT
+                / "monitoring"
+                / "grafana"
+                / "provisioning"
+                / "datasources"
+                / "prometheus.yml"
+            ).read_text(encoding="utf-8")
+        )["datasources"][0]
+        self.assertEqual(datasource["uid"], "aerosense-prometheus")
+        self.assertEqual(datasource["url"], "http://prometheus:9090")
+        self.assertTrue(datasource["isDefault"])
+        dashboards_provider = yaml.safe_load(
+            (
+                ROOT
+                / "monitoring"
+                / "grafana"
+                / "provisioning"
+                / "dashboards"
+                / "dashboards.yml"
+            ).read_text(encoding="utf-8")
+        )["providers"][0]
+        self.assertEqual(
+            dashboards_provider["options"]["path"],
+            "/etc/grafana/provisioning/dashboards",
+        )
+        dashboard = json.loads(
+            (
+                ROOT
+                / "monitoring"
+                / "grafana"
+                / "provisioning"
+                / "dashboards"
+                / "aerosense-observability.json"
+            ).read_text(encoding="utf-8")
+        )
+        self.assertEqual(dashboard["uid"], "aerosense-observability")
+        dashboard_text = json.dumps(dashboard)
+        for metric in (
+            "aerosense_tasks_records",
+            "aerosense_task_runs",
+            "aerosense_task_duration_milliseconds",
+            "aerosense_predictions_detections",
+            "aerosense_prediction_class_detections",
+            "aerosense_model_active_info",
+        ):
+            self.assertIn(metric, dashboard_text)
+        for panel in dashboard["panels"]:
+            if panel.get("datasource"):
+                self.assertEqual(
+                    panel["datasource"]["uid"], "aerosense-prometheus"
+                )
+        self.assertIn(
+            "PROMETHEUS_PORT=9090",
+            (ROOT / ".env.example").read_text(encoding="utf-8"),
+        )
 
     def test_tests_list_and_unknown_module(self) -> None:
         code, output = _run_cli(["tests", "list"])

@@ -10,22 +10,39 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {'1', 'true', 'yes', 'on'}
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-w4=9*-as_mjp8rr)+qzmx$)1(xyz&v&y0k#@*ff2gbbitzr)bw'
+SECRET_KEY = os.environ.get(
+    'SECRET_KEY', 'django-insecure-dev-only-change-me'
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = _env_bool('DEBUG', True)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        'ALLOWED_HOSTS',
+        'localhost,127.0.0.1,[::1],backend,testserver',
+    ).split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -37,6 +54,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'aerosense_api',
 ]
 
 MIDDLEWARE = [
@@ -72,12 +90,24 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+if os.environ.get('DB_HOST'):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.environ.get('DB_NAME', 'aerosense_db'),
+            'USER': os.environ.get('DB_USER', 'aerosense_user_super'),
+            'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+            'HOST': os.environ['DB_HOST'],
+            'PORT': os.environ.get('DB_PORT', '5432'),
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 # Password validation
@@ -115,3 +145,38 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+
+# API de prédiction par upload d'images (voir aerosense_api)
+def _env_int(name: str, default: int) -> int:
+    try:
+        return int(os.environ.get(name, default))
+    except (TypeError, ValueError):
+        return default
+
+
+AEROSENSE_ROOT = str(
+    Path(
+        os.environ.get('AEROSENSE_ROOT') or BASE_DIR.parent
+    ).expanduser().resolve()
+)
+PREDICTION_DEVICE = os.environ.get('PREDICTION_DEVICE', 'cpu') or 'cpu'
+# Dossier du registre local des modèles déployés ; vide => résolu sous
+# AEROSENSE_ROOT/storage/model_registry par le service.
+MODEL_REGISTRY_DIR = os.environ.get('MODEL_REGISTRY_DIR', '') or ''
+# Dossier des métriques locales des tâches ; vide => résolu sous
+# AEROSENSE_ROOT/storage/observability par le service.
+TASK_METRICS_DIR = os.environ.get('TASK_METRICS_DIR', '') or ''
+PREDICTION_HISTORY_DIR = str(
+    Path(
+        os.environ.get('PREDICTION_HISTORY_DIR')
+        or (Path(AEROSENSE_ROOT) / 'storage' / 'api_predictions')
+    ).expanduser().resolve()
+)
+PREDICTION_MAX_FILES = _env_int('PREDICTION_MAX_FILES', 8)
+PREDICTION_MAX_FILE_SIZE = _env_int(
+    'PREDICTION_MAX_FILE_SIZE', 10 * 1024 * 1024
+)
+# Les images peuvent dépasser la limite mémoire par défaut de Django.
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+DATA_UPLOAD_MAX_MEMORY_SIZE = 64 * 1024 * 1024

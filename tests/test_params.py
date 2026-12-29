@@ -113,6 +113,140 @@ class ParamsTests(unittest.TestCase):
         self.assertIs(params.value("review.create_correction_log"), True)
         self.assertIsNone(params.value("build_dataset.version"))
         self.assertIsNone(params.value("build_dataset.output"))
+        self.assertEqual(
+            params.path("experiments.tracking_dir"),
+            (ROOT / "runs/vision/experiments").resolve(),
+        )
+        self.assertIsNone(params.value("experiments.mlflow_tracking_uri"))
+        self.assertEqual(
+            params.value("experiments.mlflow_experiment"),
+            "aerosense-vision",
+        )
+        self.assertEqual(
+            params.path("training.data"),
+            (
+                ROOT
+                / "data/processed/vision/aircraft_damage_detection_v2/data.yaml"
+            ).resolve(),
+        )
+        self.assertEqual(
+            params.path("training.project"),
+            (ROOT / "runs/vision").resolve(),
+        )
+        self.assertIsNone(params.path("training.resume_checkpoint"))
+        self.assertEqual(params.value("training.model"), "yolo11n.pt")
+        self.assertEqual(params.value("training.epochs"), 100)
+        self.assertEqual(params.value("training.imgsz"), 640)
+        self.assertEqual(params.value("training.batch"), 8)
+        self.assertEqual(params.value("training.device"), "0")
+        self.assertEqual(params.value("training.workers"), 0)
+        self.assertEqual(params.value("training.patience"), 20)
+        self.assertEqual(params.value("training.seed"), 42)
+        self.assertIs(params.value("training.deterministic"), True)
+        self.assertIs(params.value("training.amp"), True)
+        self.assertIs(params.value("training.cache"), False)
+        self.assertEqual(params.value("training.optimizer"), "auto")
+        self.assertIs(params.value("training.pretrained"), True)
+        self.assertIs(params.value("training.plots"), True)
+        self.assertIs(params.value("training.save"), True)
+        self.assertEqual(params.value("training.save_period"), 10)
+        self.assertIs(params.value("training.verbose"), True)
+        self.assertEqual(params.value("training.name"), "yolo11n_baseline")
+        self.assertIs(params.value("training.exist_ok"), False)
+        self.assertIs(params.value("training.resume"), False)
+
+        self.assertEqual(
+            params.path("evaluation.data"),
+            (
+                ROOT
+                / "data/processed/vision/aircraft_damage_detection_v2/data.yaml"
+            ).resolve(),
+        )
+        self.assertEqual(
+            params.path("evaluation.model"),
+            (ROOT / "runs/vision/yolo11n_baseline-2/weights/best.pt").resolve(),
+        )
+        self.assertEqual(
+            params.path("evaluation.output_dir"),
+            (ROOT / "runs/vision/evaluation").resolve(),
+        )
+        self.assertEqual(params.value("evaluation.split"), "test")
+        self.assertEqual(params.value("evaluation.imgsz"), 640)
+        self.assertEqual(params.value("evaluation.batch"), 8)
+        self.assertEqual(params.value("evaluation.conf"), 0.001)
+        self.assertEqual(params.value("evaluation.iou"), 0.6)
+        self.assertEqual(params.value("evaluation.name"), "yolo11n_baseline-2")
+        self.assertIs(params.value("evaluation.exist_ok"), False)
+        self.assertEqual(
+            params.path("inference.model"),
+            (ROOT / "runs/vision/yolo11n_baseline-2/weights/best.pt").resolve(),
+        )
+        self.assertEqual(
+            params.path("inference.source"),
+            (
+                ROOT
+                / "data/processed/vision/aircraft_damage_detection_v2/test/images"
+            ).resolve(),
+        )
+        self.assertEqual(
+            params.path("inference.project"),
+            (ROOT / "runs/vision/predictions").resolve(),
+        )
+        self.assertEqual(params.value("inference.conf"), 0.25)
+        self.assertEqual(params.value("inference.iou"), 0.7)
+        self.assertEqual(params.value("inference.max_det"), 300)
+        self.assertIs(params.value("inference.save"), True)
+        self.assertIs(params.value("inference.save_txt"), False)
+        self.assertIs(params.value("inference.save_conf"), True)
+
+        self.assertEqual(
+            params.path("sensors.ae_features_dir"),
+            (
+                ROOT
+                / "data/raw/sensors/Acoustic emission dataset of single-stiffener "
+                "composite panels subjected to impact and run-to-failure fatigue "
+                "loading/AE-Features (statistical features)"
+            ).resolve(),
+        )
+        self.assertEqual(
+            params.path("sensors.shm_file"),
+            (ROOT / "data/raw/sensors/vibration_shm/SHM_XB2.mat").resolve(),
+        )
+        self.assertEqual(
+            params.path("sensors.processed_dir"),
+            (ROOT / "data/processed/sensors").resolve(),
+        )
+        self.assertEqual(
+            params.value("sensors.split.ratios"),
+            {"train": 0.67, "valid": 0.16, "test": 0.17},
+        )
+        self.assertEqual(params.value("sensors.split.seed"), 42)
+        self.assertEqual(params.value("sensors.baseline.name"), "ae_phase_logreg")
+        self.assertEqual(params.value("sensors.baseline.early_fraction"), 0.2)
+        self.assertEqual(params.value("sensors.baseline.late_fraction"), 0.2)
+        self.assertEqual(params.value("sensors.baseline.max_iter"), 1000)
+        self.assertEqual(params.value("sensors.sequence.name"), "ae_phase_cnn1d")
+        self.assertEqual(params.value("sensors.sequence.architecture"), "cnn1d")
+        self.assertEqual(params.value("sensors.sequence.sequence_length"), 8)
+        self.assertEqual(params.value("sensors.sequence.stride"), 8)
+        self.assertEqual(params.value("sensors.sequence.hidden_size"), 32)
+        self.assertEqual(params.value("sensors.sequence.epochs"), 30)
+        self.assertEqual(params.value("sensors.sequence.batch_size"), 32)
+        self.assertEqual(params.value("sensors.sequence.learning_rate"), 0.001)
+        self.assertEqual(params.value("sensors.sequence.weight_decay"), 0.0001)
+        self.assertEqual(params.value("sensors.sequence.feature_clip"), 10.0)
+        self.assertEqual(params.value("sensors.sequence.grad_clip"), 1.0)
+        self.assertEqual(
+            params.value("sensors.sequence.early_stopping_patience"), 5
+        )
+        self.assertEqual(params.value("sensors.sequence.seed"), 42)
+        self.assertEqual(params.value("sensors.sequence.device"), "cpu")
+        self.assertEqual(params.value("sensors.shm.window_seconds"), 2.0)
+        self.assertEqual(params.value("sensors.shm.overlap"), 0.5)
+        self.assertIsNone(params.value("sensors.mlflow_tracking_uri"))
+        self.assertEqual(
+            params.value("sensors.mlflow_experiment"), "aerosense-sensors"
+        )
 
         effective = params.effective_data()
         self.assertEqual(
@@ -121,6 +255,52 @@ class ParamsTests(unittest.TestCase):
         )
         self.assertIsNone(effective["paths"]["summary"])
         self.assertIsNone(effective["build_dataset"]["output"])
+        self.assertEqual(
+            effective["experiments"]["tracking_dir"],
+            params.path("experiments.tracking_dir").as_posix(),
+        )
+        self.assertEqual(
+            effective["training"]["data"],
+            params.path("training.data").as_posix(),
+        )
+        self.assertEqual(
+            effective["training"]["project"],
+            params.path("training.project").as_posix(),
+        )
+        self.assertIsNone(effective["training"]["resume_checkpoint"])
+        self.assertEqual(
+            effective["evaluation"]["data"],
+            params.path("evaluation.data").as_posix(),
+        )
+        self.assertEqual(
+            effective["evaluation"]["model"],
+            params.path("evaluation.model").as_posix(),
+        )
+        self.assertEqual(
+            effective["evaluation"]["output_dir"],
+            params.path("evaluation.output_dir").as_posix(),
+        )
+        self.assertEqual(
+            effective["inference"]["model"],
+            params.path("inference.model").as_posix(),
+        )
+        self.assertEqual(
+            effective["inference"]["source"],
+            params.path("inference.source").as_posix(),
+        )
+        self.assertEqual(
+            effective["inference"]["project"],
+            params.path("inference.project").as_posix(),
+        )
+        self.assertEqual(
+            effective["sensors"]["processed_dir"],
+            params.path("sensors.processed_dir").as_posix(),
+        )
+        self.assertEqual(
+            effective["sensors"]["ae_features_dir"],
+            params.path("sensors.ae_features_dir").as_posix(),
+        )
+        self.assertIsNone(effective["sensors"]["mlflow_tracking_uri"])
         rendered = format_params(params)
         self.assertIn("paths:", rendered)
         self.assertIn("split:", rendered)
@@ -145,6 +325,17 @@ class ParamsTests(unittest.TestCase):
             data["paths"]["audit_reports"] = "out/audit"
             data["paths"]["review_reports"] = "out/review"
             data["build_dataset"]["output"] = "out/custom_v3"
+            data["experiments"]["tracking_dir"] = "runs/tracking"
+            data["training"]["data"] = "data/ds/data.yaml"
+            data["training"]["project"] = "out/runs"
+            data["training"]["resume"] = True
+            data["training"]["resume_checkpoint"] = "out/checkpoints/last.pt"
+            data["evaluation"]["data"] = "data/eval/data.yaml"
+            data["evaluation"]["model"] = "out/models/best.pt"
+            data["evaluation"]["output_dir"] = "out/eval"
+            data["inference"]["model"] = "out/models/best.pt"
+            data["inference"]["source"] = "data/images"
+            data["inference"]["project"] = "out/predictions"
             params_path = _write_yaml(config_dir / "params.yaml", data)
 
             params = load_params(params_path)
@@ -171,6 +362,42 @@ class ParamsTests(unittest.TestCase):
             self.assertEqual(
                 params.effective_data()["build_dataset"]["output"],
                 (config_dir / "out/custom_v3").resolve().as_posix(),
+            )
+            self.assertEqual(
+                params.path("experiments.tracking_dir"),
+                (config_dir / "runs/tracking").resolve(),
+            )
+            self.assertEqual(
+                params.effective_data()["experiments"]["tracking_dir"],
+                (config_dir / "runs/tracking").resolve().as_posix(),
+            )
+            self.assertEqual(
+                params.path("training.data"),
+                (config_dir / "data/ds/data.yaml").resolve(),
+            )
+            self.assertEqual(
+                params.path("training.project"),
+                (config_dir / "out/runs").resolve(),
+            )
+            self.assertEqual(
+                params.path("training.resume_checkpoint"),
+                (config_dir / "out/checkpoints/last.pt").resolve(),
+            )
+            self.assertEqual(
+                params.path("evaluation.data"),
+                (config_dir / "data/eval/data.yaml").resolve(),
+            )
+            self.assertEqual(
+                params.path("evaluation.model"),
+                (config_dir / "out/models/best.pt").resolve(),
+            )
+            self.assertEqual(
+                params.path("evaluation.output_dir"),
+                (config_dir / "out/eval").resolve(),
+            )
+            self.assertEqual(
+                params.effective_data()["inference"]["project"],
+                (config_dir / "out/predictions").resolve().as_posix(),
             )
 
             # Un chemin absolu reste inchangé.
@@ -281,6 +508,274 @@ class ParamsTests(unittest.TestCase):
         data["build_dataset"]["version"] = "v3"
         data["build_dataset"]["output"] = "un/dossier"
         cases.append(("version et output", data))
+
+        data = _base_data()
+        data["experiments"]["tracking_dir"] = None
+        cases.append(("tracking_dir null", data))
+
+        data = _base_data()
+        data["experiments"]["mlflow_tracking_uri"] = "   "
+        cases.append(("uri mlflow vide", data))
+
+        data = _base_data()
+        data["experiments"]["mlflow_experiment"] = ""
+        cases.append(("expérience mlflow vide", data))
+
+        data = _base_data()
+        data["experiments"]["inconnu"] = "x"
+        cases.append(("clé experiments inconnue", data))
+
+        data = _base_data()
+        data["training"]["inconnu"] = "x"
+        cases.append(("clé training inconnue", data))
+
+        data = _base_data()
+        del data["training"]
+        cases.append(("section training absente", data))
+
+        data = _base_data()
+        data["training"]["data"] = None
+        cases.append(("training.data null", data))
+
+        data = _base_data()
+        data["training"]["model"] = "  "
+        cases.append(("training.model vide", data))
+
+        data = _base_data()
+        data["training"]["epochs"] = 0
+        cases.append(("training.epochs nul", data))
+
+        data = _base_data()
+        data["training"]["epochs"] = "100"
+        cases.append(("training.epochs texte", data))
+
+        data = _base_data()
+        data["training"]["imgsz"] = 31
+        cases.append(("training.imgsz trop petit", data))
+
+        data = _base_data()
+        data["training"]["batch"] = 0
+        cases.append(("training.batch nul", data))
+
+        data = _base_data()
+        data["training"]["workers"] = -1
+        cases.append(("training.workers négatif", data))
+
+        data = _base_data()
+        data["training"]["patience"] = -1
+        cases.append(("training.patience négatif", data))
+
+        data = _base_data()
+        data["training"]["save_period"] = -2
+        cases.append(("training.save_period invalide", data))
+
+        data = _base_data()
+        data["training"]["seed"] = 42.5
+        cases.append(("training.seed flottant", data))
+
+        data = _base_data()
+        data["training"]["device"] = True
+        cases.append(("training.device booléen", data))
+
+        data = _base_data()
+        data["training"]["device"] = -2
+        cases.append(("training.device invalide", data))
+
+        data = _base_data()
+        data["training"]["optimizer"] = ""
+        cases.append(("training.optimizer vide", data))
+
+        data = _base_data()
+        data["training"]["name"] = "../evasion"
+        cases.append(("training.name chemin", data))
+
+        data = _base_data()
+        data["training"]["deterministic"] = "oui"
+        cases.append(("training.deterministic non booléen", data))
+
+        data = _base_data()
+        data["training"]["resume_checkpoint"] = "last.pt"
+        cases.append(("checkpoint sans resume", data))
+
+        data = _base_data()
+        data["training"]["resume"] = True
+        data["training"]["resume_checkpoint"] = 123
+        cases.append(("checkpoint non texte", data))
+
+        data = _base_data()
+        data["evaluation"]["inconnu"] = "x"
+        cases.append(("clé evaluation inconnue", data))
+
+        data = _base_data()
+        del data["evaluation"]
+        cases.append(("section evaluation absente", data))
+
+        data = _base_data()
+        data["evaluation"]["model"] = None
+        cases.append(("evaluation.model null", data))
+
+        data = _base_data()
+        data["evaluation"]["split"] = "validation"
+        cases.append(("evaluation.split invalide", data))
+
+        data = _base_data()
+        data["evaluation"]["imgsz"] = 16
+        cases.append(("evaluation.imgsz trop petit", data))
+
+        data = _base_data()
+        data["evaluation"]["batch"] = 0
+        cases.append(("evaluation.batch nul", data))
+
+        data = _base_data()
+        data["evaluation"]["conf"] = 1.2
+        cases.append(("evaluation.conf hors bornes", data))
+
+        data = _base_data()
+        data["evaluation"]["iou"] = 0
+        cases.append(("evaluation.iou nul", data))
+
+        data = _base_data()
+        data["evaluation"]["name"] = "../fuite"
+        cases.append(("evaluation.name chemin", data))
+
+        data = _base_data()
+        data["evaluation"]["plots"] = "oui"
+        cases.append(("evaluation.plots non booléen", data))
+
+        data = _base_data()
+        data["inference"]["inconnu"] = "x"
+        cases.append(("clé inference inconnue", data))
+
+        data = _base_data()
+        del data["inference"]
+        cases.append(("section inference absente", data))
+
+        data = _base_data()
+        data["inference"]["source"] = ""
+        cases.append(("inference.source vide", data))
+
+        data = _base_data()
+        data["inference"]["max_det"] = 0
+        cases.append(("inference.max_det nul", data))
+
+        data = _base_data()
+        data["inference"]["conf"] = -0.1
+        cases.append(("inference.conf négatif", data))
+
+        data = _base_data()
+        data["inference"]["iou"] = 1.5
+        cases.append(("inference.iou hors bornes", data))
+
+        data = _base_data()
+        data["inference"]["device"] = True
+        cases.append(("inference.device booléen", data))
+
+        data = _base_data()
+        data["inference"]["name"] = "a/b"
+        cases.append(("inference.name chemin", data))
+
+        data = _base_data()
+        data["inference"]["save"] = "oui"
+        cases.append(("inference.save non booléen", data))
+
+        data = _base_data()
+        data["sensors"]["inconnu"] = "x"
+        cases.append(("clé sensors inconnue", data))
+
+        data = _base_data()
+        del data["sensors"]["processed_dir"]
+        cases.append(("chemin sensors obligatoire absent", data))
+
+        data = _base_data()
+        data["sensors"]["mlflow_tracking_uri"] = ""
+        cases.append(("sensors.mlflow_tracking_uri vide", data))
+
+        data = _base_data()
+        data["sensors"]["mlflow_experiment"] = "  "
+        cases.append(("sensors.mlflow_experiment vide", data))
+
+        data = _base_data()
+        data["sensors"]["baseline"]["name"] = "a/b"
+        cases.append(("sensors.baseline.name chemin", data))
+
+        data = _base_data()
+        data["sensors"]["baseline"]["early_fraction"] = 0.0
+        cases.append(("sensors.baseline.early_fraction nul", data))
+
+        data = _base_data()
+        data["sensors"]["baseline"]["late_fraction"] = 0.6
+        cases.append(("sensors.baseline.late_fraction trop grand", data))
+
+        data = _base_data()
+        data["sensors"]["baseline"]["early_fraction"] = 0.5
+        data["sensors"]["baseline"]["late_fraction"] = 0.5
+        cases.append(("sensors.baseline fractions recouvrantes", data))
+
+        data = _base_data()
+        data["sensors"]["baseline"]["max_iter"] = 0
+        cases.append(("sensors.baseline.max_iter nul", data))
+
+        data = _base_data()
+        data["sensors"]["shm"]["window_seconds"] = 0
+        cases.append(("sensors.shm.window_seconds nul", data))
+
+        data = _base_data()
+        data["sensors"]["shm"]["overlap"] = 1.0
+        cases.append(("sensors.shm.overlap hors bornes", data))
+
+        data = _base_data()
+        data["sensors"]["split"]["ratios"] = {"train": 0.7, "valid": 0.2}
+        cases.append(("sensors.split.ratios incomplets", data))
+
+        data = _base_data()
+        data["sensors"]["split"]["seed"] = True
+        cases.append(("sensors.split.seed booléen", data))
+
+        data = _base_data()
+        del data["sensors"]["sequence"]["architecture"]
+        cases.append(("sensors.sequence.architecture absent", data))
+
+        data = _base_data()
+        data["sensors"]["sequence"]["architecture"] = "lstm"
+        cases.append(("sensors.sequence.architecture inconnue", data))
+
+        data = _base_data()
+        data["sensors"]["sequence"]["name"] = "../fuite"
+        cases.append(("sensors.sequence.name chemin", data))
+
+        for key, invalid in (
+            ("sequence_length", 1),
+            ("stride", 0),
+            ("hidden_size", 0),
+            ("epochs", 0),
+            ("batch_size", 0),
+            ("early_stopping_patience", 0),
+        ):
+            data = _base_data()
+            data["sensors"]["sequence"][key] = invalid
+            cases.append((f"sensors.sequence.{key} invalide", data))
+
+        for key, invalid in (
+            ("learning_rate", 0),
+            ("weight_decay", -0.1),
+            ("feature_clip", 0),
+            ("grad_clip", 0),
+        ):
+            data = _base_data()
+            data["sensors"]["sequence"][key] = invalid
+            cases.append((f"sensors.sequence.{key} invalide", data))
+
+        data = _base_data()
+        data["sensors"]["sequence"]["seed"] = True
+        cases.append(("sensors.sequence.seed booléen", data))
+
+        data = _base_data()
+        data["sensors"]["sequence"]["device"] = "tpu"
+        cases.append(("sensors.sequence.device inconnu", data))
+
+        data = _base_data()
+        data["sensors"]["sequence"]["clip_value"] = 10.0
+        cases.append(("sensors.sequence.clip_value obsolète", data))
 
         for label, payload in cases:
             with self.subTest(label=label):

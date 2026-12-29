@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="44" viewBox="0 0 248 44" fill="none" role="img" aria-label="AeroSense ML">
+  <defs>
+    <linearGradient id="mark" x1="2" y1="2" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0EA5E9"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="40" height="40" rx="11" fill="url(#mark)"/>
+  <path d="M11 29.5L31.5 12.5L25.5 31L21 23.8L11 29.5Z" fill="white" opacity="0.95"/>
+  <path d="M21 23.8L31.5 12.5" stroke="#BAE6FD" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="31.5" cy="12.5" r="2.2" fill="#BAE6FD"/>
+  <text x="52" y="30" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.3" fill="#1D4ED8">AeroSense</text>
+  <text x="177" y="30" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.2" fill="#0EA5E9">ML</text>
+</svg>
