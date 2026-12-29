@@ -527,6 +527,7 @@ def _log_to_mlflow(
     metrics: Mapping[str, float],
     artifacts: list[dict[str, Any]],
     run_dir: Path,
+    artifact_root: str = "yolo_run",
 ) -> str | None:
     module.set_tracking_uri(tracking_uri)
     if not existing_run_id:
@@ -547,7 +548,7 @@ def _log_to_mlflow(
             relative = Path(str(artifact["path"]))
             parent = relative.parent.as_posix()
             artifact_path = (
-                "yolo_run" if parent == "." else f"yolo_run/{parent}"
+                artifact_root if parent == "." else f"{artifact_root}/{parent}"
             )
             module.log_artifact(
                 str(run_dir / relative),
@@ -700,6 +701,298 @@ def log_experiment(
             "effective": params.effective_data(),
         },
         "dataset": dataset_state,
+        "git": git_state,
+        "mlflow": mlflow_state,
+    }
+    _write_record(record_path, record)
+    return record
+
+
+def _sensor_mlflow_metrics(report: Mapping[str, Any]) -> dict[str, float]:
+    flattened: dict[str, float] = {}
+    metrics = report.get("metrics")
+    if not isinstance(metrics, Mapping):
+        return flattened
+    for split in ("train", "valid", "test"):
+        block = metrics.get(split)
+        if not isinstance(block, Mapping):
+            continue
+        for field in (
+            "accuracy",
+            "balanced_accuracy",
+            "f1_late",
+            "roc_auc",
+            "majority_baseline_accuracy",
+        ):
+            value = block.get(field)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                number = float(value)
+                if math.isfinite(number):
+                    flattened[f"{split}_{field}"] = number
+    return flattened
+
+
+def _sensor_mlflow_params(report: Mapping[str, Any]) -> dict[str, Any]:
+    params: dict[str, Any] = {}
+    task = report.get("task")
+    if task:
+        params["task"] = str(task)
+    name = report.get("name")
+    if name:
+        if task == "phase_sequence_classification":
+            params["sequence_name"] = str(name)
+        else:
+            params["baseline_name"] = str(name)
+    config = report.get("config")
+    if isinstance(config, Mapping):
+        for key in (
+            "early_fraction",
+            "late_fraction",
+            "seed",
+            "split_seed",
+            "max_iter",
+            "architecture",
+            "sequence_length",
+            "stride",
+            "hidden_size",
+            "epochs",
+            "batch_size",
+            "learning_rate",
+            "weight_decay",
+            "feature_clip",
+            "grad_clip",
+            "early_stopping_patience",
+            "device",
+        ):
+            value = config.get(key)
+            if isinstance(value, (int, float, str, bool)):
+                params[key] = value
+        ratios = config.get("ratios")
+        if isinstance(ratios, Mapping):
+            for split in ("train", "valid", "test"):
+                value = ratios.get(split)
+                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                    params[f"split_ratio_{split}"] = float(value)
+    dataset = report.get("dataset")
+    if isinstance(dataset, Mapping):
+        for key in (
+            "runs_total",
+            "runs_used",
+            "runs_skipped",
+            "windows_selected",
+            "windows_early",
+            "windows_late",
+            "sequences_selected",
+            "sequences_early",
+            "sequences_late",
+            "windows_in_sequences",
+            "features",
+        ):
+            value = dataset.get(key)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                params[f"dataset_{key}"] = value
+    return params
+
+
+def log_sensor_experiment(
+    report_path: str | Path,
+    *,
+    params_path: str | Path | None = None,
+    tracking_dir: str | Path | None = None,
+    mlflow_tracking_uri: str | None = None,
+    mlflow_experiment: str | None = None,
+    disable_mlflow: bool = False,
+    mlflow_module: Any | None = None,
+    repo_root: str | Path | None = None,
+    now: str | None = None,
+) -> dict[str, Any]:
+    """Enregistre un rapport capteurs en JSON local et, si configuré, MLflow.
+
+    Un nouvel appel sur le même rapport met à jour l'enregistrement local et
+    reprend l'exécution MLflow précédente si elle avait réussi. Une erreur
+    MLflow est consignée sans empêcher l'écriture locale ; le code de sortie
+    associé est fourni par :func:`experiment_exit_code`.
+    """
+    root = Path(repo_root).expanduser().resolve() if repo_root else ROOT
+    params = load_params(params_path or DEFAULT_PARAMS_FILE)
+    report = Path(report_path).expanduser().resolve()
+    if not report.is_file():
+        raise ExperimentError(f"Rapport capteurs introuvable : {report}")
+    try:
+        payload = json.loads(report.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ExperimentError(
+            f"Rapport capteurs illisible : {report} ({exc})"
+        ) from exc
+    if not isinstance(payload, dict):
+        raise ExperimentError(
+            f"Rapport capteurs invalide (objet attendu) : {report}"
+        )
+    run_name = payload.get("name")
+    if not isinstance(run_name, str) or not run_name.strip():
+        run_name = report.stem
+
+    if tracking_dir is not None:
+        target_dir = Path(tracking_dir).expanduser().resolve()
+    else:
+        resolved = params.path("sensors.tracking_dir")
+        if resolved is None:
+            raise ExperimentError("sensors.tracking_dir est obligatoire.")
+        target_dir = resolved
+
+    experiment_name = (
+        mlflow_experiment
+        if mlflow_experiment is not None
+        else str(params.value("sensors.mlflow_experiment") or "")
+    )
+    if not experiment_name.strip():
+        raise ExperimentError("Le nom d'expérience MLflow ne peut pas être vide.")
+
+    if disable_mlflow:
+        tracking_uri: str | None = None
+    elif mlflow_tracking_uri is not None:
+        tracking_uri = mlflow_tracking_uri.strip() or None
+    else:
+        configured = params.value("sensors.mlflow_tracking_uri")
+        tracking_uri = str(configured).strip() if configured else None
+        if tracking_uri is None:
+            env_uri = os.environ.get("MLFLOW_TRACKING_URI", "").strip()
+            tracking_uri = env_uri or None
+
+    git_state = collect_git_state(root)
+    portable_report = _portable_path(report, root)
+    record_path, previous = _record_path_for(target_dir, run_name, portable_report)
+
+    existing_run_id = None
+    if previous is not None:
+        previous_mlflow = previous.get("mlflow") or {}
+        if previous_mlflow.get("status") == "logged":
+            raw_id = previous_mlflow.get("run_id")
+            existing_run_id = str(raw_id) if raw_id else None
+
+    metrics = _sensor_mlflow_metrics(payload)
+    mlflow_params = _sensor_mlflow_params(payload)
+    tags: dict[str, str] = {
+        "pipeline": "sensors",
+        "sensor_run_name": run_name,
+        "sensor_report": portable_report,
+        "params_file": _portable_path(params.source_path, root),
+        "params_sha256": params.sha256,
+    }
+    task = payload.get("task")
+    if task:
+        tags["sensor_task"] = str(task)
+    provenance = payload.get("provenance")
+    if isinstance(provenance, Mapping):
+        manifest_sha = provenance.get("ae_cache_manifest_sha256")
+        if manifest_sha:
+            tags["ae_cache_manifest_sha256"] = str(manifest_sha)
+    commit = git_state.get("commit")
+    if commit:
+        tags["git_commit"] = str(commit)
+    branch = git_state.get("branch")
+    if branch:
+        tags["git_branch"] = str(branch)
+    if git_state.get("dirty") is not None:
+        tags["git_dirty"] = "true" if git_state["dirty"] else "false"
+
+    artifacts = [
+        {
+            "path": report.name,
+            "kind": "sensor_report",
+            "sha256": _sha256_file(report),
+            "bytes": report.stat().st_size,
+        }
+    ]
+    mlflow_state: dict[str, Any] = {
+        "status": "disabled",
+        "tracking_uri": tracking_uri,
+        "experiment": experiment_name,
+        "run_id": existing_run_id,
+        "error": None,
+    }
+    if tracking_uri is not None:
+        if mlflow_module is not None:
+            module, import_error = mlflow_module, None
+        else:
+            module, import_error = _import_mlflow()
+        if module is None:
+            mlflow_state.update(status="unavailable", error=import_error)
+        else:
+            try:
+                run_id = _log_to_mlflow(
+                    module,
+                    tracking_uri=tracking_uri,
+                    experiment=experiment_name,
+                    run_name=run_name,
+                    existing_run_id=existing_run_id,
+                    params=mlflow_params,
+                    tags=tags,
+                    metrics=metrics,
+                    artifacts=artifacts,
+                    run_dir=report.parent,
+                    artifact_root="sensor_report",
+                )
+                mlflow_state.update(
+                    status="logged",
+                    run_id=run_id or existing_run_id,
+                    error=None,
+                )
+            except Exception as exc:
+                LOGGER.warning(
+                    "Échec de l'envoi MLflow pour %s : %s", report, exc
+                )
+                mlflow_state.update(
+                    status="failed",
+                    error=f"{type(exc).__name__}: {exc}",
+                )
+
+    dataset_summary: dict[str, Any] = {}
+    dataset = payload.get("dataset")
+    if isinstance(dataset, Mapping):
+        for key in (
+            "runs_total",
+            "runs_used",
+            "runs_skipped",
+            "windows_selected",
+            "windows_early",
+            "windows_late",
+            "sequences_selected",
+            "sequences_early",
+            "sequences_late",
+            "windows_in_sequences",
+            "features",
+            "specimens",
+            "conditions",
+        ):
+            if key in dataset:
+                dataset_summary[key] = dataset[key]
+    if task == "phase_sequence_classification":
+        run_type = "sensor_sequence"
+    elif task == "phase_classification":
+        run_type = "sensor_baseline"
+    else:
+        run_type = "sensor_experiment"
+    record: dict[str, Any] = {
+        "schema_version": SCHEMA_VERSION,
+        "logged_at": now or _utc_now(),
+        "record_file": _portable_path(record_path, root),
+        "run": {
+            "name": run_name,
+            "type": run_type,
+            "task": task,
+            "path": portable_report,
+            "report_sha256": _sha256_file(report),
+            "metrics": metrics,
+            "artifacts": artifacts,
+        },
+        "config": {
+            "file": _portable_path(params.source_path, root),
+            "sha256": params.sha256,
+            "effective": params.effective_data(),
+        },
+        "dataset": dataset_summary,
+        "provenance": payload.get("provenance"),
         "git": git_state,
         "mlflow": mlflow_state,
     }

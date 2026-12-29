@@ -19,7 +19,7 @@ Test-Path runs/vision/evaluation/yolo11n_baseline-2.json
 Attendu :
 
 - `params check` : paramètres valides, SHA-256
-  `ccc476a3620742d287b7f372d36c2327b939322b83f2d05fff834afcb50a53d4` pour le
+  `595bc421918c423fc6b5bd18bca9960c71234970b6010fedfec006fcb48e1763` pour le
   `params.yaml` courant.
 - `models list` : registre local `storage/model_registry/` avec la version
   active `v1` (`baseline-2`, SHA-256 `788a9b6e...`) et `v2` (`baseline-1`).

@@ -691,6 +691,36 @@ TOP_LEVEL_COMMAND_LABELS: tuple[CommandLabel, ...] = (
         ("configuration", "validation", "local"),
         "Valider params.yaml et afficher son SHA-256",
     ),
+    CommandLabel(
+        "sensors prepare",
+        ("capteurs", "donnees", "preparation", "local"),
+        "Convertir les tables AE Features en cache standardisé via MATLAB",
+    ),
+    CommandLabel(
+        "sensors explore",
+        ("capteurs", "exploration", "donnees", "validation", "local"),
+        "Inventorier les sources capteurs et valider le cache AE et le SHM",
+    ),
+    CommandLabel(
+        "sensors baseline plan",
+        ("capteurs", "baseline", "plan", "local"),
+        "Afficher le plan de la baseline temporelle AE sans entraîner",
+    ),
+    CommandLabel(
+        "sensors baseline run",
+        ("capteurs", "baseline", "entrainement", "execution", "local"),
+        "Entraîner et évaluer la baseline AE avec --execute",
+    ),
+    CommandLabel(
+        "sensors sequence plan",
+        ("capteurs", "sequence", "plan", "local"),
+        "Afficher le plan d'un modèle séquentiel AE (CNN 1D ou GRU) sans entraîner",
+    ),
+    CommandLabel(
+        "sensors sequence run",
+        ("capteurs", "sequence", "entrainement", "execution", "local"),
+        "Entraîner et évaluer un modèle séquentiel AE avec --execute",
+    ),
 )
 
 
@@ -2233,6 +2263,195 @@ def cmd_params_check(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_sensors_prepare(args: argparse.Namespace) -> int:
+    from ml.prefect.temporal.sensor_prepare import (
+        SensorPrepareError,
+        format_prepare_result,
+        prepare_ae_features,
+    )
+
+    params = _namespace_params(args)
+    raw_dir = (
+        Path(args.raw_dir).expanduser()
+        if getattr(args, "raw_dir", None)
+        else params.path("sensors.ae_features_dir")
+    )
+    processed_dir = (
+        Path(args.processed_dir).expanduser()
+        if getattr(args, "processed_dir", None)
+        else params.path("sensors.processed_dir")
+    )
+    if raw_dir is None or processed_dir is None:
+        print("ERREUR : chemins sensors.ae_features_dir/processed_dir obligatoires.")
+        return 2
+    try:
+        result = prepare_ae_features(
+            raw_dir,
+            processed_dir,
+            matlab=getattr(args, "matlab", "matlab"),
+            dry_run=bool(getattr(args, "dry_run", False)),
+            force=bool(getattr(args, "force", False)),
+        )
+    except (SensorPrepareError, OSError, ValueError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_prepare_result(result))
+    return 0
+
+
+def cmd_sensors_explore(args: argparse.Namespace) -> int:
+    from ml.prefect.temporal.sensor_data import (
+        SensorDataError,
+        atomic_write_json,
+        build_exploration_report,
+        format_exploration_report,
+    )
+
+    params = _namespace_params(args)
+    ae_features_dir = params.path("sensors.ae_features_dir")
+    ae_signals_dir = params.path("sensors.ae_signals_dir")
+    shm_file = params.path("sensors.shm_file")
+    processed_dir = params.path("sensors.processed_dir")
+    reports_dir = params.path("sensors.reports_dir")
+    if (
+        ae_features_dir is None
+        or ae_signals_dir is None
+        or shm_file is None
+        or processed_dir is None
+        or reports_dir is None
+    ):
+        print("ERREUR : chemins sensors incomplets dans params.yaml.")
+        return 2
+    output = (
+        Path(args.output).expanduser().resolve()
+        if getattr(args, "output", None)
+        else reports_dir / "exploration" / "sensor_exploration.json"
+    )
+    try:
+        report = build_exploration_report(
+            ae_features_dir=ae_features_dir,
+            ae_signals_dir=ae_signals_dir,
+            shm_file=shm_file,
+            processed_dir=processed_dir,
+            shm_window_seconds=float(params.value("sensors.shm.window_seconds")),
+            shm_overlap=float(params.value("sensors.shm.overlap")),
+            params_sha256=params.sha256,
+        )
+        atomic_write_json(output, report)
+    except (SensorDataError, OSError, ValueError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_exploration_report(report))
+    print(f"\nRapport JSON : {output}")
+    processed = report.get("processed_ae", {})
+    validation = processed.get("validation") if isinstance(processed, dict) else None
+    if isinstance(validation, dict) and not validation.get("is_valid", True):
+        return 1
+    return 0
+
+
+def cmd_sensors_baseline_plan(args: argparse.Namespace) -> int:
+    from ml.prefect.temporal.sensor_baseline import (
+        BaselineError,
+        format_baseline_plan,
+        plan_sensor_baseline,
+    )
+
+    params = _namespace_params(args)
+    try:
+        plan = plan_sensor_baseline(
+            params,
+            name=getattr(args, "name", None),
+            output_path=getattr(args, "output", None),
+        )
+    except (BaselineError, KeyError, OSError, ValueError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_baseline_plan(plan))
+    return 0
+
+
+def cmd_sensors_baseline_run(args: argparse.Namespace) -> int:
+    from ml.prefect.temporal.sensor_baseline import (
+        BaselineError,
+        format_baseline_result,
+        run_sensor_baseline,
+    )
+    from ml.prefect.temporal.sensor_data import SensorDataError
+
+    params = _namespace_params(args)
+    try:
+        result = run_sensor_baseline(
+            params,
+            execute=bool(getattr(args, "execute", False)),
+            name=getattr(args, "name", None),
+            output_path=getattr(args, "output", None),
+            overwrite=bool(getattr(args, "overwrite", False)),
+            tracking_dir=getattr(args, "tracking_dir", None),
+            mlflow_tracking_uri=getattr(args, "mlflow_uri", None),
+            mlflow_experiment=getattr(args, "mlflow_experiment", None),
+            disable_mlflow=bool(getattr(args, "no_mlflow", False)),
+        )
+    except (BaselineError, SensorDataError, KeyError, OSError, ValueError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_baseline_result(result))
+    return int(result.get("exit_code", 0) or 0)
+
+
+def cmd_sensors_sequence_plan(args: argparse.Namespace) -> int:
+    from ml.prefect.temporal.sensor_sequence import (
+        SequenceError,
+        format_sequence_plan,
+        plan_sensor_sequence,
+    )
+
+    params = _namespace_params(args)
+    try:
+        plan = plan_sensor_sequence(
+            params,
+            name=getattr(args, "name", None),
+            architecture=getattr(args, "architecture", None),
+            output_path=getattr(args, "output", None),
+            device=getattr(args, "device", None),
+        )
+    except (SequenceError, KeyError, OSError, ValueError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_sequence_plan(plan))
+    return 0
+
+
+def cmd_sensors_sequence_run(args: argparse.Namespace) -> int:
+    from ml.prefect.temporal.sensor_data import SensorDataError
+    from ml.prefect.temporal.sensor_sequence import (
+        SequenceError,
+        format_sequence_result,
+        run_sensor_sequence,
+    )
+
+    params = _namespace_params(args)
+    try:
+        result = run_sensor_sequence(
+            params,
+            execute=bool(getattr(args, "execute", False)),
+            name=getattr(args, "name", None),
+            architecture=getattr(args, "architecture", None),
+            output_path=getattr(args, "output", None),
+            device=getattr(args, "device", None),
+            overwrite=bool(getattr(args, "overwrite", False)),
+            tracking_dir=getattr(args, "tracking_dir", None),
+            mlflow_tracking_uri=getattr(args, "mlflow_uri", None),
+            mlflow_experiment=getattr(args, "mlflow_experiment", None),
+            disable_mlflow=bool(getattr(args, "no_mlflow", False)),
+        )
+    except (SequenceError, SensorDataError, KeyError, OSError, ValueError) as exc:
+        print(f"ERREUR : {exc}")
+        return 2
+    print(format_sequence_result(result))
+    return int(result.get("exit_code", 0) or 0)
+
+
 def _extract_params_option(argv: Sequence[str]) -> tuple[str | None, list[str]]:
     """Extrait ``--params`` (avant ``--``) et retourne (chemin, argv nettoyé)."""
     cleaned: list[str] = []
@@ -2540,6 +2759,12 @@ def build_parser(
             "  python main.py models list\n"
             "  python main.py models current\n"
             "  python main.py models rollback --to v1\n"
+            "  python main.py sensors prepare --dry-run\n"
+            "  python main.py sensors explore\n"
+            "  python main.py sensors baseline plan\n"
+            "  python main.py sensors baseline run --execute\n"
+            "  python main.py sensors sequence plan\n"
+            "  python main.py sensors sequence run --execute --architecture cnn1d\n"
             "  python main.py metrics show\n"
             "  python main.py deployments register --dry-run\n"
             "  python main.py deployments register\n"
@@ -3079,6 +3304,253 @@ def build_parser(
         help="Afficher les déploiements prévus sans contacter Prefect",
     )
     deployments_register.set_defaults(handler=cmd_deployments_register)
+
+    # --- capteurs (AE / SHM) -------------------------------------------
+    sensors_parser = subparsers.add_parser(
+        "sensors",
+        help=(
+            "Pipeline capteurs : préparation du cache AE, exploration et "
+            "baseline temporelle"
+        ),
+    )
+    sensors_sub = sensors_parser.add_subparsers(
+        dest="sensors_command", required=True
+    )
+    sensors_prepare = sensors_sub.add_parser(
+        "prepare",
+        help=(
+            "Convertir les tables MATLAB AE Features en cache standardisé "
+            "via MATLAB puis valider"
+        ),
+    )
+    sensors_prepare.add_argument(
+        "--raw-dir",
+        default=None,
+        help="Dossier AE Features brut (défaut sensors.ae_features_dir)",
+    )
+    sensors_prepare.add_argument(
+        "--processed-dir",
+        default=None,
+        help="Dossier traité (défaut sensors.processed_dir)",
+    )
+    sensors_prepare.add_argument(
+        "--matlab",
+        default="matlab",
+        help="Exécutable MATLAB (défaut matlab dans le PATH)",
+    )
+    sensors_prepare.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Afficher le plan sans écrire ni lancer MATLAB",
+    )
+    sensors_prepare.add_argument(
+        "--force",
+        action="store_true",
+        help="Reconvertir même si le cache AE existe déjà",
+    )
+    sensors_prepare.set_defaults(handler=cmd_sensors_prepare)
+
+    sensors_explore = sensors_sub.add_parser(
+        "explore",
+        help="Inventorier les sources capteurs et valider le cache AE et le SHM",
+    )
+    sensors_explore.add_argument(
+        "--output",
+        default=None,
+        help=(
+            "Rapport JSON (défaut "
+            "<sensors.reports_dir>/exploration/sensor_exploration.json)"
+        ),
+    )
+    sensors_explore.set_defaults(handler=cmd_sensors_explore)
+
+    sensors_baseline = sensors_sub.add_parser(
+        "baseline",
+        help="Baseline temporelle AE : classification début/fin de vie",
+    )
+    sensors_baseline_sub = sensors_baseline.add_subparsers(
+        dest="sensors_baseline_command", required=True
+    )
+    sensors_baseline_plan = sensors_baseline_sub.add_parser(
+        "plan",
+        help="Afficher le plan de la baseline sans entraîner",
+    )
+    sensors_baseline_plan.add_argument(
+        "--name",
+        default=None,
+        help="Nom du rapport (défaut sensors.baseline.name)",
+    )
+    sensors_baseline_plan.add_argument(
+        "--output",
+        default=None,
+        help="Chemin du rapport JSON (défaut <reports_dir>/baseline/<name>.json)",
+    )
+    sensors_baseline_plan.set_defaults(handler=cmd_sensors_baseline_plan)
+
+    sensors_baseline_run = sensors_baseline_sub.add_parser(
+        "run",
+        help=(
+            "Afficher le plan puis entraîner/évaluer la baseline uniquement "
+            "avec --execute"
+        ),
+    )
+    sensors_baseline_run.add_argument(
+        "--name",
+        default=None,
+        help="Nom du rapport (défaut sensors.baseline.name)",
+    )
+    sensors_baseline_run.add_argument(
+        "--output",
+        default=None,
+        help="Chemin du rapport JSON (défaut <reports_dir>/baseline/<name>.json)",
+    )
+    sensors_baseline_run.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Remplacer un rapport JSON existant",
+    )
+    sensors_baseline_run.add_argument(
+        "--tracking-dir",
+        default=None,
+        help="Dossier du suivi JSON local (défaut sensors.tracking_dir)",
+    )
+    sensors_baseline_run.add_argument(
+        "--mlflow-uri",
+        default=None,
+        help="URI MLflow (défaut sensors.mlflow_tracking_uri ou MLFLOW_TRACKING_URI)",
+    )
+    sensors_baseline_run.add_argument(
+        "--mlflow-experiment",
+        default=None,
+        help="Nom d'expérience MLflow (défaut sensors.mlflow_experiment)",
+    )
+    sensors_baseline_run.add_argument(
+        "--no-mlflow",
+        action="store_true",
+        help="Désactiver l'envoi MLflow (suivi JSON local uniquement)",
+    )
+    sensors_baseline_mode = sensors_baseline_run.add_mutually_exclusive_group()
+    sensors_baseline_mode.add_argument(
+        "--dry-run",
+        dest="execute",
+        action="store_false",
+        help="Afficher le plan sans entraîner (défaut)",
+    )
+    sensors_baseline_mode.add_argument(
+        "--execute",
+        dest="execute",
+        action="store_true",
+        help="Entraîner et évaluer la baseline puis écrire le rapport JSON",
+    )
+    sensors_baseline_run.set_defaults(
+        handler=cmd_sensors_baseline_run, execute=False
+    )
+
+    sensors_sequence = sensors_sub.add_parser(
+        "sequence",
+        help="Modèles séquentiels AE (CNN 1D ou GRU) : plan et exécution",
+    )
+    sensors_sequence_sub = sensors_sequence.add_subparsers(
+        dest="sensors_sequence_command", required=True
+    )
+    sensors_sequence_plan = sensors_sequence_sub.add_parser(
+        "plan",
+        help="Afficher le plan d'entraînement séquentiel sans entraîner",
+    )
+    sensors_sequence_plan.add_argument(
+        "--name",
+        default=None,
+        help="Nom du rapport (défaut sensors.sequence.name)",
+    )
+    sensors_sequence_plan.add_argument(
+        "--architecture",
+        choices=("cnn1d", "gru"),
+        default=None,
+        help="Architecture (défaut sensors.sequence.architecture)",
+    )
+    sensors_sequence_plan.add_argument(
+        "--device",
+        choices=("cpu", "auto", "cuda"),
+        default=None,
+        help="Device PyTorch (défaut sensors.sequence.device)",
+    )
+    sensors_sequence_plan.add_argument(
+        "--output",
+        default=None,
+        help="Chemin du rapport JSON (défaut <reports_dir>/sequence/<name>.json)",
+    )
+    sensors_sequence_plan.set_defaults(handler=cmd_sensors_sequence_plan)
+
+    sensors_sequence_run = sensors_sequence_sub.add_parser(
+        "run",
+        help=(
+            "Afficher le plan puis entraîner/évaluer le modèle séquentiel "
+            "uniquement avec --execute"
+        ),
+    )
+    sensors_sequence_run.add_argument(
+        "--name",
+        default=None,
+        help="Nom du rapport (défaut sensors.sequence.name)",
+    )
+    sensors_sequence_run.add_argument(
+        "--architecture",
+        choices=("cnn1d", "gru"),
+        default=None,
+        help="Architecture (défaut sensors.sequence.architecture)",
+    )
+    sensors_sequence_run.add_argument(
+        "--device",
+        choices=("cpu", "auto", "cuda"),
+        default=None,
+        help="Device PyTorch (défaut sensors.sequence.device)",
+    )
+    sensors_sequence_run.add_argument(
+        "--output",
+        default=None,
+        help="Chemin du rapport JSON (défaut <reports_dir>/sequence/<name>.json)",
+    )
+    sensors_sequence_run.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Remplacer un rapport JSON existant",
+    )
+    sensors_sequence_run.add_argument(
+        "--tracking-dir",
+        default=None,
+        help="Dossier du suivi JSON local (défaut sensors.tracking_dir)",
+    )
+    sensors_sequence_run.add_argument(
+        "--mlflow-uri",
+        default=None,
+        help="URI MLflow (défaut sensors.mlflow_tracking_uri ou MLFLOW_TRACKING_URI)",
+    )
+    sensors_sequence_run.add_argument(
+        "--mlflow-experiment",
+        default=None,
+        help="Nom d'expérience MLflow (défaut sensors.mlflow_experiment)",
+    )
+    sensors_sequence_run.add_argument(
+        "--no-mlflow",
+        action="store_true",
+        help="Désactiver l'envoi MLflow (suivi JSON local uniquement)",
+    )
+    sensors_sequence_mode = sensors_sequence_run.add_mutually_exclusive_group()
+    sensors_sequence_mode.add_argument(
+        "--dry-run",
+        dest="execute",
+        action="store_false",
+        help="Afficher le plan sans entraîner (défaut)",
+    )
+    sensors_sequence_mode.add_argument(
+        "--execute",
+        dest="execute",
+        action="store_true",
+        help="Entraîner et évaluer le modèle séquentiel puis écrire le rapport JSON",
+    )
+    sensors_sequence_run.set_defaults(
+        handler=cmd_sensors_sequence_run, execute=False
+    )
 
     # --- paramètres ----------------------------------------------------
     params_parser = subparsers.add_parser(

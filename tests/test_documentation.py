@@ -15,6 +15,7 @@ EXPECTED_DOCS = (
     "README.md",
     "installation.md",
     "datasets_licences_protocole.md",
+    "capteurs_donnees.md",
     "architecture.md",
     "scenario_demo.md",
     "rapport_scientifique.md",
@@ -102,6 +103,13 @@ class DocumentationTests(unittest.TestCase):
         ):
             self.assertIn(expected, content)
 
+    def test_demo_scenario_cites_current_params_sha256(self) -> None:
+        import hashlib
+
+        expected = hashlib.sha256((ROOT / "params.yaml").read_bytes()).hexdigest()
+        content = (DOCS / "scenario_demo.md").read_text(encoding="utf-8")
+        self.assertIn(expected, content)
+
     def test_dataset_documentation_matches_params_defaults(self) -> None:
         params = yaml.safe_load((ROOT / "params.yaml").read_text(encoding="utf-8"))
         content = (DOCS / "datasets_licences_protocole.md").read_text(encoding="utf-8")
@@ -116,6 +124,70 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn(f"`split: {evaluation['split']}`", content)
         self.assertIn(f"`conf: {evaluation['conf']}`", content)
         self.assertIn(f"`iou: {evaluation['iou']}`", content)
+
+    def test_sensor_documentation_matches_params_defaults(self) -> None:
+        params = yaml.safe_load((ROOT / "params.yaml").read_text(encoding="utf-8"))
+        content = (DOCS / "capteurs_donnees.md").read_text(encoding="utf-8")
+        sensors = params["sensors"]
+        ratios = sensors["split"]["ratios"]
+        sequence = sensors["sequence"]
+        for expected in (
+            "python main.py sensors prepare",
+            "python main.py sensors explore",
+            "python main.py sensors baseline run --execute",
+            "python main.py sensors sequence plan",
+            "python main.py sensors sequence run --execute --no-mlflow",
+            f"`seed={sensors['split']['seed']}`",
+            f"<= {sensors['baseline']['early_fraction']}",
+            f">= {1.0 - sensors['baseline']['late_fraction']}",
+            f"`sequence_length: {sequence['sequence_length']}`",
+            f"`stride: {sequence['stride']}`",
+            f"`feature_clip: {sequence['feature_clip']}`",
+            f"`grad_clip={sequence['grad_clip']}`",
+            "RobustScaler",
+            "CNN 1D",
+            "GRU",
+            "124 387",
+            "9 358 652 744",
+            "SHM_XB2.mat",
+            "MLflow",
+        ):
+            self.assertIn(expected, content)
+        self.assertIn(
+            f"{ratios['train']} / {ratios['valid']} / {ratios['test']}",
+            content.replace(",", "."),
+        )
+        self.assertIn("non document", content.lower())
+
+    def test_sensor_sequence_documentation_matches_reports(self) -> None:
+        reports = {
+            "cnn1d": ROOT
+            / "runs"
+            / "sensors"
+            / "sequence"
+            / "ae_phase_cnn1d.json",
+            "gru": ROOT / "runs" / "sensors" / "sequence" / "ae_phase_gru.json",
+        }
+        if not all(path.is_file() for path in reports.values()):
+            self.skipTest("Rapports séquentiels locaux absents (runs/ ignoré par Git)")
+        content = (DOCS / "capteurs_donnees.md").read_text(encoding="utf-8")
+        import hashlib
+
+        for architecture, path in reports.items():
+            report = json.loads(path.read_text(encoding="utf-8"))
+            with self.subTest(architecture=architecture):
+                self.assertEqual(report["model"]["architecture"], architecture)
+                self.assertIn(
+                    hashlib.sha256(path.read_bytes()).hexdigest(), content
+                )
+                test_metrics = report["metrics"]["test"]
+                for key in ("accuracy", "balanced_accuracy", "f1_late", "roc_auc"):
+                    formatted = f"{test_metrics[key]:.4f}".replace(".", ",")
+                    self.assertIn(formatted, content)
+                self.assertEqual(
+                    report["dataset"]["sequences_selected"], 6098
+                )
+                self.assertIn("6 098 séquences", content)
 
     def test_scientific_report_numbers_match_evaluation_artifact(self) -> None:
         report = (DOCS / "rapport_scientifique.md").read_text(encoding="utf-8")

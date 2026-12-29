@@ -40,6 +40,7 @@ TOP_LEVEL_KEYS = (
     "training",
     "evaluation",
     "inference",
+    "sensors",
 )
 
 PATH_KEYS = (
@@ -152,6 +153,62 @@ INFERENCE_KEYS = (
 )
 INFERENCE_PATH_KEYS = ("model", "source", "project")
 INFERENCE_BOOL_KEYS = ("save", "save_txt", "save_conf", "exist_ok")
+SENSORS_KEYS = (
+    "ae_features_dir",
+    "ae_signals_dir",
+    "shm_file",
+    "processed_dir",
+    "reports_dir",
+    "tracking_dir",
+    "mlflow_tracking_uri",
+    "mlflow_experiment",
+    "split",
+    "baseline",
+    "sequence",
+    "shm",
+)
+SENSORS_SEQUENCE_KEYS = (
+    "name",
+    "architecture",
+    "sequence_length",
+    "stride",
+    "hidden_size",
+    "epochs",
+    "batch_size",
+    "learning_rate",
+    "weight_decay",
+    "feature_clip",
+    "grad_clip",
+    "early_stopping_patience",
+    "seed",
+    "device",
+)
+SENSORS_SEQUENCE_INT_KEYS = (
+    "sequence_length",
+    "stride",
+    "hidden_size",
+    "epochs",
+    "batch_size",
+    "early_stopping_patience",
+    "seed",
+)
+SENSORS_SEQUENCE_FLOAT_KEYS = (
+    "learning_rate",
+    "weight_decay",
+    "feature_clip",
+    "grad_clip",
+)
+SENSORS_PATH_KEYS = (
+    "ae_features_dir",
+    "ae_signals_dir",
+    "shm_file",
+    "processed_dir",
+    "reports_dir",
+    "tracking_dir",
+)
+SENSORS_SPLIT_KEYS = ("ratios", "seed")
+SENSORS_BASELINE_KEYS = ("name", "early_fraction", "late_fraction", "max_iter")
+SENSORS_SHM_KEYS = ("window_seconds", "overlap")
 EVALUATION_SPLITS = ("train", "val", "test")
 
 VERSION_PATTERN = re.compile(r"^v(\d+)$")
@@ -208,6 +265,7 @@ class PipelineParams:
         for section, keys in (
             ("evaluation", EVALUATION_PATH_KEYS),
             ("inference", INFERENCE_PATH_KEYS),
+            ("sensors", SENSORS_PATH_KEYS),
         ):
             for key in keys:
                 resolved = self.path(f"{section}.{key}")
@@ -709,6 +767,188 @@ def validate_params(data: Any) -> list[str]:
             for key in INFERENCE_BOOL_KEYS:
                 if key in mapping and not isinstance(mapping[key], bool):
                     errors.append(f"inference.{key} doit être un booléen.")
+
+    sensors = data.get("sensors")
+    if sensors is not None:
+        mapping = _check_mapping(sensors, SENSORS_KEYS, "sensors", errors)
+        if mapping is not None:
+            for key in SENSORS_PATH_KEYS:
+                if key not in mapping:
+                    continue
+                _check_path_value(
+                    mapping[key],
+                    f"sensors.{key}",
+                    optional=False,
+                    errors=errors,
+                )
+            if "mlflow_tracking_uri" in mapping:
+                uri = mapping["mlflow_tracking_uri"]
+                if uri is not None:
+                    if not isinstance(uri, str) or not uri.strip():
+                        errors.append(
+                            "sensors.mlflow_tracking_uri doit être null "
+                            "ou une URI non vide."
+                        )
+            if "mlflow_experiment" in mapping:
+                name = mapping["mlflow_experiment"]
+                if not isinstance(name, str) or not name.strip():
+                    errors.append(
+                        "sensors.mlflow_experiment doit être un nom non vide."
+                    )
+            split = mapping.get("split")
+            if split is not None:
+                split_mapping = _check_mapping(
+                    split, SENSORS_SPLIT_KEYS, "sensors.split", errors
+                )
+                if split_mapping is not None:
+                    if "ratios" in split_mapping:
+                        _check_ratio_map(
+                            split_mapping["ratios"],
+                            "sensors.split.ratios",
+                            errors,
+                        )
+                    if "seed" in split_mapping and not _is_int(
+                        split_mapping["seed"]
+                    ):
+                        errors.append("sensors.split.seed doit être un entier.")
+            baseline = mapping.get("baseline")
+            if baseline is not None:
+                baseline_mapping = _check_mapping(
+                    baseline,
+                    SENSORS_BASELINE_KEYS,
+                    "sensors.baseline",
+                    errors,
+                )
+                if baseline_mapping is not None:
+                    if "name" in baseline_mapping:
+                        name = baseline_mapping["name"]
+                        if not isinstance(name, str) or not name.strip():
+                            errors.append(
+                                "sensors.baseline.name doit être un texte non vide."
+                            )
+                        elif (
+                            "/" in name
+                            or "\\" in name
+                            or name.strip() in {".", ".."}
+                        ):
+                            errors.append(
+                                "sensors.baseline.name ne doit pas contenir de "
+                                "séparateur de chemin ni '..'."
+                            )
+                    values: dict[str, float] = {}
+                    for key in ("early_fraction", "late_fraction"):
+                        if key not in baseline_mapping:
+                            continue
+                        raw = baseline_mapping[key]
+                        if not _is_number(raw):
+                            errors.append(f"sensors.baseline.{key} doit être un nombre.")
+                        elif not (0 < float(raw) <= 0.5):
+                            errors.append(
+                                f"sensors.baseline.{key} doit être dans ]0, 0.5]."
+                            )
+                        else:
+                            values[key] = float(raw)
+                    if (
+                        "early_fraction" in values
+                        and "late_fraction" in values
+                        and values["early_fraction"] + values["late_fraction"] >= 1
+                    ):
+                        errors.append(
+                            "sensors.baseline : early_fraction + late_fraction "
+                            "doit être < 1."
+                        )
+                    if "max_iter" in baseline_mapping:
+                        value = baseline_mapping["max_iter"]
+                        if not _is_int(value) or value < 1:
+                            errors.append(
+                                "sensors.baseline.max_iter doit être un entier >= 1."
+                            )
+            sequence = mapping.get("sequence")
+            if sequence is not None:
+                sequence_mapping = _check_mapping(
+                    sequence, SENSORS_SEQUENCE_KEYS, "sensors.sequence", errors
+                )
+                if sequence_mapping is not None:
+                    if "name" in sequence_mapping:
+                        seq_name = sequence_mapping["name"]
+                        if not isinstance(seq_name, str) or not seq_name.strip():
+                            errors.append(
+                                "sensors.sequence.name doit être un texte non vide."
+                            )
+                        elif (
+                            "/" in seq_name
+                            or "\\" in seq_name
+                            or seq_name.strip() in {".", ".."}
+                        ):
+                            errors.append(
+                                "sensors.sequence.name ne doit pas contenir de "
+                                "séparateur de chemin ni '..'."
+                            )
+                    if "architecture" in sequence_mapping:
+                        allowed = ("cnn1d", "gru")
+                        value = sequence_mapping["architecture"]
+                        if not isinstance(value, str) or value not in allowed:
+                            errors.append(
+                                "sensors.sequence.architecture doit être "
+                                "cnn1d ou gru."
+                            )
+                    for key in SENSORS_SEQUENCE_INT_KEYS:
+                        if key not in sequence_mapping:
+                            continue
+                        value = sequence_mapping[key]
+                        if not _is_int(value) or value < 1:
+                            errors.append(
+                                f"sensors.sequence.{key} doit être un entier >= 1."
+                            )
+                    for key in SENSORS_SEQUENCE_FLOAT_KEYS:
+                        if key not in sequence_mapping:
+                            continue
+                        value = sequence_mapping[key]
+                        if not _is_number(value) or float(value) < 0:
+                            errors.append(
+                                f"sensors.sequence.{key} doit être un nombre >= 0."
+                            )
+                        elif key in ("learning_rate", "feature_clip", "grad_clip") and float(
+                            value
+                        ) <= 0:
+                            errors.append(
+                                f"sensors.sequence.{key} doit être > 0."
+                            )
+                    if "sequence_length" in sequence_mapping and _is_int(
+                        sequence_mapping["sequence_length"]
+                    ):
+                        if sequence_mapping["sequence_length"] < 2:
+                            errors.append(
+                                "sensors.sequence.sequence_length doit être >= 2."
+                            )
+                    if "device" in sequence_mapping:
+                        value = sequence_mapping["device"]
+                        if not isinstance(value, str) or value not in (
+                            "cpu",
+                            "auto",
+                            "cuda",
+                        ):
+                            errors.append(
+                                "sensors.sequence.device doit être cpu, auto ou cuda."
+                            )
+            shm = mapping.get("shm")
+            if shm is not None:
+                shm_mapping = _check_mapping(
+                    shm, SENSORS_SHM_KEYS, "sensors.shm", errors
+                )
+                if shm_mapping is not None:
+                    if "window_seconds" in shm_mapping:
+                        value = shm_mapping["window_seconds"]
+                        if not _is_number(value) or float(value) <= 0:
+                            errors.append(
+                                "sensors.shm.window_seconds doit être un nombre > 0."
+                            )
+                    if "overlap" in shm_mapping:
+                        value = shm_mapping["overlap"]
+                        if not _is_number(value) or not (0 <= float(value) < 1):
+                            errors.append(
+                                "sensors.shm.overlap doit être un nombre dans [0, 1[."
+                            )
     return errors
 
 

@@ -231,6 +231,12 @@ class MainCliTests(unittest.TestCase):
             "deployments register",
             "params show",
             "params check",
+            "sensors prepare",
+            "sensors explore",
+            "sensors baseline plan",
+            "sensors baseline run",
+            "sensors sequence plan",
+            "sensors sequence run",
         ):
             self.assertIn(name, commands)
         for builtin in cli.BUILTIN_SPECS:

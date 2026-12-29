@@ -10,6 +10,7 @@ tels.
 | --- | --- |
 | [`installation.md`](installation.md) | Installation locale Windows, Docker de développement et surcouche de production, vérifications et dépannage |
 | [`datasets_licences_protocole.md`](datasets_licences_protocole.md) | Datasets sources et préparés, licences connues, tables de métadonnées, protocole de séparation et d'évaluation |
+| [`capteurs_donnees.md`](capteurs_donnees.md) | Volet capteurs (Phase 4 partielle) : sources AE/SHM, provenance et licences, cache MATLAB, sonde sélective des signaux, validation, fenêtrage, baseline temporelle, modèles séquentiels CNN 1D/GRU, suivi MLflow et limites |
 | [`architecture.md`](architecture.md) | Composants, responsabilités, diagrammes d'architecture et de flux de données, stockage |
 | [`scenario_demo.md`](scenario_demo.md) | Scénario de démonstration reproductible, résultats attendus et solutions de repli |
 | [`rapport_scientifique.md`](rapport_scientifique.md) | Méthodologie, expériences vision, résultats mesurés, limites et perspectives |
@@ -21,7 +22,8 @@ tels.
 - Les chemins sont relatifs au dépôt ; aucun chemin propre à une machine n'est
   nécessaire.
 - Les valeurs par défaut proviennent de [`params.yaml`](../params.yaml) et les
-  résultats cités proviennent des artefacts présents sous `runs/vision/`.
+  résultats cités proviennent des artefacts présents sous `runs/vision/` et
+  `runs/sensors/`.
 - Les parties non encore livrées (tests d'intégration réels de bout en bout,
   mesures de performance complémentaires, slides de soutenance) sont listées
   dans la feuille de route du `ReadME` (Phase 10).

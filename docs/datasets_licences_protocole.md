@@ -2,7 +2,7 @@
 
 Ce document recense les jeux de données présents dans `data/`, leurs licences
 connues, les tables de métadonnées versionnées et le protocole de séparation et
-d'évaluation appliqué au pipeline vision. Les fichiers sources sous
+d'évaluation appliqué aux pipelines vision et capteurs. Les fichiers sources sous
 `data/raw/` ne sont jamais modifiés par le pipeline.
 
 ## 1. Données sources (`data/raw/`)
@@ -11,8 +11,8 @@ d'évaluation appliqué au pipeline vision. Les fichiers sources sous
 | --- | --- | --- | --- | --- |
 | Aircraft Damage Detection (Roboflow) | `data/raw/vision/Aircraft Damage Detection.yolov8/` | Images et annotations YOLOv8 `crack` / `dent` ; `data.yaml`, `README.roboflow.txt` | **CC BY 4.0** déclarée dans `data.yaml` (export Roboflow du 14/12/2026, workspace `diallos-workspace`, projet `aircraft-damage-detection-1j9qk-da2mo`) | Source du dataset préparé `v2` |
 | CFRP — impact faible énergie (8 plis cross-ply) | `data/raw/vision/Datasets on CFRP specimens after low-velocity impact tests 8-layer cross-ply laminates/` | Images de surfaces impactées (`impacted surface image/`) et classeur `impact condition_c8.xlsx` | Aucun fichier de licence ni README trouvé localement | Non intégré au dataset YOLO `v2` ; à documenter (source, licence, conditions) avant tout usage ou redistribution |
-| Émission acoustique — panneaux composites single-stiffener | `data/raw/sensors/Acoustic emission dataset of single-stiffener composite panels subjected to impact and run-to-failure fatigue loading/` | Features statistiques (`AE-Features (statistical features)/`), signaux bas niveau (`AE-Signals (low-level features)/`), figures | Aucun fichier de licence ni README trouvé localement | Non exploité (phases temporelles/fusion non commencées) |
-| Vibration / SHM | `data/raw/sensors/vibration_shm/SHM_XB2.mat` | Fichier MATLAB `SHM_XB2.mat` (~108 Mo) | Aucun fichier de licence ni README trouvé localement | Non exploité (phases temporelles/fusion non commencées) |
+| Émission acoustique — panneaux composites single-stiffener | `data/raw/sensors/Acoustic emission dataset of single-stiffener composite panels subjected to impact and run-to-failure fatigue loading/` | Features statistiques (`AE-Features (statistical features)/`), signaux bas niveau (`AE-Signals (low-level features)/`), figures | **CC BY 4.0** (`cc-by-4.0`) — Mendeley Data, TU Delft, 2022, créateur Morteza Moradi, DOI `10.17632/ys8r8m7bx2.1` (v2 `...2.2`, concept `10.17632/ys8r8m7bx2`) | Features AE converties en cache et utilisées pour la baseline temporelle et les modèles séquentiels CNN 1D/GRU ; signaux bas niveau inventoriés et sondés sans chargement du payload (10/10 tables `Signals`) — voir [capteurs_donnees.md](capteurs_donnees.md) |
+| Vibration / SHM | `data/raw/sensors/vibration_shm/SHM_XB2.mat` | Fichier MATLAB `SHM_XB2.mat` (107 597 858 octets) | **GPL-3.0-or-later** déclarée sur Zenodo — Gabriele Dessena, Cranfield University, DOI de version `10.5281/zenodo.13867488` (concept `10.5281/zenodo.11635814`) | Chargé, validé et fenêtré (sans modèle ni fusion) ; empreinte MD5 locale identique au fichier Zenodo — voir [capteurs_donnees.md](capteurs_donnees.md) |
 
 ### Précisions et réserves
 
@@ -25,10 +25,19 @@ d'évaluation appliqué au pipeline vision. Les fichiers sources sous
 - Le README source mentionne des *scratches*, mais les classes retenues et
   annotées sont uniquement `0: crack` et `1: dent`. Aucune classe
   supplémentaire ne doit être inventée ou réinterprétée automatiquement.
-- Les licences des jeux CFRP et capteurs ne sont **pas documentées dans le
-  dépôt** : elles doivent être vérifiées auprès des sources d'origine avant
-  toute publication ou redistribution. En l'absence de preuve, considérer ces
-  données comme non rediffusables.
+- **Licences des capteurs vérifiées auprès des dépôts d'origine** (API
+  DataCite et Zenodo, 29/12/2026) : AE sous **CC BY 4.0** (attribution
+  obligatoire) et `SHM_XB2.mat` sous **GPL-3.0-or-later** (conditions de
+  partage copyleft à respecter). Aucun fichier de licence n'était présent dans
+  `data/raw/`, ces preuves externes sont consignées dans
+  [capteurs_donnees.md](capteurs_donnees.md) avec les DOI et empreintes.
+- La licence du jeu **CFRP** n'est toujours **pas documentée** : elle doit être
+  vérifiée auprès de la source d'origine avant toute publication ou
+  redistribution. En l'absence de preuve, considérer ces données comme non
+  rediffusables.
+- Les licences hétérogènes des capteurs (CC BY 4.0 pour l'AE, GPL-3.0-or-later
+  pour le SHM) ne doivent pas être confondues lors d'une éventuelle fusion ou
+  redistribution.
 
 ## 2. Dataset préparé `v2`
 
@@ -135,8 +144,10 @@ Limites du protocole actuel :
 - le modèle `yolo11n_baseline-2` a été entraîné et évalué sur `v2`, dont le
   split source présente la fuite de groupe `group_0149` ; le split candidat
   sans fuite (`v3`) n'est pas encore matérialisé ni utilisé pour réentraîner ;
-- l'évaluation ne couvre que la vision ; aucun protocole validé n'existe
-  encore pour l'émission acoustique, la vibration ou la fusion multimodale ;
+- l'évaluation de performance complète ne couvre que la vision ; côté
+  capteurs, un protocole expérimental existe pour les features AE (cible proxy
+  début/fin de vie, split par spécimen) mais aucun protocole validé n'existe
+  encore pour la vibration SHM ni pour la fusion multimodale ;
 - les métriques de test sont faibles (voir `rapport_scientifique.md`) et ne
   doivent pas être présentées comme un niveau de performance exploitable en
   production.

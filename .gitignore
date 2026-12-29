@@ -9,3 +9,6 @@ aerosense_workspace/
 data/
 storage/
 runs/
+ml/prefect/_pycache_
+ml/prefect/temporal/_pycache_
+test/_pycache_

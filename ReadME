@@ -649,15 +649,21 @@ d'enregistrements ; - conditions expérimentales ; - labels disponibles
 ; - définition exacte de la cible ; - valeurs manquantes et qualité du
 signal.
 
-Développement prévu : - \[ \] explorer les fichiers et leurs métadonnées
-; - \[ \] construire un pipeline de chargement et de validation ; - \[
-\] filtrer et normaliser avec des paramètres appris uniquement sur train
-; - \[ \] segmenter les signaux en fenêtres ; - \[ \] créer une
+Développement prévu : - \[x\] explorer les fichiers et leurs métadonnées
+; - \[x\] construire un pipeline de chargement et de validation ; -
+\[x\] filtrer et normaliser avec des paramètres appris uniquement sur
+train ; - \[x\] segmenter les signaux en fenêtres ; - \[x\] créer une
 séparation par essai, structure ou matériel pour éviter les fuites ; -
-\[ \] établir une baseline simple ; - \[ \] tester CNN 1D, RNN/LSTM/GRU
-ou architectures adaptées ; - \[ \] étudier les représentations
-temps-fréquence si justifiées ; - \[ \] évaluer par matériel et
-condition ; - \[ \] suivre les expériences dans MLflow.
+\[x\] établir une baseline simple ; - \[x\] tester CNN 1D, RNN/LSTM/GRU
+ou architectures adaptées (CNN 1D et GRU livrés et exécutés sur le cache
+AE) ; - \[ \] étudier les représentations temps-fréquence si justifiées
+; - \[ \] évaluer par matériel et condition (évaluation par condition
+livrée ; évaluation par matériel non réalisable faute d'identifiants
+matériels documentés) ; - \[x\] suivre les expériences dans MLflow
+(suivi JSON local systématique ; envoi MLflow validé contre le serveur Docker
+actif pour la baseline et la journalisation d'un rapport séquentiel réel ;
+entraînement CNN/GRU avec MLflow actif non exécuté dans le worker, qui
+n'installe pas `torch`).
 
 **Livrable :** pipeline temporel et rapport d'évaluation.
 
@@ -1922,15 +1928,20 @@ La documentation détaillée est centralisée dans `docs/` et complète ce
   Windows, stack Docker de développement (8 services), surcouche production,
   vérifications et dépannage ;
 - [`docs/datasets_licences_protocole.md`](docs/datasets_licences_protocole.md) :
-  datasets et licences connues (CC BY 4.0 pour Aircraft Damage Detection ;
-  licences des jeux CFRP/capteurs à documenter), tables de métadonnées,
-  protocole de split sans fuite et d'évaluation sur test gelé ;
+  datasets et licences connues (CC BY 4.0 pour Aircraft Damage Detection ; AE
+  CC BY 4.0 ; SHM `SHM_XB2.mat` GPL-3.0-or-later ; licence du jeu CFRP à
+  documenter), tables de métadonnées, protocole de split sans fuite et
+  d'évaluation sur test gelé ;
 - [`docs/architecture.md`](docs/architecture.md) : composants, responsabilités,
   diagrammes Mermaid d'architecture et de flux de données, stockage ;
 - [`docs/scenario_demo.md`](docs/scenario_demo.md) : scénario de démonstration
   en 10 à 15 minutes, commandes attendues, résultats de référence et replis ;
 - [`docs/rapport_scientifique.md`](docs/rapport_scientifique.md) : méthodologie,
   données, résultats mesurés de la baseline YOLO11n, limites et perspectives ;
+- [`docs/capteurs_donnees.md`](docs/capteurs_donnees.md) : volet capteurs
+  (Phase 4 partielle : sources AE/SHM, provenance et licences, cache MATLAB,
+  sonde sélective des signaux, fenêtrage, baseline temporelle, modèles
+  séquentiels CNN 1D/GRU, suivi MLflow, résultats et limites) ;
 - [`docs/README.md`](docs/README.md) : index de la documentation.
 
 La cohérence documentaire est vérifiée par `tests/test_documentation.py`

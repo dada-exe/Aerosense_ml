@@ -199,6 +199,55 @@ class ParamsTests(unittest.TestCase):
         self.assertIs(params.value("inference.save_txt"), False)
         self.assertIs(params.value("inference.save_conf"), True)
 
+        self.assertEqual(
+            params.path("sensors.ae_features_dir"),
+            (
+                ROOT
+                / "data/raw/sensors/Acoustic emission dataset of single-stiffener "
+                "composite panels subjected to impact and run-to-failure fatigue "
+                "loading/AE-Features (statistical features)"
+            ).resolve(),
+        )
+        self.assertEqual(
+            params.path("sensors.shm_file"),
+            (ROOT / "data/raw/sensors/vibration_shm/SHM_XB2.mat").resolve(),
+        )
+        self.assertEqual(
+            params.path("sensors.processed_dir"),
+            (ROOT / "data/processed/sensors").resolve(),
+        )
+        self.assertEqual(
+            params.value("sensors.split.ratios"),
+            {"train": 0.67, "valid": 0.16, "test": 0.17},
+        )
+        self.assertEqual(params.value("sensors.split.seed"), 42)
+        self.assertEqual(params.value("sensors.baseline.name"), "ae_phase_logreg")
+        self.assertEqual(params.value("sensors.baseline.early_fraction"), 0.2)
+        self.assertEqual(params.value("sensors.baseline.late_fraction"), 0.2)
+        self.assertEqual(params.value("sensors.baseline.max_iter"), 1000)
+        self.assertEqual(params.value("sensors.sequence.name"), "ae_phase_cnn1d")
+        self.assertEqual(params.value("sensors.sequence.architecture"), "cnn1d")
+        self.assertEqual(params.value("sensors.sequence.sequence_length"), 8)
+        self.assertEqual(params.value("sensors.sequence.stride"), 8)
+        self.assertEqual(params.value("sensors.sequence.hidden_size"), 32)
+        self.assertEqual(params.value("sensors.sequence.epochs"), 30)
+        self.assertEqual(params.value("sensors.sequence.batch_size"), 32)
+        self.assertEqual(params.value("sensors.sequence.learning_rate"), 0.001)
+        self.assertEqual(params.value("sensors.sequence.weight_decay"), 0.0001)
+        self.assertEqual(params.value("sensors.sequence.feature_clip"), 10.0)
+        self.assertEqual(params.value("sensors.sequence.grad_clip"), 1.0)
+        self.assertEqual(
+            params.value("sensors.sequence.early_stopping_patience"), 5
+        )
+        self.assertEqual(params.value("sensors.sequence.seed"), 42)
+        self.assertEqual(params.value("sensors.sequence.device"), "cpu")
+        self.assertEqual(params.value("sensors.shm.window_seconds"), 2.0)
+        self.assertEqual(params.value("sensors.shm.overlap"), 0.5)
+        self.assertIsNone(params.value("sensors.mlflow_tracking_uri"))
+        self.assertEqual(
+            params.value("sensors.mlflow_experiment"), "aerosense-sensors"
+        )
+
         effective = params.effective_data()
         self.assertEqual(
             effective["paths"]["dataset"],
@@ -243,6 +292,15 @@ class ParamsTests(unittest.TestCase):
             effective["inference"]["project"],
             params.path("inference.project").as_posix(),
         )
+        self.assertEqual(
+            effective["sensors"]["processed_dir"],
+            params.path("sensors.processed_dir").as_posix(),
+        )
+        self.assertEqual(
+            effective["sensors"]["ae_features_dir"],
+            params.path("sensors.ae_features_dir").as_posix(),
+        )
+        self.assertIsNone(effective["sensors"]["mlflow_tracking_uri"])
         rendered = format_params(params)
         self.assertIn("paths:", rendered)
         self.assertIn("split:", rendered)
@@ -619,6 +677,105 @@ class ParamsTests(unittest.TestCase):
         data = _base_data()
         data["inference"]["save"] = "oui"
         cases.append(("inference.save non booléen", data))
+
+        data = _base_data()
+        data["sensors"]["inconnu"] = "x"
+        cases.append(("clé sensors inconnue", data))
+
+        data = _base_data()
+        del data["sensors"]["processed_dir"]
+        cases.append(("chemin sensors obligatoire absent", data))
+
+        data = _base_data()
+        data["sensors"]["mlflow_tracking_uri"] = ""
+        cases.append(("sensors.mlflow_tracking_uri vide", data))
+
+        data = _base_data()
+        data["sensors"]["mlflow_experiment"] = "  "
+        cases.append(("sensors.mlflow_experiment vide", data))
+
+        data = _base_data()
+        data["sensors"]["baseline"]["name"] = "a/b"
+        cases.append(("sensors.baseline.name chemin", data))
+
+        data = _base_data()
+        data["sensors"]["baseline"]["early_fraction"] = 0.0
+        cases.append(("sensors.baseline.early_fraction nul", data))
+
+        data = _base_data()
+        data["sensors"]["baseline"]["late_fraction"] = 0.6
+        cases.append(("sensors.baseline.late_fraction trop grand", data))
+
+        data = _base_data()
+        data["sensors"]["baseline"]["early_fraction"] = 0.5
+        data["sensors"]["baseline"]["late_fraction"] = 0.5
+        cases.append(("sensors.baseline fractions recouvrantes", data))
+
+        data = _base_data()
+        data["sensors"]["baseline"]["max_iter"] = 0
+        cases.append(("sensors.baseline.max_iter nul", data))
+
+        data = _base_data()
+        data["sensors"]["shm"]["window_seconds"] = 0
+        cases.append(("sensors.shm.window_seconds nul", data))
+
+        data = _base_data()
+        data["sensors"]["shm"]["overlap"] = 1.0
+        cases.append(("sensors.shm.overlap hors bornes", data))
+
+        data = _base_data()
+        data["sensors"]["split"]["ratios"] = {"train": 0.7, "valid": 0.2}
+        cases.append(("sensors.split.ratios incomplets", data))
+
+        data = _base_data()
+        data["sensors"]["split"]["seed"] = True
+        cases.append(("sensors.split.seed booléen", data))
+
+        data = _base_data()
+        del data["sensors"]["sequence"]["architecture"]
+        cases.append(("sensors.sequence.architecture absent", data))
+
+        data = _base_data()
+        data["sensors"]["sequence"]["architecture"] = "lstm"
+        cases.append(("sensors.sequence.architecture inconnue", data))
+
+        data = _base_data()
+        data["sensors"]["sequence"]["name"] = "../fuite"
+        cases.append(("sensors.sequence.name chemin", data))
+
+        for key, invalid in (
+            ("sequence_length", 1),
+            ("stride", 0),
+            ("hidden_size", 0),
+            ("epochs", 0),
+            ("batch_size", 0),
+            ("early_stopping_patience", 0),
+        ):
+            data = _base_data()
+            data["sensors"]["sequence"][key] = invalid
+            cases.append((f"sensors.sequence.{key} invalide", data))
+
+        for key, invalid in (
+            ("learning_rate", 0),
+            ("weight_decay", -0.1),
+            ("feature_clip", 0),
+            ("grad_clip", 0),
+        ):
+            data = _base_data()
+            data["sensors"]["sequence"][key] = invalid
+            cases.append((f"sensors.sequence.{key} invalide", data))
+
+        data = _base_data()
+        data["sensors"]["sequence"]["seed"] = True
+        cases.append(("sensors.sequence.seed booléen", data))
+
+        data = _base_data()
+        data["sensors"]["sequence"]["device"] = "tpu"
+        cases.append(("sensors.sequence.device inconnu", data))
+
+        data = _base_data()
+        data["sensors"]["sequence"]["clip_value"] = 10.0
+        cases.append(("sensors.sequence.clip_value obsolète", data))
 
         for label, payload in cases:
             with self.subTest(label=label):
