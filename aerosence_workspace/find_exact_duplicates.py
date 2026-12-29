@@ -1,10 +1,10 @@
-
+﻿
 from pathlib import Path
 from collections import defaultdict
 import hashlib
 
 ROOT = Path(
-    r"C:\Users\hp\Desktop\Aerosense_ML"
+    r"C:\Users\USER\Desktop\Aerosense_ml"
     r"\data\processed\vision\aircraft_damage_detection"
 )
 

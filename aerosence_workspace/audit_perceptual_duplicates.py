@@ -1,4 +1,4 @@
-
+﻿
 from pathlib import Path
 from itertools import combinations
 from collections import Counter
@@ -12,7 +12,7 @@ import time
 # ============================================================
 
 PROJECT_ROOT = Path(
-    r"C:\Users\hp\Desktop\Aerosense_ML"
+    r"C:\Users\USER\Desktop\Aerosense_ml"
 )
 
 DATASET = (

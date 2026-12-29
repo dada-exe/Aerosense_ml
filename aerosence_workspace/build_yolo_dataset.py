@@ -8,7 +8,7 @@ import yaml
 # CONFIGURATION
 # --------------------------------------------------
 
-PROJECT = Path(r"C:\Users\hp\Desktop\Aerosense_ML")
+PROJECT = Path(r"C:\Users\USER\Desktop\Aerosense_ml")
 
 MANIFEST = Path(
     "aircraft_image_audit/optimized_grouped_split_manifest.csv"

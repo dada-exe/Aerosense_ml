@@ -1,4 +1,4 @@
-
+﻿
 from pathlib import Path
 from collections import defaultdict
 import csv
@@ -11,7 +11,7 @@ from sklearn.model_selection import GroupShuffleSplit
 # ============================================================
 
 ROOT = Path(
-    r"C:\Users\hp\Desktop\Aerosense_ML\data\processed\vision\aircraft_damage_detection"
+    r"C:\Users\USER\Desktop\Aerosense_ml\data\processed\vision\aircraft_damage_detection"
 )
 
 AUDIT_CSV = Path("aircraft_image_audit/perceptual_duplicates.csv")

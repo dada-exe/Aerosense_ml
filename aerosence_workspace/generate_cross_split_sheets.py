@@ -1,4 +1,4 @@
-
+﻿
 from pathlib import Path
 import csv
 import math
@@ -6,7 +6,7 @@ import math
 from PIL import Image, ImageOps, ImageDraw
 
 ROOT = Path(
-    r"C:\Users\hp\Desktop\Aerosense_ML"
+    r"C:\Users\USER\Desktop\Aerosense_ml"
 )
 
 DATASET = (

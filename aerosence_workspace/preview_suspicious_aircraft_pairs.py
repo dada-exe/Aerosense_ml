@@ -1,11 +1,11 @@
-
+﻿
 from pathlib import Path
 import csv
 import math
 
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(r"C:\Users\hp\Desktop\Aerosense_ML")
+ROOT = Path(r"C:\Users\USER\Desktop\Aerosense_ml")
 
 AUDIT = (
     Path(__file__).parent

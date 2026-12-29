@@ -1,11 +1,11 @@
-
+﻿
 from pathlib import Path
 from collections import defaultdict, Counter
 import csv
 import re
 
 ROOT = Path(
-    r"C:\Users\hp\Desktop\Aerosense_ML"
+    r"C:\Users\USER\Desktop\Aerosense_ml"
 )
 
 DATASET = (

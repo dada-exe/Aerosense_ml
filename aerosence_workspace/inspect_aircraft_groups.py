@@ -1,9 +1,9 @@
-
+﻿
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(
-    r"C:\Users\hp\Desktop\Aerosense_ML\data\processed\vision\aircraft_damage_detection"
+    r"C:\Users\USER\Desktop\Aerosense_ml\data\processed\vision\aircraft_damage_detection"
 )
 
 OUTPUT = Path("aircraft_image_audit/group_previews")

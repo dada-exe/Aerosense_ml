@@ -1,4 +1,4 @@
-
+﻿
 from pathlib import Path
 from collections import defaultdict
 from itertools import combinations
@@ -9,7 +9,7 @@ import re
 from PIL import Image
 import imagehash
 
-ROOT = Path(r"C:\Users\hp\Desktop\Aerosense_ML")
+ROOT = Path(r"C:\Users\USER\Desktop\Aerosense_ml")
 
 DATASET = (
     ROOT / "data" / "processed"

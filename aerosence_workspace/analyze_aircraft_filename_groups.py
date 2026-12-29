@@ -1,10 +1,10 @@
-
+﻿
 # from pathlib import Path
 # from collections import defaultdict, Counter
 # import re
 
 # ROOT = Path(
-#     r"C:\Users\hp\Desktop\Aerosense_ML"
+#     r"C:\Users\USER\Desktop\Aerosense_ml"
 # )
 
 # DATASET = (
@@ -84,7 +84,7 @@ from collections import defaultdict, Counter
 import re
 import csv
 
-ROOT = Path(r"C:\Users\hp\Desktop\Aerosense_ML")
+ROOT = Path(r"C:\Users\USER\Desktop\Aerosense_ml")
 
 DATASET = (
     ROOT / "data" / "processed"

@@ -1,4 +1,4 @@
-
+﻿
 from pathlib import Path
 from collections import Counter
 from shutil import copy2
@@ -9,7 +9,7 @@ import math
 # ============================================================
 
 PROJECT_ROOT = Path(
-    r"C:\Users\hp\Desktop\Aerosense_ML"
+    r"C:\Users\USER\Desktop\Aerosense_ml"
 )
 
 SOURCE = (

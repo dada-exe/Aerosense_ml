@@ -1,4 +1,4 @@
-
+﻿
 from pathlib import Path
 from collections import defaultdict
 from PIL import Image, ImageDraw, ImageFont
@@ -10,7 +10,7 @@ import math
 # ============================================================
 
 PROJECT_ROOT = Path(
-    r"C:\Users\hp\Desktop\Aerosense_ML"
+    r"C:\Users\USER\Desktop\Aerosense_ml"
 )
 
 DATASET = (

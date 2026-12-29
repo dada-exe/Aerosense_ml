@@ -1,13 +1,13 @@
-from pathlib import Path
+﻿from pathlib import Path
 import torch
 from ultralytics import YOLO
 
 DATASET = Path(
-    r"C:\Users\hp\Desktop\Aerosense_ML\data\processed\vision\aircraft_damage_detection_v2\data.yaml"
+    r"C:\Users\USER\Desktop\Aerosense_ml\data\processed\vision\aircraft_damage_detection_v2\data.yaml"
 )
 
 PROJECT = Path(
-    r"C:\Users\hp\Desktop\Aerosense_ML\runs\vision"
+    r"C:\Users\USER\Desktop\Aerosense_ml\runs\vision"
 )
 
 
@@ -61,11 +61,11 @@ print("\nEntraînement terminé.")
 # from ultralytics import YOLO
 
 # DATASET = Path(
-#     r"C:\Users\hp\Desktop\Aerosense_ML\data\processed\vision\aircraft_damage_detection_v2\data.yaml"
+#     r"C:\Users\USER\Desktop\Aerosense_ml\data\processed\vision\aircraft_damage_detection_v2\data.yaml"
 # )
 
 # PROJECT = Path(
-#     r"C:\Users\hp\Desktop\Aerosense_ML\runs\vision"
+#     r"C:\Users\USER\Desktop\Aerosense_ml\runs\vision"
 # )
 
 # CHECKPOINT = PROJECT / "yolo11n_baseline-2" / "weights" / "last.pt"

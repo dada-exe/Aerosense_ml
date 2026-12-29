@@ -3,7 +3,3 @@ venv/
 #ici on vas ignorer le .env
 .env
 init-prefect-db.sql
-aerosense_workspace/
-data/
-storage/
-_local_datasets/

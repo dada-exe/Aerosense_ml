@@ -1,4 +1,4 @@
-
+﻿
 from pathlib import Path
 from collections import Counter
 from PIL import Image, ImageStat
@@ -6,7 +6,7 @@ import hashlib
 import csv
 
 PROJECT_ROOT = Path(
-    r"C:\Users\hp\Desktop\Aerosense_ML"
+    r"C:\Users\USER\Desktop\Aerosense_ml"
 )
 
 DATASET = (
