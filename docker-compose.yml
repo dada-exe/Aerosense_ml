@@ -3,6 +3,10 @@ services:
     image: postgres:16-alpine
     container_name: aerosense_db
     restart: unless-stopped
+    labels:
+      aerosense.purpose: "Base de donnees PostgreSQL (MLflow, Prefect, backend)"
+      aerosense.labels: "db,postgres,donnees,docker"
+      aerosense.commands: "backend,migrate,mlflow,prefect-server"
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -11,12 +15,13 @@ services:
       - "${POSTGRES_PORT}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./init-prefect-db.sql:/docker-entrypoint-initdb.d/init-prefect-db.sql
+      - ./init-prefect-db.sql:/docker-entrypoint-initdb.d/init-prefect-db.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 10s
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 5s
 
   mlflow:
     build:
@@ -24,6 +29,10 @@ services:
       dockerfile: Dockerfile
     container_name: aerosense_mlflow
     restart: unless-stopped
+    labels:
+      aerosense.purpose: "Suivi des experiences MLflow (metriques, artefacts, modeles)"
+      aerosense.labels: "mlflow,experiences,suivi,docker"
+      aerosense.commands: "python main.py experiments log ; python main.py experiments list ; python main.py training run --execute"
     depends_on:
       db:
         condition: service_healthy
@@ -45,6 +54,86 @@ services:
       - "0.0.0.0"
       - "--port"
       - "5000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  prefect-server:
+    image: prefecthq/prefect:3.9.9-python3.11
+    container_name: aerosense_prefect_server
+    restart: unless-stopped
+    labels:
+      aerosense.purpose: "Serveur d'orchestration Prefect (API et UI)"
+      aerosense.labels: "prefect,orchestration,serveur,docker"
+      aerosense.commands: "python main.py pipeline run ; python main.py training run --execute"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PREFECT_API_DATABASE_CONNECTION_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB_PREFECT}
+      PREFECT_SERVER_API_HOST: 0.0.0.0
+      PREFECT_UI_API_URL: ${PREFECT_UI_API_URL}
+    ports:
+      - "${PREFECT_PORT}:4200"
+    volumes:
+      - prefect_data:/root/.prefect
+    command: prefect server start --host 0.0.0.0 --port 4200
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'python -c "import urllib.request; urllib.request.urlopen(''http://localhost:4200/api/health'', timeout=3)"',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  prefect-worker:
+    build:
+      context: ./ml
+      dockerfile: Dockerfile
+    container_name: aerosense_prefect_worker
+    restart: unless-stopped
+    labels:
+      aerosense.purpose: "Worker Prefect execulant les flux vision (preparation, entrainement)"
+      aerosense.labels: "prefect,worker,execution,docker"
+      aerosense.commands: "python main.py pipeline run ; python main.py training run --execute"
+    depends_on:
+      prefect-server:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    working_dir: /app
+    environment:
+      PREFECT_API_URL: ${PREFECT_API_URL}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI}
+      BACKEND_API_URL: ${BACKEND_API_URL}
+      PYTHONPATH: /app
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./ml:/app/ml
+      - ./data:/app/data
+      - ./runs:/app/runs
+      - ./aerosence_workspace:/app/aerosence_workspace:ro
+      - ./params.yaml:/app/params.yaml:ro
+      - ./main.py:/app/main.py:ro
+      - mlflow_artifacts:/mlflow/artifacts
+    command: >
+      sh -c "prefect work-pool create --type process default-agent-pool >/dev/null 2>&1 || true;
+             python main.py deployments register --work-pool default-agent-pool &&
+             exec prefect worker start --pool default-agent-pool"
 
   backend:
     build:
@@ -52,11 +141,15 @@ services:
       dockerfile: Dockerfile
     container_name: aerosense_backend
     restart: unless-stopped
+    labels:
+      aerosense.purpose: "API Django AeroSense (donnees, predictions, taches)"
+      aerosense.labels: "backend,django,api,docker"
+      aerosense.commands: "python manage.py migrate ; python manage.py runserver"
     depends_on:
       db:
         condition: service_healthy
       mlflow:
-        condition: service_started
+        condition: service_healthy
     environment:
       DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE}
       DEBUG: ${DEBUG}
@@ -64,18 +157,42 @@ services:
       DB_NAME: ${POSTGRES_DB}
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
-      DB_HOST: ${DB_HOST}
-      DB_PORT: ${DB_PORT}
+      DB_HOST: db
+      DB_PORT: "5432"
       MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI}
+      AEROSENSE_ROOT: /workspace
+      PREDICTION_DEVICE: ${PREDICTION_DEVICE:-cpu}
+      PREDICTION_HISTORY_DIR: /workspace/storage/api_predictions
+      MODEL_REGISTRY_DIR: ${MODEL_REGISTRY_DIR:-/workspace/storage/model_registry}
+      TASK_METRICS_DIR: ${TASK_METRICS_DIR:-/workspace/storage/observability}
+      PREDICTION_MAX_FILES: ${PREDICTION_MAX_FILES:-8}
+      PREDICTION_MAX_FILE_SIZE: ${PREDICTION_MAX_FILE_SIZE:-10485760}
+      PYTHONDONTWRITEBYTECODE: "1"
     ports:
       - "${BACKEND_PORT}:8000"
     volumes:
       - ./backend:/app
-      - ./data:/app/data
+      - ./ml:/workspace/ml:ro
+      - ./data:/workspace/data:ro
+      - ./runs:/workspace/runs:ro
+      - ./params.yaml:/workspace/params.yaml:ro
+      - ./storage:/workspace/storage
       - mlflow_artifacts:/mlflow/artifacts
     command: >
-      sh -c "python manage.py migrate &&
-             python manage.py runserver 0.0.0.0:8000"
+      sh -c "python manage.py migrate --noinput &&
+             exec python manage.py runserver 0.0.0.0:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz/', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
 
   frontend:
     build:
@@ -83,24 +200,84 @@ services:
       dockerfile: Dockerfile
     container_name: aerosense_frontend
     restart: unless-stopped
+    labels:
+      aerosense.purpose: "Interface Streamlit AeroSense"
+      aerosense.labels: "frontend,streamlit,ui,docker"
+      aerosense.commands: "streamlit run app.py"
     depends_on:
       backend:
-        condition: service_started
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
+      prefect-server:
+        condition: service_healthy
     environment:
-      BACKEND_API_URL: ${BACKEND_API_URL}
+      AEROSENSE_ROOT: /workspace
+      BACKEND_API_URL: ${BACKEND_API_URL:-http://backend:8000}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI}
+      PREFECT_API_URL: ${PREFECT_API_URL}
+      PYTHONDONTWRITEBYTECODE: "1"
     ports:
       - "${STREAMLIT_PORT}:8501"
     volumes:
       - ./frontend:/app
-      - ./data:/app/data
+      - ./data:/workspace/data:ro
+      - ./runs:/workspace/runs:ro
+      - ./params.yaml:/workspace/params.yaml:ro
     command: streamlit run app.py --server.address=0.0.0.0 --server.port=8501
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: aerosense_prometheus
+    restart: unless-stopped
+    labels:
+      aerosense.purpose: "Collecte des metriques AeroSense (exporteur Prometheus du backend)"
+      aerosense.labels: "prometheus,metriques,monitoring,observabilite,docker"
+      aerosense.commands: "python main.py metrics show ; docker compose logs prometheus"
+    depends_on:
+      backend:
+        condition: service_healthy
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q --spider http://localhost:9090/-/healthy || exit 1",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
   grafana:
     image: grafana/grafana:11.2.0
     container_name: aerosense_grafana
     restart: unless-stopped
+    labels:
+      aerosense.purpose: "Tableaux de bord Grafana (monitoring)"
+      aerosense.labels: "grafana,monitoring,observabilite,docker"
+      aerosense.commands: "docker compose logs grafana"
     depends_on:
-      db:
+      prometheus:
         condition: service_healthy
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
@@ -110,10 +287,21 @@ services:
       - "${GRAFANA_PORT}:3000"
     volumes:
       - grafana_data:/var/lib/grafana
-      - ./monitoring/grafana:/etc/grafana/provisioning
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -q --spider http://localhost:3000/api/health || exit 1",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
 volumes:
   postgres_data:
   mlflow_artifacts:
   prefect_data:
+  prometheus_data:
   grafana_data:

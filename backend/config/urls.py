@@ -15,8 +15,17 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.http import JsonResponse
+from django.urls import include, path
+
+
+def healthz(request):
+    """Sonde de sante legere pour Docker Compose et le frontend."""
+    return JsonResponse({'status': 'ok', 'service': 'aerosense-backend'})
+
 
 urlpatterns = [
+    path('healthz/', healthz, name='healthz'),
+    path('api/', include('aerosense_api.urls')),
     path('admin/', admin.site.urls),
 ]
